@@ -1,0 +1,49 @@
+package domain
+
+import (
+	"context"
+	"personal-life/internal/models"
+	"time"
+
+	"github.com/google/uuid"
+)
+
+type CreatePermissionRequestDTO struct {
+	Name   string `json:"name" binding:"required"`
+	Path   string `json:"path" binding:"required"`
+	Method string `json:"method" binding:"required"`
+	Status string `json:"status"`
+}
+
+type UpdatePermissionRequestDTO struct {
+	Name   string `json:"name"`
+	Path   string `json:"path"`
+	Method string `json:"method"`
+	Status string `json:"status"`
+}
+
+type PermissionResponseDTO struct {
+	ID        uuid.UUID `json:"id"`
+	Name      string    `json:"name"`
+	Path      string    `json:"path"`
+	Method    string    `json:"method"`
+	Status    string    `json:"status"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type PermissionRepository interface {
+	Create(ctx context.Context, permission *models.Permission) error
+	GetByID(ctx context.Context, id uuid.UUID) (*models.Permission, error)
+	GetAll(ctx context.Context) ([]models.Permission, error)
+	Update(ctx context.Context, permission *models.Permission) error
+	Delete(ctx context.Context, id uuid.UUID) error
+}
+
+type PermissionUsecase interface {
+	CreatePermission(ctx context.Context, req *CreatePermissionRequestDTO) (*PermissionResponseDTO, error)
+	GetPermissionByID(ctx context.Context, id uuid.UUID) (*PermissionResponseDTO, error)
+	GetAllPermissions(ctx context.Context) ([]PermissionResponseDTO, error)
+	UpdatePermission(ctx context.Context, id uuid.UUID, req *UpdatePermissionRequestDTO) (*PermissionResponseDTO, error)
+	DeletePermission(ctx context.Context, id uuid.UUID) error
+}

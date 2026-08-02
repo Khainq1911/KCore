@@ -1,0 +1,56 @@
+package main
+
+import (
+	"log"
+	"net/http"
+
+	"personal-life/internal/shared/database"
+
+	permissionHttp "personal-life/internal/modules/permission/delivery/http"
+	permissionPostgres "personal-life/internal/modules/permission/repository/postgres"
+	permissionUsecase "personal-life/internal/modules/permission/usecase"
+
+	roleHttp "personal-life/internal/modules/role/delivery/http"
+	rolePostgres "personal-life/internal/modules/role/repository/postgres"
+	roleUsecase "personal-life/internal/modules/role/usecase"
+
+	userHttp "personal-life/internal/modules/user/delivery/http"
+	userPostgres "personal-life/internal/modules/user/repository/postgres"
+	userUsecase "personal-life/internal/modules/user/usecase"
+
+	"github.com/gin-gonic/gin"
+)
+
+func main() {
+	db, err := database.NewDatabase()
+	if err != nil {
+		log.Fatalf("Could not initialize database: %v", err)
+	}
+
+	r := gin.Default()
+
+	apiV1 := r.Group("/api/v1")
+
+	// Init User Module
+	uRepo := userPostgres.NewUserRepository(db.DB)
+	uUsecase := userUsecase.NewUserUsecase(uRepo)
+	userHttp.NewUserHandler(apiV1, uUsecase)
+
+	// Init Role Module
+	rRepo := rolePostgres.NewRoleRepository(db.DB)
+	rUsecase := roleUsecase.NewRoleUsecase(rRepo)
+	roleHttp.NewRoleHandler(apiV1, rUsecase)
+
+	// Init Permission Module
+	pRepo := permissionPostgres.NewPermissionRepository(db.DB)
+	pUsecase := permissionUsecase.NewPermissionUsecase(pRepo)
+	permissionHttp.NewPermissionHandler(apiV1, pUsecase)
+
+	r.GET("/ping", func(ctx *gin.Context) {
+		ctx.JSON(http.StatusOK, gin.H{
+			"message": "pong",
+		})
+	})
+
+	r.Run(":8080")
+}
