@@ -6,6 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+	"personal-life/internal/models"
 )
 
 // JWTMiddleware validates the JWT token and extracts user information
@@ -24,7 +25,7 @@ func JWTMiddleware(secretKey string) gin.HandlerFunc {
 		}
 
 		tokenString := parts[1]
-		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		token, err := jwt.ParseWithClaims(tokenString, &models.JwtCustomClaims{}, func(token *jwt.Token) (interface{}, error) {
 			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 				return nil, jwt.ErrSignatureInvalid
 			}
@@ -36,30 +37,24 @@ func JWTMiddleware(secretKey string) gin.HandlerFunc {
 			return
 		}
 
-		claims, ok := token.Claims.(jwt.MapClaims)
+		claims, ok := token.Claims.(*models.JwtCustomClaims)
 		if !ok {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid token claims"})
 			return
 		}
 
 		// Extract claims and set in context
-		if userID, ok := claims["user_id"].(string); ok {
-			c.Set("user_id", userID)
-		}
+		c.Set("user_id", claims.UserID)
 		
-		if username, ok := claims["name"].(string); ok {
-			c.Set("username", username)
-		} else if email, ok := claims["email"].(string); ok {
+		if claims.Name != "" {
+			c.Set("username", claims.Name)
+		} else {
 			// Fallback to email if name is not present
-			c.Set("username", email)
+			c.Set("username", claims.Email)
 		}
 
-		if role, ok := claims["role"].(string); ok {
-			c.Set("role", role)
-		} else if roles, ok := claims["roles"].([]interface{}); ok && len(roles) > 0 {
-			if firstRole, ok := roles[0].(string); ok {
-				c.Set("role", firstRole)
-			}
+		if len(claims.Roles) > 0 {
+			c.Set("role", claims.Roles[0])
 		}
 
 		c.Next()
