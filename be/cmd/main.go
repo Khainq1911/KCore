@@ -18,6 +18,9 @@ import (
 	userPostgres "personal-life/internal/modules/user/repository/postgres"
 	userUsecase "personal-life/internal/modules/user/usecase"
 
+	"personal-life/internal/shared/casbin"
+	"personal-life/internal/shared/middleware"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -27,9 +30,18 @@ func main() {
 		log.Fatalf("Could not initialize database: %v", err)
 	}
 
+	enforcer, err := casbin.SetupCasbin(db.DB, "config/casbin_model.conf")
+	if err != nil {
+		log.Fatalf("Could not initialize Casbin: %v", err)
+	}
+
 	r := gin.Default()
 
 	apiV1 := r.Group("/api/v1")
+	// Use JWT middleware to parse token and set user/role
+	apiV1.Use(middleware.JWTMiddleware("your-256-bit-secret"))
+	// Use Casbin middleware for authorization
+	apiV1.Use(middleware.CasbinMiddleware(enforcer))
 
 	// Init User Module
 	uRepo := userPostgres.NewUserRepository(db.DB)
