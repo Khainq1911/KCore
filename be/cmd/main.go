@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 
 	"personal-life/internal/shared/database"
 
@@ -22,9 +23,14 @@ import (
 	"personal-life/internal/shared/middleware"
 
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	if err := godotenv.Load(); err != nil {
+		log.Println("No .env file found, relying on environment variables")
+	}
+
 	db, err := database.NewDatabase()
 	if err != nil {
 		log.Fatalf("Could not initialize database: %v", err)
@@ -39,7 +45,11 @@ func main() {
 
 	apiV1 := r.Group("/api/v1")
 	// Use JWT middleware to parse token and set user/role
-	apiV1.Use(middleware.JWTMiddleware("your-256-bit-secret"))
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		panic("Please add JWT_SECRET in .env file")
+	}
+	apiV1.Use(middleware.JWTMiddleware(jwtSecret))
 	// Use Casbin middleware for authorization
 	apiV1.Use(middleware.CasbinMiddleware(enforcer))
 

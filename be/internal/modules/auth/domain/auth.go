@@ -23,10 +23,21 @@ type LoginRequestDTO struct {
 }
 
 type LoginResponseDTO struct {
-	Token string `json:"token"`
+	Token        string `json:"token"`
+	RefreshToken string `json:"refresh_token"`
+}
+
+type RefreshTokenRequestDTO struct {
+	RefreshToken string `json:"refresh_token" binding:"required"`
+}
+
+type RefreshTokenResponseDTO struct {
+	Token        string `json:"token"`
+	RefreshToken string `json:"refresh_token,omitempty"`
 }
 
 type AuthUsecase interface {
 	Login(ctx context.Context, req *LoginRequestDTO) (*LoginResponseDTO, error)
 	Register(ctx context.Context, req *RegisterRequestDTO) (*RegisterResponseDTO, error)
+	RefreshToken(ctx context.Context, req *RefreshTokenRequestDTO) (*RefreshTokenResponseDTO, error)
 }
