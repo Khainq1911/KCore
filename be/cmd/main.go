@@ -36,6 +36,9 @@ func main() {
 		log.Fatalf("Could not initialize database: %v", err)
 	}
 
+	// Chạy seed data
+	database.SeedData(db.DB)
+
 	enforcer, err := casbin.SetupCasbin(db.DB, "config/casbin_model.conf")
 	if err != nil {
 		log.Fatalf("Could not initialize Casbin: %v", err)
