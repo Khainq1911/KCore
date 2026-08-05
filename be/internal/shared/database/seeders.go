@@ -8,6 +8,9 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+	"github.com/casbin/casbin/v3"
+	"github.com/google/uuid"
 )
 
 func SeedData(db *gorm.DB) {
@@ -66,4 +69,69 @@ func SeedData(db *gorm.DB) {
 		log.Printf("❌ Failed to assign Admin role to Admin user: %v\n", err)
 		return
 	}
+}
+
+func SeedPermissions(db *gorm.DB, enforcer *casbin.Enforcer, permissions []models.Permission) {
+	// Fetch all existing permissions
+	var allExisting []models.Permission
+	db.Find(&allExisting)
+
+	incomingMap := make(map[string]bool)
+	for _, p := range permissions {
+		key := p.Path + "::" + p.Method
+		incomingMap[key] = true
+	}
+
+	var idsToDelete []uuid.UUID
+	for _, p := range allExisting {
+		key := p.Path + "::" + p.Method
+		if !incomingMap[key] {
+			idsToDelete = append(idsToDelete, p.ID)
+			enforcer.RemoveFilteredPolicy(1, p.Path, p.Method)
+		}
+	}
+
+	if len(idsToDelete) > 0 {
+		db.Exec("DELETE FROM role_permissions WHERE permission_id IN ?", idsToDelete)
+		db.Where("id IN ?", idsToDelete).Delete(&models.Permission{})
+		log.Printf("🗑️ Deleted %d obsolete permissions\n", len(idsToDelete))
+	}
+
+	if len(permissions) == 0 {
+		enforcer.SavePolicy()
+		return
+	}
+
+	err := db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "path"}, {Name: "method"}},
+		DoUpdates: clause.AssignmentColumns([]string{"name", "updated_at"}),
+	}).Create(&permissions).Error
+
+	if err != nil {
+		log.Printf("❌ Failed to seed permissions: %v\n", err)
+		return
+	}
+	
+	// Fetch all permissions to get their IDs
+	var permsFromDB []models.Permission
+	paths := make([]string, len(permissions))
+	for i, p := range permissions {
+		paths[i] = p.Path
+	}
+	db.Where("path IN ?", paths).Find(&permsFromDB)
+
+	// Assign to ADMIN role in DB
+	var adminRole models.Role
+	if err := db.Where("code = ?", "ADMIN").First(&adminRole).Error; err == nil {
+		db.Model(&adminRole).Association("Permissions").Replace(&permsFromDB)
+	}
+
+	// Assign to ADMIN role in Casbin
+	enforcer.RemoveFilteredPolicy(0, "ADMIN")
+	for _, p := range permissions {
+		enforcer.AddPolicy("ADMIN", p.Path, p.Method)
+	}
+	enforcer.SavePolicy()
+
+	log.Println("✅ Permissions seeded and granted to ADMIN successfully")
 }

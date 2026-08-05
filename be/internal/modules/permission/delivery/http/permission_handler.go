@@ -1,4 +1,4 @@
-﻿package http
+package http
 
 import (
 	"net/http"
@@ -22,6 +22,7 @@ func NewPermissionHandler(r *gin.RouterGroup, us domain.PermissionUsecase) {
 	r.POST("/permissions", handler.Create)
 	r.PUT("/permissions/:id", handler.Update)
 	r.DELETE("/permissions/:id", handler.Delete)
+	r.POST("/permissions/sync", handler.SyncPermissions)
 }
 
 func (h *PermissionHandler) GetAll(c *gin.Context) {
@@ -102,4 +103,13 @@ func (h *PermissionHandler) Delete(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Permission deleted successfully"})
+}
+
+func (h *PermissionHandler) SyncPermissions(c *gin.Context) {
+	if err := h.PermissionUsecase.SyncPermissions(c.Request.Context()); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Permissions synced successfully"})
 }

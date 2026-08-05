@@ -14,17 +14,13 @@ type AuthHandler struct {
 	authUsecase domain.AuthUsecase
 }
 
-func NewAuthHandler(r *gin.Engine, authUsecase domain.AuthUsecase) {
+func NewAuthHandler(r *gin.RouterGroup, authUsecase domain.AuthUsecase) {
 	handler := &AuthHandler{
 		authUsecase: authUsecase,
 	}
 
-	// auth routes
-	authGroup := r.Group("/api/auth")
-	{
-		authGroup.POST("/login", handler.Login)
-		authGroup.POST("/register", handler.Register)
-	}
+	r.POST("/login", handler.Login)
+	r.POST("/register", handler.Register)
 }
 
 func (h *AuthHandler) Login(c *gin.Context) {

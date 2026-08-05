@@ -1,20 +1,26 @@
-﻿package usecase
+package usecase
 
 import (
 	"context"
 	"personal-life/internal/modules/permission/domain"
+	"personal-life/internal/models"
 	"personal-life/internal/modules/permission/mapper"
 
+	"github.com/casbin/casbin/v3"
 	"github.com/google/uuid"
 )
 
 type permissionUsecase struct {
-	permissionRepo domain.PermissionRepository
+	permissionRepo        domain.PermissionRepository
+	registeredPermissions []models.Permission
+	enforcer              *casbin.Enforcer
 }
 
-func NewPermissionUsecase(permissionRepo domain.PermissionRepository) domain.PermissionUsecase {
+func NewPermissionUsecase(permissionRepo domain.PermissionRepository, registeredPermissions []models.Permission, enforcer *casbin.Enforcer) domain.PermissionUsecase {
 	return &permissionUsecase{
-		permissionRepo: permissionRepo,
+		permissionRepo:        permissionRepo,
+		registeredPermissions: registeredPermissions,
+		enforcer:              enforcer,
 	}
 }
 
@@ -71,4 +77,58 @@ func (u *permissionUsecase) UpdatePermission(ctx context.Context, id uuid.UUID, 
 
 func (u *permissionUsecase) DeletePermission(ctx context.Context, id uuid.UUID) error {
 	return u.permissionRepo.Delete(ctx, id)
+}
+
+func (u *permissionUsecase) SyncPermissions(ctx context.Context) error {
+	allExisting, err := u.permissionRepo.GetAll(ctx)
+	if err != nil {
+		return err
+	}
+
+	incomingMap := make(map[string]bool)
+	for _, p := range u.registeredPermissions {
+		key := p.Path + "::" + p.Method
+		incomingMap[key] = true
+	}
+
+	var idsToDelete []uuid.UUID
+	for _, p := range allExisting {
+		key := p.Path + "::" + p.Method
+		if !incomingMap[key] {
+			idsToDelete = append(idsToDelete, p.ID)
+			u.enforcer.RemoveFilteredPolicy(1, p.Path, p.Method)
+		}
+	}
+
+	if len(idsToDelete) > 0 {
+		err = u.permissionRepo.DeleteMultiple(ctx, idsToDelete)
+		if err != nil {
+			return err
+		}
+	}
+
+	if len(u.registeredPermissions) == 0 {
+		u.enforcer.SavePolicy()
+		return nil
+	}
+
+	err = u.permissionRepo.UpsertAll(ctx, u.registeredPermissions)
+	if err != nil {
+		return err
+	}
+
+	// Grant all permissions to ADMIN role in DB
+	err = u.permissionRepo.AssignAllToAdmin(ctx, u.registeredPermissions)
+	if err != nil {
+		return err
+	}
+
+	// Grant all permissions to ADMIN role in Casbin
+	u.enforcer.RemoveFilteredPolicy(0, "ADMIN")
+	for _, p := range u.registeredPermissions {
+		u.enforcer.AddPolicy("ADMIN", p.Path, p.Method)
+	}
+	u.enforcer.SavePolicy()
+
+	return nil
 }
