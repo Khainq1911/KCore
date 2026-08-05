@@ -38,6 +38,9 @@ type PermissionRepository interface {
 	GetAll(ctx context.Context) ([]models.Permission, error)
 	Update(ctx context.Context, permission *models.Permission) error
 	Delete(ctx context.Context, id uuid.UUID) error
+	DeleteMultiple(ctx context.Context, ids []uuid.UUID) error
+	UpsertAll(ctx context.Context, permissions []models.Permission) error
+	AssignAllToAdmin(ctx context.Context, permissions []models.Permission) error
 }
 
 type PermissionUsecase interface {
@@ -46,4 +49,5 @@ type PermissionUsecase interface {
 	GetAllPermissions(ctx context.Context) ([]PermissionResponseDTO, error)
 	UpdatePermission(ctx context.Context, id uuid.UUID, req *UpdatePermissionRequestDTO) (*PermissionResponseDTO, error)
 	DeletePermission(ctx context.Context, id uuid.UUID) error
+	SyncPermissions(ctx context.Context) error
 }
