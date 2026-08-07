@@ -78,6 +78,11 @@ func main() {
 		panic("Please add JWT_SECRET in .env file")
 	}
 
+	jwtRefreshSecret := os.Getenv("JWT_REFRESH_SECRET")
+	if jwtRefreshSecret == "" {
+		panic("Please add JWT_REFRESH_SECRET in .env file")
+	}
+
 	// Public API group
 	publicApiV1 := r.Group("/api/v1")
 
@@ -85,7 +90,7 @@ func main() {
 	uRepo := userPostgres.NewUserRepository(db.DB)
 
 	// Init Auth Module (Public)
-	aUsecase := authUsecase.NewAuthUsecase(uRepo, jwtSecret)
+	aUsecase := authUsecase.NewAuthUsecase(uRepo, jwtSecret, jwtRefreshSecret)
 	authHttp.NewAuthHandler(publicApiV1, aUsecase)
 
 	// Protected API group

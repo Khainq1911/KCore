@@ -15,14 +15,16 @@ import (
 )
 
 type authUsecase struct {
-	userRepo  userDomain.UserRepository
-	jwtSecret []byte
+	userRepo      userDomain.UserRepository
+	jwtSecret     []byte
+	refreshSecret []byte
 }
 
-func NewAuthUsecase(userRepo userDomain.UserRepository, jwtSecret string) domain.AuthUsecase {
+func NewAuthUsecase(userRepo userDomain.UserRepository, jwtSecret, refreshSecret string) domain.AuthUsecase {
 	return &authUsecase{
-		userRepo:  userRepo,
-		jwtSecret: []byte(jwtSecret),
+		userRepo:      userRepo,
+		jwtSecret:     []byte(jwtSecret),
+		refreshSecret: []byte(refreshSecret),
 	}
 }
 
@@ -66,7 +68,7 @@ func (u *authUsecase) Login(ctx context.Context, req *domain.LoginRequestDTO) (*
 		},
 	}
 	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims)
-	refreshTokenString, err := refreshToken.SignedString(u.jwtSecret)
+	refreshTokenString, err := refreshToken.SignedString(u.refreshSecret)
 	if err != nil {
 		return nil, errors.New("failed to generate refresh token")
 	}
@@ -118,7 +120,7 @@ func (u *authUsecase) RefreshToken(ctx context.Context, req *domain.RefreshToken
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, jwt.ErrSignatureInvalid
 		}
-		return u.jwtSecret, nil
+		return u.refreshSecret, nil
 	})
 	if err != nil {
 		return nil, err
