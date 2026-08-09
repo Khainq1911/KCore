@@ -9,6 +9,7 @@ import (
 )
 
 type CreatePermissionRequestDTO struct {
+	Code   string `json:"code" binding:"required"`
 	Name   string `json:"name" binding:"required"`
 	Path   string `json:"path" binding:"required"`
 	Method string `json:"method" binding:"required"`
@@ -16,6 +17,7 @@ type CreatePermissionRequestDTO struct {
 }
 
 type UpdatePermissionRequestDTO struct {
+	Code   string `json:"code"`
 	Name   string `json:"name"`
 	Path   string `json:"path"`
 	Method string `json:"method"`
@@ -24,6 +26,7 @@ type UpdatePermissionRequestDTO struct {
 
 type PermissionResponseDTO struct {
 	ID        uuid.UUID `json:"id"`
+	Code      string    `json:"code"`
 	Name      string    `json:"name"`
 	Path      string    `json:"path"`
 	Method    string    `json:"method"`

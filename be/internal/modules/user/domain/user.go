@@ -33,10 +33,31 @@ type UserResponseDTO struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+type GetMeRoleDTO struct {
+	ID   uuid.UUID `json:"id"`
+	Code string    `json:"code"`
+	Name string    `json:"name"`
+}
+
+type GetMePermissionDTO struct {
+	ID     uuid.UUID `json:"id"`
+	Code   string    `json:"code"`
+	Name   string    `json:"name"`
+	Path   string    `json:"path"`
+	Method string    `json:"method"`
+}
+
+type GetMeResponseDTO struct {
+	User        UserResponseDTO      `json:"user_info"`
+	Roles       []GetMeRoleDTO       `json:"roles"`
+	Permissions []GetMePermissionDTO `json:"permissions"`
+}
+
 type UserRepository interface {
 	Create(ctx context.Context, user *models.User) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.User, error)
 	GetByEmail(ctx context.Context, email string) (*models.User, error)
+	GetWithRolesAndPermissions(ctx context.Context, id uuid.UUID) (*models.User, error)
 	GetAll(ctx context.Context) ([]models.User, error)
 	Update(ctx context.Context, user *models.User) error
 	Delete(ctx context.Context, id uuid.UUID) error
@@ -45,6 +66,7 @@ type UserRepository interface {
 type UserUsecase interface {
 	CreateUser(ctx context.Context, req *CreateUserRequestDTO) (*UserResponseDTO, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (*UserResponseDTO, error)
+	GetMe(ctx context.Context, id uuid.UUID) (*GetMeResponseDTO, error)
 	GetAllUsers(ctx context.Context) ([]UserResponseDTO, error)
 	UpdateUser(ctx context.Context, id uuid.UUID, req *UpdateUserRequestDTO) (*UserResponseDTO, error)
 	DeleteUser(ctx context.Context, id uuid.UUID) error

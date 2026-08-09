@@ -104,7 +104,7 @@ func SeedPermissions(db *gorm.DB, enforcer *casbin.Enforcer, permissions []model
 
 	err := db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "path"}, {Name: "method"}},
-		DoUpdates: clause.AssignmentColumns([]string{"name", "updated_at"}),
+		DoUpdates: clause.AssignmentColumns([]string{"code", "name", "status", "updated_at"}),
 	}).Create(&permissions).Error
 
 	if err != nil {

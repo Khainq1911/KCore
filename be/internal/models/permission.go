@@ -9,6 +9,7 @@ import (
 
 type Permission struct {
 	ID        uuid.UUID `gorm:"type:uuid;primaryKey"`
+	Code      string    `gorm:"type:varchar(50);not null;uniqueIndex"`
 	Name      string    `gorm:"type:varchar(50);not null"`
 	Path      string    `gorm:"type:varchar(500);not null;uniqueIndex:uni_permissions_method"`
 	Method    string    `gorm:"type:varchar(10);not null;uniqueIndex:uni_permissions_method"`

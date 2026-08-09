@@ -1,4 +1,4 @@
-﻿package usecase
+package usecase
 
 import (
 	"context"
@@ -33,6 +33,53 @@ func (u *userUsecase) GetUserByID(ctx context.Context, id uuid.UUID) (*domain.Us
 		return nil, err
 	}
 	return mapper.ToUserResponse(user), nil
+}
+
+func (u *userUsecase) GetMe(ctx context.Context, id uuid.UUID) (*domain.GetMeResponseDTO, error) {
+	user, err := u.userRepo.GetWithRolesAndPermissions(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	userDto := domain.UserResponseDTO{
+		ID:        user.ID,
+		Name:      user.Name,
+		Phone:     user.Phone,
+		Email:     user.Email,
+		Status:    user.Status,
+		CreatedAt: user.CreatedAt,
+		UpdatedAt: user.UpdatedAt,
+	}
+
+	var roles []domain.GetMeRoleDTO
+	var permissions []domain.GetMePermissionDTO
+	permMap := make(map[uuid.UUID]bool)
+
+	for _, r := range user.Roles {
+		roles = append(roles, domain.GetMeRoleDTO{
+			ID:   r.ID,
+			Code: r.Code,
+			Name: r.Name,
+		})
+		for _, p := range r.Permissions {
+			if !permMap[p.ID] {
+				permMap[p.ID] = true
+				permissions = append(permissions, domain.GetMePermissionDTO{
+					ID:     p.ID,
+					Code:   p.Code,
+					Name:   p.Name,
+					Path:   p.Path,
+					Method: p.Method,
+				})
+			}
+		}
+	}
+
+	return &domain.GetMeResponseDTO{
+		User:        userDto,
+		Roles:       roles,
+		Permissions: permissions,
+	}, nil
 }
 
 func (u *userUsecase) GetAllUsers(ctx context.Context) ([]domain.UserResponseDTO, error) {
