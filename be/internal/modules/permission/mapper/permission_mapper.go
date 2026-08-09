@@ -1,4 +1,4 @@
-﻿package mapper
+package mapper
 
 import (
 	"personal-life/internal/models"
@@ -11,6 +11,7 @@ func ToPermissionResponse(permission *models.Permission) *domain.PermissionRespo
 	}
 	return &domain.PermissionResponseDTO{
 		ID:        permission.ID,
+		Code:      permission.Code,
 		Name:      permission.Name,
 		Path:      permission.Path,
 		Method:    permission.Method,
@@ -37,6 +38,7 @@ func ToPermission(req *domain.CreatePermissionRequestDTO) *models.Permission {
 		status = req.Status
 	}
 	return &models.Permission{
+		Code:   req.Code,
 		Name:   req.Name,
 		Path:   req.Path,
 		Method: req.Method,

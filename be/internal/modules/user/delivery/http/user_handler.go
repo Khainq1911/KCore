@@ -19,11 +19,34 @@ func NewUserHandler(r *gin.RouterGroup, us domain.UserUsecase) {
 		UserUsecase: us,
 	}
 
+	r.GET("/users/me", handler.GetMe)
 	r.GET("/users", handler.GetAll)
 	r.GET("/users/:id", handler.GetByID)
 	r.POST("/users", handler.Create)
 	r.PUT("/users/:id", handler.Update)
 	r.DELETE("/users/:id", handler.Delete)
+}
+
+func (h *UserHandler) GetMe(c *gin.Context) {
+	userIDStr, exists := c.Get("user_id")
+	if !exists {
+		c.Error(errors.ErrUnauthorized(nil))
+		return
+	}
+
+	id, err := uuid.Parse(userIDStr.(string))
+	if err != nil {
+		c.Error(errors.ErrUnauthorized(err))
+		return
+	}
+
+	res, err := h.UserUsecase.GetMe(c.Request.Context(), id)
+	if err != nil {
+		c.Error(errors.ErrInternalServerError(err))
+		return
+	}
+
+	response.Success(c, http.StatusOK, "Successfully fetched me", res)
 }
 
 func (h *UserHandler) GetAll(c *gin.Context) {

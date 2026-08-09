@@ -55,6 +55,9 @@ func (u *permissionUsecase) UpdatePermission(ctx context.Context, id uuid.UUID, 
 		return nil, err
 	}
 
+	if req.Code != "" {
+		permission.Code = req.Code
+	}
 	if req.Name != "" {
 		permission.Name = req.Name
 	}

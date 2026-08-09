@@ -41,11 +41,17 @@ func (u *authUsecase) Login(ctx context.Context, req *domain.LoginRequestDTO) (*
 		return nil, errors.New("invalid email or password")
 	}
 
+	var roles []string
+	for _, role := range user.Roles {
+		roles = append(roles, role.Code)
+	}
+
 	// Create access token (15 minutes expiration)
 	accessClaims := models.JwtCustomClaims{
 		UserID: user.ID.String(),
 		Email:  user.Email,
 		Name:   user.Name,
+		Roles:  roles,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -62,6 +68,7 @@ func (u *authUsecase) Login(ctx context.Context, req *domain.LoginRequestDTO) (*
 		UserID: user.ID.String(),
 		Email:  user.Email,
 		Name:   user.Name,
+		Roles:  roles,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(7 * 24 * time.Hour)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -138,6 +145,7 @@ func (u *authUsecase) RefreshToken(ctx context.Context, req *domain.RefreshToken
 		UserID: claims.UserID,
 		Email:  claims.Email,
 		Name:   claims.Name,
+		Roles:  claims.Roles,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),

@@ -62,7 +62,7 @@ func (r *permissionRepository) UpsertAll(ctx context.Context, permissions []mode
 	}
 	return r.db.WithContext(ctx).Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "path"}, {Name: "method"}},
-		DoUpdates: clause.AssignmentColumns([]string{"name", "updated_at"}),
+		DoUpdates: clause.AssignmentColumns([]string{"code", "name", "updated_at"}),
 	}).Create(&permissions).Error
 }
 
