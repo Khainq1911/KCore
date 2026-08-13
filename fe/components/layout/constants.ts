@@ -1,0 +1,48 @@
+import { ElementType } from 'react';
+import {
+  LayoutDashboard,
+  CheckSquare,
+  Wallet,
+  CalendarDays,
+  Settings,
+  Tag,
+  BarChart3,
+  User,
+  Bell,
+  Lock,
+} from 'lucide-react';
+
+export interface MenuItem {
+  name: string;
+  icon?: ElementType | string;
+  path: string;
+  child?: MenuItem[];
+  permission?: string;
+}
+
+export const navItems: MenuItem[] = [
+  { name: 'Tổng quan', path: '/dashboard', icon: LayoutDashboard, permission: "user:get_all" },
+  { name: 'Công việc', path: '/tasks', icon: CheckSquare, permission: "user:get_all" },
+  {
+    name: 'Tài chính',
+    path: '/finance',
+    icon: Wallet, permission: "finance:get_all",
+    child: [
+      { name: 'Giao dịch', path: '/finance', icon: Wallet, permission: "finance:get_all" },
+      { name: 'Danh mục', path: '/finance/categories', icon: Tag, permission: "finance:get_all" },
+      { name: 'Báo cáo', path: '/finance/reports', icon: BarChart3, permission: "finance:get_all" },
+    ],
+  },
+  { name: 'Lịch trình', path: '/calendar', icon: CalendarDays, permission: "user:get_all" },
+  {
+    name: 'Cài đặt',
+    path: '/settings',
+    icon: Settings,
+    permission: "user:get_all",
+    child: [
+      { name: 'Tài khoản', path: '/settings/account', icon: User, permission: "user:get_all" },
+      { name: 'Thông báo', path: '/settings/notifications', icon: Bell, permission: "user:get_all" },
+      { name: 'Bảo mật', path: '/settings/security', icon: Lock, permission: "user:get_all" },
+    ],
+  },
+];
