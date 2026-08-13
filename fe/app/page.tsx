@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import { apiService } from "@/lib/api";
+import { useRouter } from "next/navigation";
 
 const tasks = ["Cập nhật các khoản chi trong ngày", "Họp nhóm — 11:30", "Tập trung hoàn thành báo cáo tuần"];
 const news = ["AI đang thay đổi cách mỗi người tổ chức công việc hằng ngày.", "Những xu hướng công nghệ đáng chú ý trong tuần này.", "Công cụ số giúp quản lý cuộc sống gọn gàng hơn."];
@@ -10,6 +13,33 @@ export default function Home() {
   const [notice, setNotice] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup" | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const router = useRouter();
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (authMode === "login") {
+      setError("");
+      setLoading(true);
+      try {
+        const res = await apiService.login(email, password);
+        login(res.data.token);
+        router.push("/dashboard");
+      } catch (err: any) {
+        setError(err.message || "Có lỗi xảy ra trong quá trình đăng nhập");
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      setAuthMode(null);
+      setNotice(true);
+    }
+  };
 
   useEffect(() => {
     const cycle = window.setInterval(() => setActive((n) => (n + 1) % news.length), 4400);
@@ -59,7 +89,7 @@ export default function Home() {
       {authMode && <div className="modal-backdrop" role="presentation" onMouseDown={() => setAuthMode(null)}><section className="auth-modal" role="dialog" aria-modal="true" aria-label={authMode === "login" ? "Đăng nhập KhaiOS" : "Tạo tài khoản KhaiOS"} onMouseDown={(event) => event.stopPropagation()}>
         <button className="modal-close" onClick={() => setAuthMode(null)} aria-label="Đóng">×</button><div className="modal-orb" /><div className="modal-brand"><span className="brand-mark">K</span> KhaiOS<span className="dot">.</span></div>
         <div className="modal-heading"><span className="eyebrow"><i /> {authMode === "login" ? "CHÀO MỪNG TRỞ LẠI" : "BẮT ĐẦU HÀNH TRÌNH"}</span><h2>{authMode === "login" ? <>Cuộc sống của bạn,<br /><em>đúng nhịp.</em></> : <>Quản lý cuộc sống<br /><em>nhẹ nhàng hơn.</em></>}</h2><p>{authMode === "login" ? "Đăng nhập để tiếp tục những gì bạn đang thực hiện." : "Bắt đầu với góc nhìn rõ ràng hơn về thời gian, tài chính và công việc."}</p></div>
-        <form onSubmit={(event) => { event.preventDefault(); setAuthMode(null); setNotice(true); }}><button className="google-button" type="button"><b>G</b> Tiếp tục với Google</button><div className="form-divider"><span>hoặc tiếp tục bằng email</span></div>{authMode === "signup" && <label>Họ và tên<input required placeholder="Nguyễn Minh Anh" autoComplete="name" /></label>}<label>Địa chỉ email<input required type="email" placeholder="ban@example.com" autoComplete="email" /></label><label>Mật khẩu<div className="password-field"><input required type={showPassword ? "text" : "password"} placeholder="••••••••" autoComplete={authMode === "login" ? "current-password" : "new-password"} /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Ẩn" : "Hiện"}</button></div></label>{authMode === "login" ? <a className="forgot" href="#top">Quên mật khẩu?</a> : <p className="terms">Khi tạo tài khoản, bạn đồng ý với <a href="#top">Điều khoản</a> và <a href="#top">Chính sách bảo mật</a>.</p>}<button className="auth-submit" type="submit">{authMode === "login" ? "Vào KhaiOS" : "Tạo không gian của bạn"}<span>→</span></button></form><p className="switch-auth">{authMode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}<button onClick={() => setAuthMode(authMode === "login" ? "signup" : "login")}>{authMode === "login" ? " Dùng miễn phí" : " Đăng nhập"}</button></p>
+        <form onSubmit={handleAuthSubmit}><button className="google-button" type="button"><b>G</b> Tiếp tục với Google</button><div className="form-divider"><span>hoặc tiếp tục bằng email</span></div>{error && <div className="auth-error" style={{color: '#ef4444', fontSize: '0.875rem', marginBottom: '1rem', textAlign: 'center'}}>{error}</div>}{authMode === "signup" && <label>Họ và tên<input required placeholder="Nguyễn Minh Anh" autoComplete="name" /></label>}<label>Địa chỉ email<input required type="email" placeholder="ban@example.com" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label><label>Mật khẩu<div className="password-field"><input required type={showPassword ? "text" : "password"} placeholder="••••••••" autoComplete={authMode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Ẩn" : "Hiện"}</button></div></label>{authMode === "login" ? <a className="forgot" href="#top">Quên mật khẩu?</a> : <p className="terms">Khi tạo tài khoản, bạn đồng ý với <a href="#top">Điều khoản</a> và <a href="#top">Chính sách bảo mật</a>.</p>}<button className="auth-submit" type="submit" disabled={loading}>{authMode === "login" ? (loading ? "Đang xử lý..." : "Vào KhaiOS") : "Tạo không gian của bạn"}<span>→</span></button></form><p className="switch-auth">{authMode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}<button onClick={() => { setAuthMode(authMode === "login" ? "signup" : "login"); setError(""); }}>{authMode === "login" ? " Dùng miễn phí" : " Đăng nhập"}</button></p>
       </section></div>}
     </main>
   );

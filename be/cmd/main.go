@@ -72,6 +72,7 @@ func main() {
 	}
 
 	r := gin.Default()
+	r.Use(middleware.CORSMiddleware())
 
 	jwtSecret := os.Getenv("JWT_SECRET")
 	if jwtSecret == "" {
