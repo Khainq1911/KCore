@@ -1,3 +1,5 @@
+'use client';
+
 import {
   TrendingUp,
   CheckSquare,
@@ -7,6 +9,7 @@ import {
   ArrowDownRight,
   Clock,
 } from 'lucide-react';
+import { Card, List } from 'antd';
 
 const stats = [
   {
@@ -76,7 +79,7 @@ const priorityLabels: Record<string, string> = {
 
 export default function DashboardPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in zoom-in-95 duration-300">
       {/* Greeting */}
       <div className="flex items-start justify-between">
         <div>
@@ -96,9 +99,10 @@ export default function DashboardPage() {
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div
+            <Card
               key={stat.label}
-              className="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/50 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
+              className="border-outline-variant/30 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 rounded-2xl"
+              styles={{ body: { padding: '20px' } }}
             >
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs text-on-surface-variant font-medium">{stat.label}</span>
@@ -111,18 +115,17 @@ export default function DashboardPage() {
                 {stat.trend === 'up' && <ArrowUpRight className="w-3 h-3 text-green-500" />}
                 {stat.trend === 'down' && <ArrowDownRight className="w-3 h-3 text-red-500" />}
                 <span
-                  className={`text-xs font-medium ${
-                    stat.trend === 'up'
-                      ? 'text-green-600'
-                      : stat.trend === 'down'
+                  className={`text-xs font-medium ${stat.trend === 'up'
+                    ? 'text-green-600'
+                    : stat.trend === 'down'
                       ? 'text-red-500'
                       : 'text-on-surface-variant'
-                  }`}
+                    }`}
                 >
                   {stat.change}
                 </span>
               </div>
-            </div>
+            </Card>
           );
         })}
       </div>
@@ -130,81 +133,90 @@ export default function DashboardPage() {
       {/* Main Content */}
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         {/* Recent Tasks */}
-        <div className="xl:col-span-3 bg-surface-container-lowest rounded-2xl border border-outline-variant/50 shadow-sm overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-outline-variant/30">
-            <div className="flex items-center gap-2">
-              <CheckSquare className="w-4 h-4 text-primary" />
-              <h2 className="font-semibold text-on-surface text-sm">Nhiệm vụ gần đây</h2>
+        <Card
+          className="xl:col-span-3 border-outline-variant/30 shadow-sm rounded-2xl overflow-hidden"
+          styles={{ body: { padding: 0 }, header: { padding: '16px 24px', borderBottom: '1px solid var(--outline-variant, #C2C9B4)', opacity: 0.8 } }}
+          title={
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CheckSquare className="w-4 h-4 text-primary" />
+                <h2 className="font-semibold text-on-surface text-sm m-0">Nhiệm vụ gần đây</h2>
+              </div>
+              <a href="/tasks" className="text-xs text-primary font-medium hover:underline !font-normal">
+                Xem tất cả →
+              </a>
             </div>
-            <a href="/tasks" className="text-xs text-primary font-medium hover:underline">
-              Xem tất cả →
-            </a>
-          </div>
-          <ul className="divide-y divide-outline-variant/20">
-            {recentTasks.map((task) => (
-              <li
-                key={task.title}
-                className="flex items-center gap-4 px-6 py-3.5 hover:bg-surface-container-low/50 transition-colors"
-              >
-                <span
-                  className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-colors ${
-                    task.done
+          }
+        >
+          <List
+            dataSource={recentTasks}
+            split={false}
+            renderItem={(task) => (
+              <List.Item className="!px-6 !py-3.5 hover:bg-surface-container-low/50 transition-colors border-b border-outline-variant/20 last:border-0 !justify-start">
+                <div className="flex items-center gap-4 w-full">
+                  <span
+                    className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-colors ${task.done
                       ? 'bg-primary-container border-primary-container'
                       : 'border-outline-variant'
-                  }`}
-                >
-                  {task.done && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                </span>
-                <span
-                  className={`flex-1 text-sm ${
-                    task.done ? 'line-through text-on-surface-variant' : 'text-on-surface'
-                  }`}
-                >
-                  {task.title}
-                </span>
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${priorityColors[task.priority]}`}
-                >
-                  {priorityLabels[task.priority]}
-                </span>
-                <span className="text-xs text-on-surface-variant font-mono">{task.due}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+                      }`}
+                  >
+                    {task.done && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </span>
+                  <span
+                    className={`flex-1 text-sm ${task.done ? 'line-through text-on-surface-variant' : 'text-on-surface'
+                      }`}
+                  >
+                    {task.title}
+                  </span>
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${priorityColors[task.priority]}`}
+                  >
+                    {priorityLabels[task.priority]}
+                  </span>
+                  <span className="text-xs text-on-surface-variant font-mono">{task.due}</span>
+                </div>
+              </List.Item>
+            )}
+          />
+        </Card>
 
         {/* Recent Transactions */}
-        <div className="xl:col-span-2 bg-surface-container-lowest rounded-2xl border border-outline-variant/50 shadow-sm overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-outline-variant/30">
-            <div className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-primary" />
-              <h2 className="font-semibold text-on-surface text-sm">Giao dịch gần đây</h2>
+        <Card
+          className="xl:col-span-2 border-outline-variant/30 shadow-sm rounded-2xl overflow-hidden"
+          styles={{ body: { padding: 0 }, header: { padding: '16px 24px', borderBottom: '1px solid var(--outline-variant, #C2C9B4)', opacity: 0.8 } }}
+          title={
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-primary" />
+                <h2 className="font-semibold text-on-surface text-sm m-0">Giao dịch gần đây</h2>
+              </div>
+              <a href="/finance" className="text-xs text-primary font-medium hover:underline !font-normal">
+                Xem tất cả →
+              </a>
             </div>
-            <a href="/finance" className="text-xs text-primary font-medium hover:underline">
-              Xem tất cả →
-            </a>
-          </div>
-          <ul className="divide-y divide-outline-variant/20">
-            {recentTransactions.map((tx) => (
-              <li
-                key={tx.label}
-                className="flex items-center justify-between px-6 py-3.5 hover:bg-surface-container-low/50 transition-colors"
-              >
-                <div>
-                  <div className="text-sm font-medium text-on-surface">{tx.label}</div>
-                  <div className="text-xs text-on-surface-variant mt-0.5">{tx.date}</div>
+          }
+        >
+          <List
+            dataSource={recentTransactions}
+            split={false}
+            renderItem={(tx) => (
+              <List.Item className="!px-6 !py-3.5 hover:bg-surface-container-low/50 transition-colors border-b border-outline-variant/20 last:border-0">
+                <div className="flex items-center justify-between w-full">
+                  <div>
+                    <div className="text-sm font-medium text-on-surface">{tx.label}</div>
+                    <div className="text-xs text-on-surface-variant mt-0.5">{tx.date}</div>
+                  </div>
+                  <span
+                    className={`text-sm font-mono font-semibold ${tx.type === 'income' ? 'text-green-600' : 'text-red-500'
+                      }`}
+                  >
+                    {tx.amount}
+                  </span>
                 </div>
-                <span
-                  className={`text-sm font-mono font-semibold ${
-                    tx.type === 'income' ? 'text-green-600' : 'text-red-500'
-                  }`}
-                >
-                  {tx.amount}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+              </List.Item>
+            )}
+          />
+        </Card>
       </div>
     </div>
   );

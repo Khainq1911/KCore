@@ -26,12 +26,18 @@ func NewPermissionHandler(r *gin.RouterGroup, us domain.PermissionUsecase) {
 }
 
 func (h *PermissionHandler) GetAll(c *gin.Context) {
-	permissions, err := h.PermissionUsecase.GetAllPermissions(c.Request.Context())
+	var query domain.GetPermissionsQueryDTO
+	if err := c.ShouldBindQuery(&query); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	res, err := h.PermissionUsecase.GetAllPermissions(c.Request.Context(), &query)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, permissions)
+	c.JSON(http.StatusOK, res)
 }
 
 func (h *PermissionHandler) GetByID(c *gin.Context) {
