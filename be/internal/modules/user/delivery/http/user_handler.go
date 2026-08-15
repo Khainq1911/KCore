@@ -50,7 +50,13 @@ func (h *UserHandler) GetMe(c *gin.Context) {
 }
 
 func (h *UserHandler) GetAll(c *gin.Context) {
-	users, err := h.UserUsecase.GetAllUsers(c.Request.Context())
+	var query domain.GetUsersQueryDTO
+	if err := c.ShouldBindQuery(&query); err != nil {
+		c.Error(errors.ErrBadRequest(err))
+		return
+	}
+
+	users, err := h.UserUsecase.GetAllUsers(c.Request.Context(), &query)
 	if err != nil {
 		c.Error(errors.ErrInternalServerError(err))
 		return

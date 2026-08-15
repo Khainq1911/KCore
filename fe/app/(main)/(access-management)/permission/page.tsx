@@ -5,13 +5,15 @@ import { SearchOutlined, SyncOutlined, UndoOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
-import { Button, Input, Table, Switch, Tag } from 'antd';
+import { Button, Input, Table, Switch, Tag, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
 export default function PermissionPage() {
     const { token } = useAuth();
     const [searchTerm, setSearchTerm] = useState('');
+    const [searchStatus, setSearchStatus] = useState<string>('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [debouncedStatus, setDebouncedStatus] = useState('');
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(10);
 
@@ -67,40 +69,64 @@ export default function PermissionPage() {
     useEffect(() => {
         const timer = setTimeout(() => {
             setDebouncedSearch(searchTerm);
+            setDebouncedStatus(searchStatus);
             setPage(1); // Reset page on new search
         }, 500);
         return () => clearTimeout(timer);
-    }, [searchTerm]);
+    }, [searchTerm, searchStatus]);
 
     const { data: permissionsData, isLoading, refetch, isFetching } = useQuery({
-        queryKey: ['allPermissions', page, limit, debouncedSearch, token],
-        queryFn: () => apiService.getAllPermissions(token!, page, limit, debouncedSearch),
+        queryKey: ['allPermissions', page, limit, debouncedSearch, debouncedStatus, token],
+        queryFn: () => apiService.getAllPermissions(token!, page, limit, debouncedSearch, debouncedStatus),
         enabled: !!token,
         placeholderData: (previousData) => previousData, // keep previous data while fetching
     });
 
-    const items = permissionsData?.items || [];
-    const totalCount = permissionsData?.total_count || 0;
-    const totalPages = permissionsData?.total_pages || 1;
+    const items = permissionsData?.data?.items || permissionsData?.items || [];
+    const totalCount = permissionsData?.data?.total_count || permissionsData?.total_count || 0;
+    const totalPages = permissionsData?.data?.total_pages || permissionsData?.total_pages || 1;
 
     return (
         <div className="flex flex-col gap-6 w-full animate-in fade-in zoom-in-95 duration-300">
             {/* Filters & Search */}
-            <div className="bg-card p-4 rounded shadow-sm">
-                <h2 className="font-semibold mb-4">Thông tin tìm kiếm</h2>
+            <div className="bg-card p-4 rounded shadow-sm border border-border">
+                <h2 className="font-semibold mb-4 text-foreground">Thông tin tìm kiếm</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
-                    <Input
-                        placeholder="Tìm kiếm quyền..."
-                        type="text"
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                        prefix={<SearchOutlined className="text-muted-foreground w-4 h-4 mr-2" />}
-                    />
+                    <div className="flex flex-col gap-1">
+                        <label className="font-mono text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                            Tên quyền
+                        </label>
+                        <Input
+                            placeholder="Tìm kiếm quyền..."
+                            type="text"
+                            value={searchTerm}
+                            onChange={e => setSearchTerm(e.target.value)}
+                            prefix={<SearchOutlined className="text-muted-foreground w-4 h-4 mr-2" />}
+                            className="bg-input"
+                        />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <label className="font-mono text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                            Trạng thái
+                        </label>
+                        <Select
+                            placeholder="Chọn trạng thái"
+                            value={searchStatus}
+                            onChange={value => setSearchStatus(value)}
+                            options={[
+                                { value: '', label: 'Tất cả' },
+                                { value: 'active', label: 'Hoạt động' },
+                                { value: 'inactive', label: 'Khóa' },
+                            ]}
+                            className="w-full"
+                        />
+                    </div>
                 </div>
                 <div className="flex justify-end gap-2">
                     <Button
                         onClick={() => {
                             setSearchTerm('');
+                            setSearchStatus('');
                             setPage(1);
                         }}
                         icon={<UndoOutlined className="w-4 h-4" />}
@@ -120,15 +146,15 @@ export default function PermissionPage() {
             </div>
 
             {/* Permission Table */}
-            <div className="w-full p-4 bg-white rounded shadow-sm h-[60vh]">
-                <h2 className="font-semibold mb-4">Danh sách dữ liệu</h2>
+            <div className="w-full p-4 bg-card rounded shadow-sm border border-border h-[60vh]">
+                <h2 className="font-semibold mb-4 text-foreground">Danh sách dữ liệu</h2>
                 <Table
                     columns={columns}
                     dataSource={items}
                     loading={isLoading}
                     rowKey="id"
                     bordered
-                    size='large'
+                    size='middle'
                     locale={{ emptyText: "Không tìm thấy quyền nào." }}
                     scroll={{ x: 'max-content', y: 'calc(65vh - 220px)' }}
                     pagination={{

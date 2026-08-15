@@ -48,10 +48,37 @@ func (r *userRepository) GetByEmail(ctx context.Context, email string) (*models.
 	return &user, nil
 }
 
-func (r *userRepository) GetAll(ctx context.Context) ([]models.User, error) {
+func (r *userRepository) GetAll(ctx context.Context, queryParams *domain.GetUsersQueryDTO) ([]models.User, int64, error) {
 	var users []models.User
-	err := r.db.WithContext(ctx).Find(&users).Error
-	return users, err
+	var totalCount int64
+
+	query := r.db.WithContext(ctx).Model(&models.User{})
+
+	if queryParams.Name != "" {
+		query = query.Where("name ILIKE ?", "%"+queryParams.Name+"%")
+	}
+	if queryParams.Email != "" {
+		query = query.Where("email ILIKE ?", "%"+queryParams.Email+"%")
+	}
+	if queryParams.Phone != "" {
+		query = query.Where("phone ILIKE ?", "%"+queryParams.Phone+"%")
+	}
+	if queryParams.Status != "" {
+		query = query.Where("status = ?", queryParams.Status)
+	}
+
+	err := query.Count(&totalCount).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	offset := (queryParams.Page - 1) * queryParams.Limit
+	err = query.Offset(offset).Limit(queryParams.Limit).Find(&users).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return users, totalCount, nil
 }
 
 func (r *userRepository) Update(ctx context.Context, user *models.User) error {

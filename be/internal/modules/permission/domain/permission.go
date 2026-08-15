@@ -39,6 +39,7 @@ type GetPermissionsQueryDTO struct {
 	Page   int    `form:"page,default=1"`
 	Limit  int    `form:"limit,default=10"`
 	Search string `form:"search"`
+	Status string `form:"status"`
 }
 
 type PaginatedPermissionResponseDTO struct {
@@ -52,7 +53,7 @@ type PaginatedPermissionResponseDTO struct {
 type PermissionRepository interface {
 	Create(ctx context.Context, permission *models.Permission) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.Permission, error)
-	GetAll(ctx context.Context, page, limit int, search string) ([]models.Permission, int64, error)
+	GetAll(ctx context.Context, query *GetPermissionsQueryDTO) ([]models.Permission, int64, error)
 	FindAll(ctx context.Context) ([]models.Permission, error)
 	Update(ctx context.Context, permission *models.Permission) error
 	Delete(ctx context.Context, id uuid.UUID) error
