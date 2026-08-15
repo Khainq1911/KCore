@@ -48,20 +48,23 @@ func (r *userRepository) GetByEmail(ctx context.Context, email string) (*models.
 	return &user, nil
 }
 
-func (r *userRepository) GetAll(ctx context.Context, page, limit int, name, email, phone string) ([]models.User, int64, error) {
+func (r *userRepository) GetAll(ctx context.Context, queryParams *domain.GetUsersQueryDTO) ([]models.User, int64, error) {
 	var users []models.User
 	var totalCount int64
 
 	query := r.db.WithContext(ctx).Model(&models.User{})
 
-	if name != "" {
-		query = query.Where("name ILIKE ?", "%"+name+"%")
+	if queryParams.Name != "" {
+		query = query.Where("name ILIKE ?", "%"+queryParams.Name+"%")
 	}
-	if email != "" {
-		query = query.Where("email ILIKE ?", "%"+email+"%")
+	if queryParams.Email != "" {
+		query = query.Where("email ILIKE ?", "%"+queryParams.Email+"%")
 	}
-	if phone != "" {
-		query = query.Where("phone ILIKE ?", "%"+phone+"%")
+	if queryParams.Phone != "" {
+		query = query.Where("phone ILIKE ?", "%"+queryParams.Phone+"%")
+	}
+	if queryParams.Status != "" {
+		query = query.Where("status = ?", queryParams.Status)
 	}
 
 	err := query.Count(&totalCount).Error
@@ -69,8 +72,8 @@ func (r *userRepository) GetAll(ctx context.Context, page, limit int, name, emai
 		return nil, 0, err
 	}
 
-	offset := (page - 1) * limit
-	err = query.Offset(offset).Limit(limit).Find(&users).Error
+	offset := (queryParams.Page - 1) * queryParams.Limit
+	err = query.Offset(offset).Limit(queryParams.Limit).Find(&users).Error
 	if err != nil {
 		return nil, 0, err
 	}

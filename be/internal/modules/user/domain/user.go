@@ -54,11 +54,12 @@ type GetMeResponseDTO struct {
 }
 
 type GetUsersQueryDTO struct {
-	Page  int    `form:"page,default=1"`
-	Limit int    `form:"limit,default=10"`
-	Name  string `form:"name"`
-	Email string `form:"email"`
-	Phone string `form:"phone"`
+	Page   int    `form:"page,default=1"`
+	Limit  int    `form:"limit,default=10"`
+	Name   string `form:"name"`
+	Email  string `form:"email"`
+	Phone  string `form:"phone"`
+	Status string `form:"status"`
 }
 
 type PaginatedUserResponseDTO struct {
@@ -74,7 +75,7 @@ type UserRepository interface {
 	GetByID(ctx context.Context, id uuid.UUID) (*models.User, error)
 	GetByEmail(ctx context.Context, email string) (*models.User, error)
 	GetWithRolesAndPermissions(ctx context.Context, id uuid.UUID) (*models.User, error)
-	GetAll(ctx context.Context, page, limit int, name, email, phone string) ([]models.User, int64, error)
+	GetAll(ctx context.Context, query *GetUsersQueryDTO) ([]models.User, int64, error)
 	Update(ctx context.Context, user *models.User) error
 	Delete(ctx context.Context, id uuid.UUID) error
 }

@@ -5,7 +5,7 @@ import { SearchOutlined, PlusOutlined, UndoOutlined, MoreOutlined, EditOutlined,
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
-import { Button, Input, Table, Switch, Tag, Dropdown, Modal, message } from 'antd';
+import { Button, Input, Table, Switch, Tag, Dropdown, Modal, message, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import UserModal from './components/UserModal';
@@ -17,11 +17,13 @@ export default function UserPage() {
     const [searchName, setSearchName] = useState('');
     const [searchEmail, setSearchEmail] = useState('');
     const [searchPhone, setSearchPhone] = useState('');
+    const [searchStatus, setSearchStatus] = useState<string>('');
 
     // Debounced search states
     const [debouncedName, setDebouncedName] = useState('');
     const [debouncedEmail, setDebouncedEmail] = useState('');
     const [debouncedPhone, setDebouncedPhone] = useState('');
+    const [debouncedStatus, setDebouncedStatus] = useState('');
 
     // Pagination states
     const [page, setPage] = useState(1);
@@ -137,14 +139,15 @@ export default function UserPage() {
             setDebouncedName(searchName);
             setDebouncedEmail(searchEmail);
             setDebouncedPhone(searchPhone);
+            setDebouncedStatus(searchStatus);
             setPage(1); // Reset page on new search
         }, 500);
         return () => clearTimeout(timer);
-    }, [searchName, searchEmail, searchPhone]);
+    }, [searchName, searchEmail, searchPhone, searchStatus]);
 
     const { data: usersData, isLoading, refetch, isFetching } = useQuery({
-        queryKey: ['allUsers', page, limit, debouncedName, debouncedEmail, debouncedPhone, token],
-        queryFn: () => apiService.getAllUsers(token!, page, limit, debouncedName, debouncedEmail, debouncedPhone),
+        queryKey: ['allUsers', page, limit, debouncedName, debouncedEmail, debouncedPhone, debouncedStatus, token],
+        queryFn: () => apiService.getAllUsers(token!, page, limit, debouncedName, debouncedEmail, debouncedPhone, debouncedStatus),
         enabled: !!token,
         placeholderData: (previousData) => previousData, // keep previous data while fetching
     });
@@ -156,6 +159,7 @@ export default function UserPage() {
         setSearchName('');
         setSearchEmail('');
         setSearchPhone('');
+        setSearchStatus('');
         setPage(1);
     };
 
@@ -202,6 +206,22 @@ export default function UserPage() {
                             onChange={e => setSearchPhone(e.target.value)}
                             prefix={<SearchOutlined className="text-muted-foreground w-4 h-4 mr-2" />}
                             className="bg-input"
+                        />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <label className="font-mono text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                            Trạng thái
+                        </label>
+                        <Select
+                            placeholder="Chọn trạng thái"
+                            value={searchStatus}
+                            onChange={value => setSearchStatus(value)}
+                            options={[
+                                { value: '', label: 'Tất cả' },
+                                { value: 'active', label: 'Hoạt động' },
+                                { value: 'inactive', label: 'Khóa' },
+                            ]}
+                            className="w-full"
                         />
                     </div>
                 </div>

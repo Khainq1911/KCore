@@ -1,8 +1,10 @@
-﻿package http
+package http
 
 import (
 	"net/http"
 	"personal-life/internal/modules/role/domain"
+	"personal-life/internal/shared/errors"
+	"personal-life/internal/shared/response"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -25,81 +27,87 @@ func NewRoleHandler(r *gin.RouterGroup, us domain.RoleUsecase) {
 }
 
 func (h *RoleHandler) GetAll(c *gin.Context) {
-	roles, err := h.RoleUsecase.GetAllRoles(c.Request.Context())
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+	var query domain.GetRolesQueryDTO
+	if err := c.ShouldBindQuery(&query); err != nil {
+		c.Error(errors.ErrBadRequest(err))
 		return
 	}
-	c.JSON(http.StatusOK, roles)
+
+	roles, err := h.RoleUsecase.GetAllRoles(c.Request.Context(), &query)
+	if err != nil {
+		c.Error(errors.ErrInternalServerError(err))
+		return
+	}
+	response.Success(c, http.StatusOK, "Successfully fetched roles", roles)
 }
 
 func (h *RoleHandler) GetByID(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := uuid.Parse(idStr)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID format"})
+		c.Error(errors.ErrBadRequest(err))
 		return
 	}
 
 	role, err := h.RoleUsecase.GetRoleByID(c.Request.Context(), id)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Role not found"})
+		c.Error(errors.ErrNotFound(err))
 		return
 	}
-	c.JSON(http.StatusOK, role)
+	response.Success(c, http.StatusOK, "Successfully fetched role", role)
 }
 
 func (h *RoleHandler) Create(c *gin.Context) {
 	var req domain.CreateRoleRequestDTO
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.Error(errors.ErrBadRequest(err))
 		return
 	}
 
 	res, err := h.RoleUsecase.CreateRole(c.Request.Context(), &req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.Error(errors.ErrInternalServerError(err))
 		return
 	}
 
-	c.JSON(http.StatusCreated, res)
+	response.Success(c, http.StatusCreated, "Role created successfully", res)
 }
 
 func (h *RoleHandler) Update(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := uuid.Parse(idStr)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID format"})
+		c.Error(errors.ErrBadRequest(err))
 		return
 	}
 
 	var req domain.UpdateRoleRequestDTO
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.Error(errors.ErrBadRequest(err))
 		return
 	}
 
 	res, err := h.RoleUsecase.UpdateRole(c.Request.Context(), id, &req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.Error(errors.ErrInternalServerError(err))
 		return
 	}
 
-	c.JSON(http.StatusOK, res)
+	response.Success(c, http.StatusOK, "Role updated successfully", res)
 }
 
 func (h *RoleHandler) Delete(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := uuid.Parse(idStr)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID format"})
+		c.Error(errors.ErrBadRequest(err))
 		return
 	}
 
 	if err := h.RoleUsecase.DeleteRole(c.Request.Context(), id); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.Error(errors.ErrInternalServerError(err))
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Role deleted successfully"})
+	response.Success(c, http.StatusOK, "Role deleted successfully", nil)
 }

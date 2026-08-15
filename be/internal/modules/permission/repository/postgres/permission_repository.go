@@ -31,15 +31,18 @@ func (r *permissionRepository) GetByID(ctx context.Context, id uuid.UUID) (*mode
 	return &permission, nil
 }
 
-func (r *permissionRepository) GetAll(ctx context.Context, page, limit int, search string) ([]models.Permission, int64, error) {
+func (r *permissionRepository) GetAll(ctx context.Context, queryParams *domain.GetPermissionsQueryDTO) ([]models.Permission, int64, error) {
 	var permissions []models.Permission
 	var totalCount int64
 
 	query := r.db.WithContext(ctx).Model(&models.Permission{})
 
-	if search != "" {
-		searchTerm := "%" + search + "%"
+	if queryParams.Search != "" {
+		searchTerm := "%" + queryParams.Search + "%"
 		query = query.Where("name ILIKE ? OR code ILIKE ?", searchTerm, searchTerm)
+	}
+	if queryParams.Status != "" {
+		query = query.Where("status = ?", queryParams.Status)
 	}
 
 	err := query.Count(&totalCount).Error
@@ -47,8 +50,8 @@ func (r *permissionRepository) GetAll(ctx context.Context, page, limit int, sear
 		return nil, 0, err
 	}
 
-	offset := (page - 1) * limit
-	err = query.Offset(offset).Limit(limit).Order("created_at DESC").Find(&permissions).Error
+	offset := (queryParams.Page - 1) * queryParams.Limit
+	err = query.Offset(offset).Limit(queryParams.Limit).Order("created_at DESC").Find(&permissions).Error
 
 	return permissions, totalCount, err
 }

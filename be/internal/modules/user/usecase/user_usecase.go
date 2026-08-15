@@ -83,27 +83,25 @@ func (u *userUsecase) GetMe(ctx context.Context, id uuid.UUID) (*domain.GetMeRes
 }
 
 func (u *userUsecase) GetAllUsers(ctx context.Context, query *domain.GetUsersQueryDTO) (*domain.PaginatedUserResponseDTO, error) {
-	page := query.Page
-	if page < 1 {
-		page = 1
+	if query.Page < 1 {
+		query.Page = 1
 	}
-	limit := query.Limit
-	if limit < 1 {
-		limit = 10
+	if query.Limit < 1 {
+		query.Limit = 10
 	}
 
-	users, totalCount, err := u.userRepo.GetAll(ctx, page, limit, query.Name, query.Email, query.Phone)
+	users, totalCount, err := u.userRepo.GetAll(ctx, query)
 	if err != nil {
 		return nil, err
 	}
 
-	totalPages := int((totalCount + int64(limit) - 1) / int64(limit))
+	totalPages := int((totalCount + int64(query.Limit) - 1) / int64(query.Limit))
 
 	return &domain.PaginatedUserResponseDTO{
 		Items:      mapper.ToUserResponseList(users),
 		TotalCount: totalCount,
-		Page:       page,
-		Limit:      limit,
+		Page:       query.Page,
+		Limit:      query.Limit,
 		TotalPages: totalPages,
 	}, nil
 }

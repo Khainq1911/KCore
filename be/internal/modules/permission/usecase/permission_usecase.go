@@ -42,7 +42,7 @@ func (u *permissionUsecase) GetPermissionByID(ctx context.Context, id uuid.UUID)
 }
 
 func (u *permissionUsecase) GetAllPermissions(ctx context.Context, query *domain.GetPermissionsQueryDTO) (*domain.PaginatedPermissionResponseDTO, error) {
-	permissions, totalCount, err := u.permissionRepo.GetAll(ctx, query.Page, query.Limit, query.Search)
+	permissions, totalCount, err := u.permissionRepo.GetAll(ctx, query)
 	if err != nil {
 		return nil, err
 	}
