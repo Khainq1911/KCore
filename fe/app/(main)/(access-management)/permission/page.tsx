@@ -86,16 +86,22 @@ export default function PermissionPage() {
     return (
         <div className="flex flex-col gap-6 w-full animate-in fade-in zoom-in-95 duration-300">
             {/* Filters & Search */}
-            <div className="bg-card p-4 rounded shadow-sm">
-                <h2 className="font-semibold mb-4">Thông tin tìm kiếm</h2>
+            <div className="bg-card p-4 rounded shadow-sm border border-border">
+                <h2 className="font-semibold mb-4 text-foreground">Thông tin tìm kiếm</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
-                    <Input
-                        placeholder="Tìm kiếm quyền..."
-                        type="text"
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                        prefix={<SearchOutlined className="text-muted-foreground w-4 h-4 mr-2" />}
-                    />
+                    <div className="flex flex-col gap-1">
+                        <label className="font-mono text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                            Tên quyền
+                        </label>
+                        <Input
+                            placeholder="Tìm kiếm quyền..."
+                            type="text"
+                            value={searchTerm}
+                            onChange={e => setSearchTerm(e.target.value)}
+                            prefix={<SearchOutlined className="text-muted-foreground w-4 h-4 mr-2" />}
+                            className="bg-input"
+                        />
+                    </div>
                 </div>
                 <div className="flex justify-end gap-2">
                     <Button
@@ -120,15 +126,15 @@ export default function PermissionPage() {
             </div>
 
             {/* Permission Table */}
-            <div className="w-full p-4 bg-white rounded shadow-sm h-[60vh]">
-                <h2 className="font-semibold mb-4">Danh sách dữ liệu</h2>
+            <div className="w-full p-4 bg-card rounded shadow-sm border border-border h-[60vh]">
+                <h2 className="font-semibold mb-4 text-foreground">Danh sách dữ liệu</h2>
                 <Table
                     columns={columns}
                     dataSource={items}
                     loading={isLoading}
                     rowKey="id"
                     bordered
-                    size='large'
+                    size='middle'
                     locale={{ emptyText: "Không tìm thấy quyền nào." }}
                     scroll={{ x: 'max-content', y: 'calc(65vh - 220px)' }}
                     pagination={{

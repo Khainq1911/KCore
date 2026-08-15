@@ -53,12 +53,28 @@ type GetMeResponseDTO struct {
 	Permissions []GetMePermissionDTO `json:"permissions"`
 }
 
+type GetUsersQueryDTO struct {
+	Page  int    `form:"page,default=1"`
+	Limit int    `form:"limit,default=10"`
+	Name  string `form:"name"`
+	Email string `form:"email"`
+	Phone string `form:"phone"`
+}
+
+type PaginatedUserResponseDTO struct {
+	Items      []UserResponseDTO `json:"items"`
+	TotalCount int64             `json:"total_count"`
+	Page       int               `json:"page"`
+	Limit      int               `json:"limit"`
+	TotalPages int               `json:"total_pages"`
+}
+
 type UserRepository interface {
 	Create(ctx context.Context, user *models.User) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.User, error)
 	GetByEmail(ctx context.Context, email string) (*models.User, error)
 	GetWithRolesAndPermissions(ctx context.Context, id uuid.UUID) (*models.User, error)
-	GetAll(ctx context.Context) ([]models.User, error)
+	GetAll(ctx context.Context, page, limit int, name, email, phone string) ([]models.User, int64, error)
 	Update(ctx context.Context, user *models.User) error
 	Delete(ctx context.Context, id uuid.UUID) error
 }
@@ -67,7 +83,7 @@ type UserUsecase interface {
 	CreateUser(ctx context.Context, req *CreateUserRequestDTO) (*UserResponseDTO, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (*UserResponseDTO, error)
 	GetMe(ctx context.Context, id uuid.UUID) (*GetMeResponseDTO, error)
-	GetAllUsers(ctx context.Context) ([]UserResponseDTO, error)
+	GetAllUsers(ctx context.Context, query *GetUsersQueryDTO) (*PaginatedUserResponseDTO, error)
 	UpdateUser(ctx context.Context, id uuid.UUID, req *UpdateUserRequestDTO) (*UserResponseDTO, error)
 	DeleteUser(ctx context.Context, id uuid.UUID) error
 }

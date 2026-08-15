@@ -48,10 +48,34 @@ func (r *userRepository) GetByEmail(ctx context.Context, email string) (*models.
 	return &user, nil
 }
 
-func (r *userRepository) GetAll(ctx context.Context) ([]models.User, error) {
+func (r *userRepository) GetAll(ctx context.Context, page, limit int, name, email, phone string) ([]models.User, int64, error) {
 	var users []models.User
-	err := r.db.WithContext(ctx).Find(&users).Error
-	return users, err
+	var totalCount int64
+
+	query := r.db.WithContext(ctx).Model(&models.User{})
+
+	if name != "" {
+		query = query.Where("name ILIKE ?", "%"+name+"%")
+	}
+	if email != "" {
+		query = query.Where("email ILIKE ?", "%"+email+"%")
+	}
+	if phone != "" {
+		query = query.Where("phone ILIKE ?", "%"+phone+"%")
+	}
+
+	err := query.Count(&totalCount).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	offset := (page - 1) * limit
+	err = query.Offset(offset).Limit(limit).Find(&users).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return users, totalCount, nil
 }
 
 func (r *userRepository) Update(ctx context.Context, user *models.User) error {

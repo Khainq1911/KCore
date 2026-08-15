@@ -49,5 +49,76 @@ export const apiService = {
     }
 
     return res.json();
+  },
+
+  getAllUsers: async (authToken: string, page: number = 1, limit: number = 10, name: string = '', email: string = '', phone: string = ''): Promise<any> => {
+    const searchParams = new URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+      ...(name && { name }),
+      ...(email && { email }),
+      ...(phone && { phone })
+    });
+    
+    const res = await fetch(`${BASE_URL}/users?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      throw new Error('Failed to fetch all users');
+    }
+
+    return res.json();
+  },
+
+  createUser: async (authToken: string, userData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(userData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to create user');
+    }
+    return res.json();
+  },
+
+  updateUser: async (authToken: string, id: string, userData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/users/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(userData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to update user');
+    }
+    return res.json();
+  },
+
+  deleteUser: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/users/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to delete user');
+    }
+    return res.json();
   }
 };

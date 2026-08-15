@@ -82,12 +82,30 @@ func (u *userUsecase) GetMe(ctx context.Context, id uuid.UUID) (*domain.GetMeRes
 	}, nil
 }
 
-func (u *userUsecase) GetAllUsers(ctx context.Context) ([]domain.UserResponseDTO, error) {
-	users, err := u.userRepo.GetAll(ctx)
+func (u *userUsecase) GetAllUsers(ctx context.Context, query *domain.GetUsersQueryDTO) (*domain.PaginatedUserResponseDTO, error) {
+	page := query.Page
+	if page < 1 {
+		page = 1
+	}
+	limit := query.Limit
+	if limit < 1 {
+		limit = 10
+	}
+
+	users, totalCount, err := u.userRepo.GetAll(ctx, page, limit, query.Name, query.Email, query.Phone)
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ToUserResponseList(users), nil
+
+	totalPages := int((totalCount + int64(limit) - 1) / int64(limit))
+
+	return &domain.PaginatedUserResponseDTO{
+		Items:      mapper.ToUserResponseList(users),
+		TotalCount: totalCount,
+		Page:       page,
+		Limit:      limit,
+		TotalPages: totalPages,
+	}, nil
 }
 
 func (u *userUsecase) UpdateUser(ctx context.Context, id uuid.UUID, req *domain.UpdateUserRequestDTO) (*domain.UserResponseDTO, error) {

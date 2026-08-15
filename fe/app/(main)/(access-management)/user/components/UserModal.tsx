@@ -1,0 +1,145 @@
+import React, { useEffect } from 'react';
+import { Modal, Form, Input, Switch, Button, message } from 'antd';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiService } from '@/lib/api';
+import { useAuth } from '@/components/provider/AuthProvider';
+
+interface UserModalProps {
+    visible: boolean;
+    mode: 'create' | 'edit' | 'view';
+    initialData?: any;
+    onClose: () => void;
+}
+
+export default function UserModal({ visible, mode, initialData, onClose }: UserModalProps) {
+    const [form] = Form.useForm();
+    const { token } = useAuth();
+    const queryClient = useQueryClient();
+
+    useEffect(() => {
+        if (visible) {
+            if (mode === 'create') {
+                form.resetFields();
+                form.setFieldsValue({ status: 'active' });
+            } else if (initialData) {
+                form.setFieldsValue({
+                    name: initialData.name,
+                    email: initialData.email,
+                    phone: initialData.phone,
+                    status: initialData.status,
+                });
+            }
+        }
+    }, [visible, mode, initialData, form]);
+
+    const createMutation = useMutation({
+        mutationFn: (values: any) => apiService.createUser(token!, values),
+        onSuccess: () => {
+            message?.success('Tạo mới người dùng thành công');
+            queryClient.invalidateQueries({ queryKey: ['allUsers'] });
+            onClose();
+        },
+        onError: (error: any) => {
+            message.error(error.message || 'Có lỗi xảy ra khi tạo người dùng');
+        }
+    });
+
+    const updateMutation = useMutation({
+        mutationFn: (values: any) => apiService.updateUser(token!, initialData.id, values),
+        onSuccess: () => {
+            message?.success('Cập nhật người dùng thành công');
+            queryClient.invalidateQueries({ queryKey: ['allUsers'] });
+            onClose();
+        },
+        onError: (error: any) => {
+            message.error(error.message || 'Có lỗi xảy ra khi cập nhật người dùng');
+        }
+    });
+
+    const handleSubmit = () => {
+        form.validateFields().then(values => {
+            if (mode === 'create') {
+                createMutation.mutate(values);
+            } else if (mode === 'edit') {
+                // Ignore password if it is somehow submitted in edit mode
+                const { password, ...updateValues } = values;
+                updateMutation.mutate(updateValues);
+            }
+        });
+    };
+
+    const getTitle = () => {
+        if (mode === 'create') return 'Thêm mới người dùng';
+        if (mode === 'edit') return 'Chỉnh sửa người dùng';
+        return 'Chi tiết người dùng';
+    };
+
+    const isView = mode === 'view';
+    const isLoading = createMutation.isPending || updateMutation.isPending;
+
+    return (
+        <Modal
+            title={getTitle()}
+            open={visible}
+            onCancel={onClose}
+            footer={
+                isView ? [
+                    <Button key="close" onClick={onClose}>Đóng</Button>
+                ] : [
+                    <Button key="cancel" onClick={onClose}>Hủy</Button>,
+                    <Button key="submit" type="primary" onClick={handleSubmit} loading={isLoading}>
+                        {mode === 'create' ? 'Tạo mới' : 'Cập nhật'}
+                    </Button>
+                ]
+            }
+        >
+            <Form form={form} layout="vertical" disabled={isView || isLoading}>
+                <Form.Item
+                    name="name"
+                    label="Họ và tên"
+                    rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}
+                >
+                    <Input placeholder="Nhập họ và tên" />
+                </Form.Item>
+
+                <Form.Item
+                    name="email"
+                    label="Email"
+                    rules={[
+                        { required: true, message: 'Vui lòng nhập email' },
+                        { type: 'email', message: 'Email không hợp lệ' }
+                    ]}
+                >
+                    <Input placeholder="Nhập email" />
+                </Form.Item>
+
+                <Form.Item
+                    name="phone"
+                    label="Số điện thoại"
+                >
+                    <Input placeholder="Nhập số điện thoại" />
+                </Form.Item>
+
+                {mode === 'create' && (
+                    <Form.Item
+                        name="password"
+                        label="Mật khẩu"
+                        rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}
+                    >
+                        <Input.Password placeholder="Nhập mật khẩu" />
+                    </Form.Item>
+                )}
+
+                <Form.Item
+                    name="status"
+                    label="Trạng thái"
+                    valuePropName="checked"
+                    getValueProps={(value) => ({ checked: value === 'active' })}
+                    getValueFromEvent={(e) => (e ? 'active' : 'inactive')}
+                >
+                    <Switch checkedChildren="Hoạt động" unCheckedChildren="Khóa" />
+                </Form.Item>
+            </Form>
+        </Modal>
+    );
+}
