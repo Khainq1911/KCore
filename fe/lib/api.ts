@@ -2,8 +2,6 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const apiService = {
   login: async (email: string, password: string):Promise<any> => {
-    // Calling the BE endpoint. Assuming it's running locally at http://localhost:8080 or similar.
-    // Replace with the actual URL if different.
     const res = await fetch(`${BASE_URL}/login`, {
       method: 'POST',
       headers: {
@@ -28,6 +26,26 @@ export const apiService = {
 
     if (!res.ok) {
       throw new Error('Unauthorized or failed to fetch permissions');
+    }
+
+    return res.json();
+  },
+
+  getAllPermissions: async (authToken: string, page: number = 1, limit: number = 10, search: string = ''): Promise<any> => {
+    const searchParams = new URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+      ...(search && { search })
+    });
+    
+    const res = await fetch(`${BASE_URL}/permissions?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      throw new Error('Failed to fetch all permissions');
     }
 
     return res.json();

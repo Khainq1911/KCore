@@ -2,162 +2,165 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
-import { useAuth } from '../AuthProvider';
-import { navItems, MenuItem } from './constants';
-import { LogOut, ChevronDown } from 'lucide-react';
-import {
-  Sidebar as ShadcnSidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
-} from '@/components/ui/sidebar';
+import { useState, useMemo, createElement, useEffect } from 'react';
+import { useAuth } from '../provider/AuthProvider';
+import { navItems, MenuItem as AppMenuItem } from '../../constants/menu';
+import { LogOut } from 'lucide-react';
+import { Layout, Menu, type MenuProps, Drawer, ConfigProvider } from 'antd';
 
-export function Sidebar() {
+const { Sider } = Layout;
+type AntMenuItem = Required<MenuProps>['items'][number];
+
+export interface SidebarProps {
+  collapsed: boolean;
+  setCollapsed: (collapsed: boolean) => void;
+  mobileSidebarOpen: boolean;
+  setMobileSidebarOpen: (open: boolean) => void;
+}
+
+export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSidebarOpen }: SidebarProps) {
   const pathname = usePathname();
   const { logout, permissions } = useAuth();
 
-  const filteredNavItems = navItems.reduce<MenuItem[]>((acc, item) => {
-    if (item.permission && !permissions.includes(item.permission)) {
-      return acc;
-    }
-    
-    if (item.child) {
-      const filteredChild = item.child.filter(c => !c.permission || permissions.includes(c.permission));
-      acc.push({ ...item, child: filteredChild.length > 0 ? filteredChild : undefined });
-    } else {
-      acc.push(item);
-    }
-    return acc;
-  }, []);
+  // Optimistic selected key: updates immediately on click, syncs with pathname after navigation
+  const [optimisticKey, setOptimisticKey] = useState(pathname);
+  useEffect(() => { setOptimisticKey(pathname); }, [pathname]);
 
-  // Initialise: auto-open the parent whose child matches the current path
-  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
-    return filteredNavItems.reduce<Record<string, boolean>>((acc, item) => {
-      if (item.child?.some((c) => pathname.startsWith(c.path))) {
-        acc[item.name] = true;
+  // Filter items based on permissions
+  const filteredNavItems = useMemo(() => {
+    return navItems.reduce<AppMenuItem[]>((acc, item) => {
+      if (item.permission && !permissions.includes(item.permission)) {
+        return acc;
+      }
+
+      if (item.child) {
+        const filteredChild = item.child.filter(c => !c.permission || permissions.includes(c.permission));
+        acc.push({ ...item, child: filteredChild.length > 0 ? filteredChild : undefined });
+      } else {
+        acc.push(item);
       }
       return acc;
-    }, {});
-  });
+    }, []);
+  }, [permissions]);
 
-  const toggleMenu = (name: string) => {
-    setOpenMenus((prev) => ({ ...prev, [name]: !prev[name] }));
-  };
+  // Convert to antd Menu items format
+  const menuItems: AntMenuItem[] = useMemo(() => {
+    return filteredNavItems.map(item => {
+      if (item.child && item.child.length > 0) {
+        const isParentActive = item.child.some(c => optimisticKey === c.path || optimisticKey.startsWith(c.path + '/'));
+        const Icon = typeof item.icon === 'string' ? undefined : item.icon;
 
-  const renderIcon = (icon: any) => {
-    if (!icon) return null;
-    if (typeof icon === 'string') return icon;
-    const Icon = icon;
-    return <Icon className="w-5 h-5" />;
-  };
+        return {
+          key: item.name,
+          icon: Icon ? createElement(Icon, { className: `w-5 h-5 ${isParentActive ? '!text-primary-container' : ''}` }) : undefined,
+          label: <span className={isParentActive ? "!text-primary-container" : ""}>{item.name}</span>,
+          children: item.child.map(child => ({
+            key: child.path,
+            label: <Link href={child.path}>{child.name}</Link>,
+            icon: child.icon && typeof child.icon !== 'string' ? createElement(child.icon, { className: "w-4 h-4" }) : undefined,
+          }))
+        };
+      }
 
-  const renderMenuItem = (item: MenuItem) => {
-    const isActive = pathname === item.path || pathname.startsWith(item.path + '/');
+      const Icon = typeof item.icon === 'string' ? undefined : item.icon;
+      return {
+        key: item.path,
+        icon: Icon ? createElement(Icon, { className: "w-5 h-5" }) : undefined,
+        label: <Link href={item.path}>{item.name}</Link>,
+      };
+    });
+  }, [filteredNavItems, optimisticKey]);
 
-    if (item.child && item.child.length > 0) {
-      const isOpen = !!openMenus[item.name];
+  const activeKey = optimisticKey;
+  const activeOpenKeys = filteredNavItems
+    .filter(item => item.child?.some(c => pathname.startsWith(c.path)))
+    .map(item => item.name);
 
-      return (
-        <SidebarMenuItem key={item.name}>
-          {/* Parent row — clicking toggles submenu, does NOT navigate */}
-          <SidebarMenuButton
-            tooltip={item.name}
-            isActive={isActive && !isOpen}
-            onClick={() => toggleMenu(item.name)}
-            className="bg-on-primary !text-on-primary-fixed hover:bg-primary-container/80 hover:!text-white hover:[&_svg]:!text-white data-active:bg-primary-container data-active:!text-white data-active:font-semibold h-12 rounded-xl px-3 transition-all duration-200 cursor-pointer data-active:[&_svg]:!text-white"
+  const sidebarContent = (isMobile: boolean) => (
+    <>
+      <div className="h-20 flex items-center justify-center px-4 border-b border-outline-variant/30">
+        <div className="font-semibold text-lg tracking-tight flex items-center justify-center overflow-hidden w-full">
+          <span className="flex items-center justify-center w-6 h-6 text-[10px] rounded-md bg-gradient-to-br from-secondary to-primary shadow-sm mr-2 text-primary-foreground flex-shrink-0">K</span>
+          {(!collapsed || isMobile) && <span className="truncate">Digital Life</span>}
+        </div>
+      </div>
+
+      <div className="flex flex-col h-[calc(100vh-80px)]">
+        <div className="flex-1 overflow-y-auto py-4">
+          <ConfigProvider
+            theme={{
+              components: {
+                Menu: {
+                  itemSelectedBg: '#8BC34A',         // Brand Lime background
+                  itemSelectedColor: '#FFFFFF',       // white text on Brand Lime
+                  itemColor: '#424939',               // on-surface-variant
+                  itemHoverColor: '#151C27',          // on-surface
+                  itemHoverBg: '#F0F3FF',             // surface-container-low
+                  subMenuItemBg: 'transparent',
+                  itemActiveBg: '#8BC34A',
+                },
+              },
+            }}
           >
-            <span>{renderIcon(item.icon)}</span>
-            <span className="font-medium flex-1">{item.name}</span>
-            <ChevronDown
-              className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden ${isOpen ? 'rotate-180' : 'rotate-0'
-                }`}
+            <Menu
+              mode="inline"
+              selectedKeys={[activeKey]}
+              defaultOpenKeys={activeOpenKeys}
+              items={menuItems}
+              className="border-none !bg-transparent px-2"
+              onClick={(e) => {
+                setOptimisticKey(e.key);
+                if (isMobile) {
+                  setMobileSidebarOpen(false);
+                }
+              }}
             />
-          </SidebarMenuButton>
+          </ConfigProvider>
+        </div>
 
-          {/* Animated submenu */}
-          <div
-            className="grid transition-all duration-200 ease-in-out group-data-[collapsible=icon]:hidden"
-            style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+        <div className="p-4 border-t border-outline-variant/30">
+          <button
+            onClick={logout}
+            className="flex items-center justify-center w-full gap-2 text-slate-500 hover:bg-destructive/10 hover:text-destructive h-10 rounded-lg transition-colors font-medium"
           >
-            <div className="overflow-hidden">
-              <SidebarMenuSub className="mt-1">
-                {item.child.map((childItem) => {
-                  const isChildActive = pathname === childItem.path;
-                  return (
-                    <SidebarMenuSubItem key={childItem.name}>
-                      <SidebarMenuSubButton
-                        render={<Link href={childItem.path} />}
-                        isActive={isChildActive}
-                        className="bg-on-primary !text-on-primary-fixed hover:bg-primary-container/80 hover:!text-white hover:[&_svg]:!text-white data-active:bg-primary-container data-active:!text-white data-active:font-semibold h-10 rounded-lg px-3 transition-all duration-200 data-active:[&_svg]:!text-white"
-                      >
-                        {childItem.icon && (
-                          <span className="mr-1">{renderIcon(childItem.icon)}</span>
-                        )}
-                        <span className="font-medium">{childItem.name}</span>
-                      </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                  );
-                })}
-              </SidebarMenuSub>
-            </div>
-          </div>
-        </SidebarMenuItem>
-      );
-    }
-
-    return (
-      <SidebarMenuItem key={item.name}>
-        <SidebarMenuButton
-          render={<Link href={item.path} />}
-          tooltip={item.name}
-          isActive={isActive}
-          className="bg-on-primary !text-on-primary-fixed hover:bg-primary-container/80 hover:!text-white hover:[&_svg]:!text-white data-active:bg-primary-container data-active:!text-white data-active:font-semibold data-active:shadow-none data-active:ring-0 h-12 rounded-xl px-3 transition-all duration-200 data-active:[&_svg]:!text-white"
-        >
-          <span>{renderIcon(item.icon)}</span>
-          <span className="font-medium">{item.name}</span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    );
-  };
+            <LogOut className="w-5 h-5" />
+            {(!collapsed || isMobile) && <span>Đăng xuất</span>}
+          </button>
+        </div>
+      </div>
+    </>
+  );
 
   return (
-    <ShadcnSidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
-      <SidebarHeader className="h-20 flex items-center justify-center px-4">
-        <div className="font-semibold text-lg tracking-tight flex items-center overflow-hidden w-full">
-          <span className="flex items-center justify-center w-6 h-6 text-[10px] rounded-md bg-gradient-to-br from-secondary to-primary shadow-sm mr-2 text-primary-foreground flex-shrink-0">K</span>
-          <span className="truncate group-data-[collapsible=icon]:hidden">
-            Digital Life
-          </span>
+    <>
+      {/* Desktop Sidebar */}
+      <Sider
+        collapsible
+        collapsed={collapsed}
+        onCollapse={(value) => setCollapsed(value)}
+        width={260}
+        theme="light"
+        className="hidden md:block border-r border-outline-variant/30 !bg-surface-container-lowest"
+      >
+        {sidebarContent(false)}
+      </Sider>
+
+      {/* Mobile Sidebar */}
+      <Drawer
+        placement="left"
+        onClose={() => setMobileSidebarOpen(false)}
+        open={mobileSidebarOpen}
+        closable={false}
+        styles={{
+          body: { padding: 0 },
+          wrapper: { background: 'var(--surface-container-lowest)', width: 260 }
+        }}
+        className="md:hidden"
+      >
+        <div className="h-full bg-surface-container-lowest">
+          {sidebarContent(true)}
         </div>
-      </SidebarHeader>
-
-      <SidebarContent className="pb-6 pt-2 px-2">
-        <SidebarMenu className="space-y-1">
-          {filteredNavItems.map(renderMenuItem)}
-        </SidebarMenu>
-      </SidebarContent>
-
-      <SidebarFooter className="p-4 border-t border-sidebar-border">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={logout}
-              tooltip="Đăng xuất"
-              className="text-slate-500 hover:bg-destructive/10 hover:text-destructive h-12 rounded-xl px-3 transition-colors"
-            >
-              <LogOut className="w-5 h-5" />
-              <span className="font-medium">Đăng xuất</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </ShadcnSidebar>
+      </Drawer>
+    </>
   );
 }

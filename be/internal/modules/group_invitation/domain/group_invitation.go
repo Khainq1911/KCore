@@ -1,0 +1,56 @@
+package domain
+
+import (
+	"context"
+	"personal-life/internal/models"
+	"time"
+
+	"github.com/google/uuid"
+)
+
+var ModulePermissions = []models.Permission{
+	{Code: "group_invitation:create", Name: "Create Group Invitation", Path: "/api/v1/group-invitations", Method: "POST"},
+	{Code: "group_invitation:view_all", Name: "View All Group Invitations", Path: "/api/v1/group-invitations", Method: "GET"},
+	{Code: "group_invitation:view_by_id", Name: "View Group Invitation By ID", Path: "/api/v1/group-invitations/:id", Method: "GET"},
+	{Code: "group_invitation:update", Name: "Update Group Invitation", Path: "/api/v1/group-invitations/:id", Method: "PUT"},
+	{Code: "group_invitation:delete", Name: "Delete Group Invitation", Path: "/api/v1/group-invitations/:id", Method: "DELETE"},
+}
+
+type CreateGroupInvitationRequestDTO struct {
+	GroupID       uuid.UUID                `json:"group_id" binding:"required"`
+	InvitedUserID uuid.UUID                `json:"invited_user_id" binding:"required"`
+	Status        models.InvitationStatus  `json:"status"`
+	ExpiresAt     *time.Time               `json:"expires_at,omitempty"`
+}
+
+type UpdateGroupInvitationRequestDTO struct {
+	Status    models.InvitationStatus `json:"status"`
+	ExpiresAt *time.Time              `json:"expires_at,omitempty"`
+}
+
+type GroupInvitationResponseDTO struct {
+	ID            uuid.UUID               `json:"id"`
+	GroupID       uuid.UUID               `json:"group_id"`
+	InvitedUserID uuid.UUID               `json:"invited_user_id"`
+	InvitedBy     uuid.UUID               `json:"invited_by"`
+	Status        models.InvitationStatus `json:"status"`
+	ExpiresAt     *time.Time              `json:"expires_at,omitempty"`
+	CreatedAt     time.Time               `json:"created_at"`
+	UpdatedAt     time.Time               `json:"updated_at"`
+}
+
+type GroupInvitationRepository interface {
+	Create(ctx context.Context, invitation *models.GroupInvitation) error
+	GetByID(ctx context.Context, id uuid.UUID) (*models.GroupInvitation, error)
+	GetAll(ctx context.Context) ([]models.GroupInvitation, error)
+	Update(ctx context.Context, invitation *models.GroupInvitation) error
+	Delete(ctx context.Context, id uuid.UUID) error
+}
+
+type GroupInvitationUsecase interface {
+	CreateGroupInvitation(ctx context.Context, req *CreateGroupInvitationRequestDTO, inviterID uuid.UUID) (*GroupInvitationResponseDTO, error)
+	GetGroupInvitationByID(ctx context.Context, id uuid.UUID) (*GroupInvitationResponseDTO, error)
+	GetAllGroupInvitations(ctx context.Context) ([]GroupInvitationResponseDTO, error)
+	UpdateGroupInvitation(ctx context.Context, id uuid.UUID, req *UpdateGroupInvitationRequestDTO) (*GroupInvitationResponseDTO, error)
+	DeleteGroupInvitation(ctx context.Context, id uuid.UUID) error
+}

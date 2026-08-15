@@ -28,6 +28,26 @@ import (
 	userPostgres "personal-life/internal/modules/user/repository/postgres"
 	userUsecase "personal-life/internal/modules/user/usecase"
 
+	categoryDomain "personal-life/internal/modules/category/domain"
+	categoryHttp "personal-life/internal/modules/category/delivery/http"
+	categoryPostgres "personal-life/internal/modules/category/repository/postgres"
+	categoryUsecase "personal-life/internal/modules/category/usecase"
+
+	groupDomain "personal-life/internal/modules/group/domain"
+	groupHttp "personal-life/internal/modules/group/delivery/http"
+	groupPostgres "personal-life/internal/modules/group/repository/postgres"
+	groupUsecase "personal-life/internal/modules/group/usecase"
+
+	groupInvitationDomain "personal-life/internal/modules/group_invitation/domain"
+	groupInvitationHttp "personal-life/internal/modules/group_invitation/delivery/http"
+	groupInvitationPostgres "personal-life/internal/modules/group_invitation/repository/postgres"
+	groupInvitationUsecase "personal-life/internal/modules/group_invitation/usecase"
+
+	groupMemberDomain "personal-life/internal/modules/group_member/domain"
+	groupMemberHttp "personal-life/internal/modules/group_member/delivery/http"
+	groupMemberPostgres "personal-life/internal/modules/group_member/repository/postgres"
+	groupMemberUsecase "personal-life/internal/modules/group_member/usecase"
+
 	"personal-life/internal/shared/casbin"
 	"personal-life/internal/shared/middleware"
 
@@ -55,6 +75,10 @@ func main() {
 	allPermissions = append(allPermissions, userDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, roleDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, permissionDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, categoryDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, groupDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, groupInvitationDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, groupMemberDomain.ModulePermissions...)
 
 	enforcer, err := casbin.SetupCasbin(db.DB, "config/casbin_model.conf")
 	if err != nil {
@@ -73,6 +97,7 @@ func main() {
 
 	r := gin.Default()
 	r.Use(middleware.CORSMiddleware())
+	r.Use(middleware.ErrorHandler())
 
 	jwtSecret := os.Getenv("JWT_SECRET")
 	if jwtSecret == "" {
@@ -114,6 +139,26 @@ func main() {
 	pRepo := permissionPostgres.NewPermissionRepository(db.DB)
 	pUsecase := permissionUsecase.NewPermissionUsecase(pRepo, allPermissions, enforcer)
 	permissionHttp.NewPermissionHandler(apiV1, pUsecase)
+
+	// Init Category Module
+	cRepo := categoryPostgres.NewCategoryRepository(db.DB)
+	cUsecase := categoryUsecase.NewCategoryUsecase(cRepo)
+	categoryHttp.NewCategoryHandler(apiV1, cUsecase)
+
+	// Init Group Module
+	gRepo := groupPostgres.NewGroupRepository(db.DB)
+	gUsecase := groupUsecase.NewGroupUsecase(gRepo)
+	groupHttp.NewGroupHandler(apiV1, gUsecase)
+
+	// Init Group Invitation Module
+	giRepo := groupInvitationPostgres.NewGroupInvitationRepository(db.DB)
+	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo)
+	groupInvitationHttp.NewGroupInvitationHandler(apiV1, giUsecase)
+
+	// Init Group Member Module
+	gmRepo := groupMemberPostgres.NewGroupMemberRepository(db.DB)
+	gmUsecase := groupMemberUsecase.NewGroupMemberUsecase(gmRepo)
+	groupMemberHttp.NewGroupMemberHandler(apiV1, gmUsecase)
 
 	r.GET("/ping", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{

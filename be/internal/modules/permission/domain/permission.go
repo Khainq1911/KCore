@@ -35,10 +35,25 @@ type PermissionResponseDTO struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+type GetPermissionsQueryDTO struct {
+	Page   int    `form:"page,default=1"`
+	Limit  int    `form:"limit,default=10"`
+	Search string `form:"search"`
+}
+
+type PaginatedPermissionResponseDTO struct {
+	Items      []PermissionResponseDTO `json:"items"`
+	TotalCount int64                   `json:"total_count"`
+	Page       int                     `json:"page"`
+	Limit      int                     `json:"limit"`
+	TotalPages int                     `json:"total_pages"`
+}
+
 type PermissionRepository interface {
 	Create(ctx context.Context, permission *models.Permission) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.Permission, error)
-	GetAll(ctx context.Context) ([]models.Permission, error)
+	GetAll(ctx context.Context, page, limit int, search string) ([]models.Permission, int64, error)
+	FindAll(ctx context.Context) ([]models.Permission, error)
 	Update(ctx context.Context, permission *models.Permission) error
 	Delete(ctx context.Context, id uuid.UUID) error
 	DeleteMultiple(ctx context.Context, ids []uuid.UUID) error
@@ -49,7 +64,7 @@ type PermissionRepository interface {
 type PermissionUsecase interface {
 	CreatePermission(ctx context.Context, req *CreatePermissionRequestDTO) (*PermissionResponseDTO, error)
 	GetPermissionByID(ctx context.Context, id uuid.UUID) (*PermissionResponseDTO, error)
-	GetAllPermissions(ctx context.Context) ([]PermissionResponseDTO, error)
+	GetAllPermissions(ctx context.Context, query *GetPermissionsQueryDTO) (*PaginatedPermissionResponseDTO, error)
 	UpdatePermission(ctx context.Context, id uuid.UUID, req *UpdatePermissionRequestDTO) (*PermissionResponseDTO, error)
 	DeletePermission(ctx context.Context, id uuid.UUID) error
 	SyncPermissions(ctx context.Context) error

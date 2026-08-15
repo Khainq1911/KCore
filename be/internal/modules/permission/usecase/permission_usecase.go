@@ -41,12 +41,24 @@ func (u *permissionUsecase) GetPermissionByID(ctx context.Context, id uuid.UUID)
 	return mapper.ToPermissionResponse(permission), nil
 }
 
-func (u *permissionUsecase) GetAllPermissions(ctx context.Context) ([]domain.PermissionResponseDTO, error) {
-	permissions, err := u.permissionRepo.GetAll(ctx)
+func (u *permissionUsecase) GetAllPermissions(ctx context.Context, query *domain.GetPermissionsQueryDTO) (*domain.PaginatedPermissionResponseDTO, error) {
+	permissions, totalCount, err := u.permissionRepo.GetAll(ctx, query.Page, query.Limit, query.Search)
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ToPermissionResponseList(permissions), nil
+	
+	totalPages := 0
+	if query.Limit > 0 {
+		totalPages = int((totalCount + int64(query.Limit) - 1) / int64(query.Limit))
+	}
+
+	return &domain.PaginatedPermissionResponseDTO{
+		Items:      mapper.ToPermissionResponseList(permissions),
+		TotalCount: totalCount,
+		Page:       query.Page,
+		Limit:      query.Limit,
+		TotalPages: totalPages,
+	}, nil
 }
 
 func (u *permissionUsecase) UpdatePermission(ctx context.Context, id uuid.UUID, req *domain.UpdatePermissionRequestDTO) (*domain.PermissionResponseDTO, error) {
@@ -83,7 +95,7 @@ func (u *permissionUsecase) DeletePermission(ctx context.Context, id uuid.UUID) 
 }
 
 func (u *permissionUsecase) SyncPermissions(ctx context.Context) error {
-	allExisting, err := u.permissionRepo.GetAll(ctx)
+	allExisting, err := u.permissionRepo.FindAll(ctx)
 	if err != nil {
 		return err
 	}
