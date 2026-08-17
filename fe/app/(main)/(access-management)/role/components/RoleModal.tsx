@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Modal, Form, Input, Switch, Button, message, Tabs, Table, Tag } from 'antd';
+import { Modal, Form, Input, Switch, Button, Tabs, Table, Tag, App } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
@@ -16,6 +16,7 @@ export default function RoleModal({ visible, mode, initialData, onClose }: RoleM
     const [form] = Form.useForm();
     const { token } = useAuth();
     const queryClient = useQueryClient();
+    const { message } = App.useApp();
     const [selectedPermissionIds, setSelectedPermissionIds] = useState<React.Key[]>([]);
 
     const { data: allPermissionsData, isLoading: isLoadingPermissions } = useQuery({
@@ -23,7 +24,7 @@ export default function RoleModal({ visible, mode, initialData, onClose }: RoleM
         queryFn: () => apiService.getAllPermissions(token!, 1, 1000, '', 'active'),
         enabled: visible && !!token,
     });
-    
+
     const permissions = useMemo(() => allPermissionsData?.data?.items || allPermissionsData?.items || [], [allPermissionsData]);
 
     useEffect(() => {
@@ -38,7 +39,7 @@ export default function RoleModal({ visible, mode, initialData, onClose }: RoleM
                     name: initialData.name,
                     status: initialData.status,
                 });
-                
+
                 if (initialData.permissions && Array.isArray(initialData.permissions)) {
                     setSelectedPermissionIds(initialData.permissions.map((p: any) => p.id));
                 } else {
@@ -78,7 +79,7 @@ export default function RoleModal({ visible, mode, initialData, onClose }: RoleM
                 ...values,
                 permission_ids: selectedPermissionIds
             };
-            
+
             if (mode === 'create') {
                 createMutation.mutate(payload);
             } else if (mode === 'edit') {
@@ -145,7 +146,7 @@ export default function RoleModal({ visible, mode, initialData, onClose }: RoleM
                             { pattern: /^[A-Z_]+$/, message: 'Mã chỉ chứa chữ in hoa và dấu gạch dưới' }
                         ]}
                     >
-                        <Input placeholder="VD: ADMIN, MANAGER" />
+                        <Input placeholder="VD: ADMIN, MANAGER" disabled={mode === 'edit'} />
                     </Form.Item>
 
                     <Form.Item

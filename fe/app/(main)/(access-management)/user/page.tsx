@@ -5,13 +5,14 @@ import { SearchOutlined, PlusOutlined, UndoOutlined, MoreOutlined, EditOutlined,
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
-import { Button, Input, Table, Switch, Tag, Dropdown, Modal, message, Select } from 'antd';
+import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import UserModal from './components/UserModal';
 
 export default function UserPage() {
     const { token } = useAuth();
+    const { message } = App.useApp();
 
     // Search states
     const [searchName, setSearchName] = useState('');
@@ -28,7 +29,7 @@ export default function UserPage() {
     // Pagination states
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(10);
-    
+
     // Modal states
     const queryClient = useQueryClient();
     const [isModalVisible, setIsModalVisible] = useState(false);
@@ -247,7 +248,7 @@ export default function UserPage() {
             </div>
 
             {/* User Table */}
-            <div className="w-full p-4 bg-card rounded shadow-sm border border-border h-[60vh]">
+            <div className="w-full p-4 bg-card rounded shadow-sm border border-border max-h-[60vh]">
                 <h2 className="font-semibold mb-4 text-foreground">Danh sách dữ liệu</h2>
                 <Table
                     columns={columns}
@@ -274,7 +275,7 @@ export default function UserPage() {
             </div>
 
             {/* User Modal */}
-            <UserModal 
+            <UserModal
                 visible={isModalVisible}
                 mode={modalMode}
                 initialData={selectedUser}

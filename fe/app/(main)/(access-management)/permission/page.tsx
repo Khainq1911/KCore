@@ -2,14 +2,15 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { SearchOutlined, SyncOutlined, UndoOutlined } from '@ant-design/icons';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
-import { Button, Input, Table, Switch, Tag, Select } from 'antd';
+import { Button, Input, Table, Switch, Tag, Select, App } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
 export default function PermissionPage() {
     const { token } = useAuth();
+    const { message } = App.useApp();
     const [searchTerm, setSearchTerm] = useState('');
     const [searchStatus, setSearchStatus] = useState<string>('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -82,6 +83,17 @@ export default function PermissionPage() {
         placeholderData: (previousData) => previousData, // keep previous data while fetching
     });
 
+    const syncMutation = useMutation({
+        mutationFn: () => apiService.syncPermissions(token!),
+        onSuccess: () => {
+            message.success('Đồng bộ quyền thành công!');
+            refetch();
+        },
+        onError: (error: any) => {
+            message.error(error.message || 'Đồng bộ quyền thất bại');
+        }
+    });
+
     const items = permissionsData?.data?.items || permissionsData?.items || [];
     const totalCount = permissionsData?.data?.total_count || permissionsData?.total_count || 0;
     const totalPages = permissionsData?.data?.total_pages || permissionsData?.total_pages || 1;
@@ -134,10 +146,11 @@ export default function PermissionPage() {
                         Làm mới
                     </Button>
                     <Button
-                        onClick={() => refetch()}
-                        disabled={isFetching}
+                        onClick={() => syncMutation.mutate()}
+                        loading={syncMutation.isPending}
+                        disabled={isFetching || syncMutation.isPending}
                         type="primary"
-                        icon={<SyncOutlined className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />}
+                        icon={<SyncOutlined className={`w-4 h-4 ${(isFetching || syncMutation.isPending) ? 'animate-spin' : ''}`} />}
                     >
                         Đồng bộ quyền
                     </Button>
@@ -146,7 +159,7 @@ export default function PermissionPage() {
             </div>
 
             {/* Permission Table */}
-            <div className="w-full p-4 bg-card rounded shadow-sm border border-border h-[60vh]">
+            <div className="w-full p-4 bg-card rounded shadow-sm border border-border max-h-[60vh]">
                 <h2 className="font-semibold mb-4 text-foreground">Danh sách dữ liệu</h2>
                 <Table
                     columns={columns}

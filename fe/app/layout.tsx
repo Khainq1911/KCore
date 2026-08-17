@@ -4,7 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/components/provider/AuthProvider";
 import QueryProvider from "@/components/provider/QueryProvider";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
-import { ConfigProvider } from "antd";
+import { ConfigProvider, App } from "antd";
 import { antdTheme } from "@/lib/antd-theme";
 
 const inter = Inter({
@@ -35,9 +35,11 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <AntdRegistry>
           <ConfigProvider theme={antdTheme}>
-            <QueryProvider>
-              <AuthProvider>{children}</AuthProvider>
-            </QueryProvider>
+            <App>
+              <QueryProvider>
+                <AuthProvider>{children}</AuthProvider>
+              </QueryProvider>
+            </App>
           </ConfigProvider>
         </AntdRegistry>
       </body>

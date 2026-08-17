@@ -5,16 +5,19 @@ import (
 	"personal-life/internal/modules/role/domain"
 	"personal-life/internal/modules/role/mapper"
 
+	"github.com/casbin/casbin/v3"
 	"github.com/google/uuid"
 )
 
 type roleUsecase struct {
 	roleRepo domain.RoleRepository
+	enforcer *casbin.Enforcer
 }
 
-func NewRoleUsecase(roleRepo domain.RoleRepository) domain.RoleUsecase {
+func NewRoleUsecase(roleRepo domain.RoleRepository, enforcer *casbin.Enforcer) domain.RoleUsecase {
 	return &roleUsecase{
 		roleRepo: roleRepo,
+		enforcer: enforcer,
 	}
 }
 
@@ -26,6 +29,13 @@ func (u *roleUsecase) CreateRole(ctx context.Context, req *domain.CreateRoleRequ
 	}
 	// Fetch again to get full permissions loaded
 	createdRole, _ := u.roleRepo.GetByID(ctx, role.ID)
+
+	// Add policies to Casbin
+	for _, p := range createdRole.Permissions {
+		u.enforcer.AddPolicy(createdRole.Code, p.Path, p.Method)
+	}
+	u.enforcer.SavePolicy()
+
 	return mapper.ToRoleResponse(createdRole), nil
 }
 
@@ -70,9 +80,6 @@ func (u *roleUsecase) UpdateRole(ctx context.Context, id uuid.UUID, req *domain.
 		return nil, err
 	}
 
-	if req.Code != "" {
-		role.Code = req.Code
-	}
 	if req.Name != "" {
 		role.Name = req.Name
 	}
@@ -87,9 +94,28 @@ func (u *roleUsecase) UpdateRole(ctx context.Context, id uuid.UUID, req *domain.
 	
 	// Fetch again to get updated permissions loaded
 	updatedRole, _ := u.roleRepo.GetByID(ctx, role.ID)
+
+	// Sync policies in Casbin
+	u.enforcer.RemoveFilteredPolicy(0, role.Code)
+	for _, p := range updatedRole.Permissions {
+		u.enforcer.AddPolicy(role.Code, p.Path, p.Method)
+	}
+	u.enforcer.SavePolicy()
+
 	return mapper.ToRoleResponse(updatedRole), nil
 }
 
 func (u *roleUsecase) DeleteRole(ctx context.Context, id uuid.UUID) error {
-	return u.roleRepo.Delete(ctx, id)
+	role, err := u.roleRepo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	err = u.roleRepo.Delete(ctx, id)
+	if err == nil {
+		// Remove policies from Casbin
+		u.enforcer.RemoveFilteredPolicy(0, role.Code)
+		u.enforcer.SavePolicy()
+	}
+	return err
 }

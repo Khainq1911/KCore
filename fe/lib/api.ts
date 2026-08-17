@@ -52,6 +52,22 @@ export const apiService = {
     return res.json();
   },
 
+  syncPermissions: async (authToken: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/permissions/sync`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to sync permissions');
+    }
+
+    return res.json();
+  },
+
   getAllUsers: async (authToken: string, page: number = 1, limit: number = 10, name: string = '', email: string = '', phone: string = '', status: string = ''): Promise<any> => {
     const searchParams = new URLSearchParams({
       page: page.toString(),
