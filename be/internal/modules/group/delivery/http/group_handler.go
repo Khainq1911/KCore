@@ -25,7 +25,34 @@ func NewGroupHandler(r *gin.RouterGroup, us domain.GroupUsecase) {
 }
 
 func (h *GroupHandler) GetAll(c *gin.Context) {
-	groups, err := h.GroupUsecase.GetAllGroups(c.Request.Context())
+	var filter domain.GroupFilterDTO
+	if err := c.ShouldBindQuery(&filter); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	userIDVal, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+	userID, ok := userIDVal.(uuid.UUID)
+	if !ok {
+		userIDStr, okStr := userIDVal.(string)
+		if okStr {
+			userID, _ = uuid.Parse(userIDStr)
+		}
+	}
+	filter.UserID = userID
+
+	if filter.Page <= 0 {
+		filter.Page = 1
+	}
+	if filter.Limit <= 0 {
+		filter.Limit = 10
+	}
+
+	groups, err := h.GroupUsecase.GetAllGroups(c.Request.Context(), &filter)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

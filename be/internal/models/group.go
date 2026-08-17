@@ -19,6 +19,9 @@ type Group struct {
 
 	Creator User          `gorm:"foreignKey:CreatedBy"`
 	Members []GroupMember `gorm:"foreignKey:GroupID"`
+
+	TotalMembers    int    `gorm:"->"`
+	CurrentUserRole string `gorm:"->"`
 }
 
 func (g *Group) BeforeCreate(tx *gorm.DB) (err error) {

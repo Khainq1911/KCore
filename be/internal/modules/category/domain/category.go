@@ -29,7 +29,6 @@ type CreateCategoryRequestDTO struct {
 
 type UpdateCategoryRequestDTO struct {
 	Name        string        `json:"name"`
-	Code        string        `json:"code"`
 	Status      models.Status `json:"status"`
 	Description string        `json:"description"`
 	Type        string        `json:"type"`
@@ -53,7 +52,7 @@ type CategoryResponseDTO struct {
 type CategoryRepository interface {
 	Create(ctx context.Context, category *models.Category) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.Category, error)
-	GetAll(ctx context.Context) ([]models.Category, error)
+	GetAll(ctx context.Context, userID uuid.UUID) ([]models.Category, error)
 	Update(ctx context.Context, category *models.Category) error
 	Delete(ctx context.Context, id uuid.UUID) error
 }
@@ -61,7 +60,7 @@ type CategoryRepository interface {
 type CategoryUsecase interface {
 	CreateCategory(ctx context.Context, req *CreateCategoryRequestDTO, userID uuid.UUID) (*CategoryResponseDTO, error)
 	GetCategoryByID(ctx context.Context, id uuid.UUID) (*CategoryResponseDTO, error)
-	GetAllCategories(ctx context.Context) ([]CategoryResponseDTO, error)
+	GetAllCategories(ctx context.Context, userID uuid.UUID) ([]CategoryResponseDTO, error)
 	UpdateCategory(ctx context.Context, id uuid.UUID, req *UpdateCategoryRequestDTO) (*CategoryResponseDTO, error)
 	DeleteCategory(ctx context.Context, id uuid.UUID) error
 }

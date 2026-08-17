@@ -25,7 +25,20 @@ func NewCategoryHandler(r *gin.RouterGroup, us domain.CategoryUsecase) {
 }
 
 func (h *CategoryHandler) GetAll(c *gin.Context) {
-	categories, err := h.CategoryUsecase.GetAllCategories(c.Request.Context())
+	userIDVal, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+	userID, ok := userIDVal.(uuid.UUID)
+	if !ok {
+		userIDStr, okStr := userIDVal.(string)
+		if okStr {
+			userID, _ = uuid.Parse(userIDStr)
+		}
+	}
+
+	categories, err := h.CategoryUsecase.GetAllCategories(c.Request.Context(), userID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

@@ -208,5 +208,75 @@ export const apiService = {
       throw new Error(errorData.error || 'Failed to delete role');
     }
     return res.json();
+  },
+
+  getAllGroups: async (authToken: string, page: number = 1, limit: number = 10, name: string = '', status: string = ''): Promise<any> => {
+    const searchParams = new URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+      ...(name && { name }),
+      ...(status && { status })
+    });
+    
+    const res = await fetch(`${BASE_URL}/groups?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      throw new Error('Failed to fetch all groups');
+    }
+
+    return res.json();
+  },
+
+  createGroup: async (authToken: string, groupData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/groups`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(groupData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to create group');
+    }
+    return res.json();
+  },
+
+  updateGroup: async (authToken: string, id: string, groupData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/groups/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(groupData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to update group');
+    }
+    return res.json();
+  },
+
+  deleteGroup: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/groups/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to delete group');
+    }
+    return res.json();
   }
 };

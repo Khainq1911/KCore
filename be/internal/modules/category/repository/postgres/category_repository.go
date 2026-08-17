@@ -30,9 +30,12 @@ func (r *categoryRepository) GetByID(ctx context.Context, id uuid.UUID) (*models
 	return &category, nil
 }
 
-func (r *categoryRepository) GetAll(ctx context.Context) ([]models.Category, error) {
+func (r *categoryRepository) GetAll(ctx context.Context, userID uuid.UUID) ([]models.Category, error) {
 	var categories []models.Category
-	err := r.db.WithContext(ctx).Find(&categories).Error
+	err := r.db.WithContext(ctx).
+		Where("user_id = ?", userID).
+		Or("group_id IN (?)", r.db.Model(&models.GroupMember{}).Select("group_id").Where("user_id = ?", userID)).
+		Find(&categories).Error
 	return categories, err
 }
 

@@ -12,14 +12,16 @@ func ToGroupResponse(group *models.Group) *domain.GroupResponseDTO {
 		return nil
 	}
 	return &domain.GroupResponseDTO{
-		ID:          group.ID,
-		Name:        group.Name,
-		Code:        group.Code,
-		Status:      group.Status,
-		Description: group.Description,
-		CreatedBy:   group.CreatedBy,
-		CreatedAt:   group.CreatedAt,
-		UpdatedAt:   group.UpdatedAt,
+		ID:           group.ID,
+		Name:         group.Name,
+		Code:         group.Code,
+		Status:       group.Status,
+		Description:  group.Description,
+		CreatedBy:    group.CreatedBy,
+		CreatedAt:    group.CreatedAt,
+		UpdatedAt:    group.UpdatedAt,
+		TotalMembers: group.TotalMembers,
+		Role:         group.CurrentUserRole,
 	}
 }
 
@@ -46,5 +48,12 @@ func ToGroup(req *domain.CreateGroupRequestDTO, userID uuid.UUID) *models.Group 
 		Status:      status,
 		Description: req.Description,
 		CreatedBy:   userID,
+		Members: []models.GroupMember{
+			{
+				UserID: userID,
+				Role:   models.GroupRoleOwner,
+				Status: models.GroupMemberStatusActive,
+			},
+		},
 	}
 }
