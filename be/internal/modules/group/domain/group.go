@@ -39,12 +39,29 @@ type GroupResponseDTO struct {
 	CreatedBy   uuid.UUID     `json:"created_by"`
 	CreatedAt   time.Time     `json:"created_at"`
 	UpdatedAt   time.Time     `json:"updated_at"`
+	TotalMembers int          `json:"total_members"`
+	Role         string       `json:"role"`
+}
+
+type GroupFilterDTO struct {
+	Name   string        `form:"name"`
+	Status models.Status `form:"status"`
+	UserID uuid.UUID     `form:"-"`
+	Page   int           `form:"page,default=1"`
+	Limit  int           `form:"limit,default=10"`
+}
+
+type PaginatedGroupResponseDTO struct {
+	Data  []GroupResponseDTO `json:"data"`
+	Total int64              `json:"total"`
+	Page  int                `json:"page"`
+	Limit int                `json:"limit"`
 }
 
 type GroupRepository interface {
 	Create(ctx context.Context, group *models.Group) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.Group, error)
-	GetAll(ctx context.Context) ([]models.Group, error)
+	GetAll(ctx context.Context, filter *GroupFilterDTO) ([]models.Group, int64, error)
 	Update(ctx context.Context, group *models.Group) error
 	Delete(ctx context.Context, id uuid.UUID) error
 }
@@ -52,7 +69,7 @@ type GroupRepository interface {
 type GroupUsecase interface {
 	CreateGroup(ctx context.Context, req *CreateGroupRequestDTO, userID uuid.UUID) (*GroupResponseDTO, error)
 	GetGroupByID(ctx context.Context, id uuid.UUID) (*GroupResponseDTO, error)
-	GetAllGroups(ctx context.Context) ([]GroupResponseDTO, error)
+	GetAllGroups(ctx context.Context, filter *GroupFilterDTO) (*PaginatedGroupResponseDTO, error)
 	UpdateGroup(ctx context.Context, id uuid.UUID, req *UpdateGroupRequestDTO) (*GroupResponseDTO, error)
 	DeleteGroup(ctx context.Context, id uuid.UUID) error
 }

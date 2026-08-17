@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"fmt"
 	"personal-life/internal/models"
 	"personal-life/internal/modules/group/domain"
 
@@ -30,10 +31,42 @@ func (r *groupRepository) GetByID(ctx context.Context, id uuid.UUID) (*models.Gr
 	return &group, nil
 }
 
-func (r *groupRepository) GetAll(ctx context.Context) ([]models.Group, error) {
+func (r *groupRepository) GetAll(ctx context.Context, filter *domain.GroupFilterDTO) ([]models.Group, int64, error) {
 	var groups []models.Group
-	err := r.db.WithContext(ctx).Find(&groups).Error
-	return groups, err
+	var total int64
+
+	query := r.db.WithContext(ctx).Model(&models.Group{}).
+		Select(`groups.*, 
+			(SELECT count(id) FROM group_members WHERE group_id = groups.id) as total_members,
+			(SELECT role FROM group_members WHERE group_id = groups.id AND user_id = ?) as current_user_role`, 
+			filter.UserID)
+
+	if filter.UserID != uuid.Nil {
+		query = query.Joins("JOIN group_members ON group_members.group_id = groups.id").
+			Where("group_members.user_id = ?", filter.UserID)
+	}
+	fmt.Println(filter)
+
+	if filter.Name != "" {
+		query = query.Where("groups.name ILIKE ?", "%"+filter.Name+"%")
+	}
+
+	if filter.Status != "" {
+		query = query.Where("groups.status = ?", filter.Status)
+	}
+
+	err := query.Count(&total).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	if filter.Page > 0 && filter.Limit > 0 {
+		offset := (filter.Page - 1) * filter.Limit
+		query = query.Offset(offset).Limit(filter.Limit)
+	}
+
+	err = query.Find(&groups).Error
+	return groups, total, err
 }
 
 func (r *groupRepository) Update(ctx context.Context, group *models.Group) error {

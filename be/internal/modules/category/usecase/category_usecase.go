@@ -35,8 +35,8 @@ func (u *categoryUsecase) GetCategoryByID(ctx context.Context, id uuid.UUID) (*d
 	return mapper.ToCategoryResponse(category), nil
 }
 
-func (u *categoryUsecase) GetAllCategories(ctx context.Context) ([]domain.CategoryResponseDTO, error) {
-	categories, err := u.categoryRepo.GetAll(ctx)
+func (u *categoryUsecase) GetAllCategories(ctx context.Context, userID uuid.UUID) ([]domain.CategoryResponseDTO, error) {
+	categories, err := u.categoryRepo.GetAll(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -51,9 +51,6 @@ func (u *categoryUsecase) UpdateCategory(ctx context.Context, id uuid.UUID, req 
 
 	if req.Name != "" {
 		category.Name = req.Name
-	}
-	if req.Code != "" {
-		category.Code = req.Code
 	}
 	if req.Status != "" {
 		category.Status = req.Status

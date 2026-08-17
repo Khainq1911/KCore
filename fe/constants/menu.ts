@@ -8,6 +8,7 @@ import {
   Tag,
   BarChart3,
   User,
+  Users,
   Bell,
   Lock
 } from 'lucide-react';
@@ -35,6 +36,8 @@ export const navItems: MenuItem[] = [
       { name: 'Quyền', path: '/permission', icon: Lock, permission: "user:get_all" },
     ],
   },
+  
+  { name: 'Quản lý nhóm', path: '/group', icon: Users, permission: "group:view_all" },
 
   { name: 'Công việc', path: '/tasks', icon: CheckSquare, permission: "user:get_all" },
   {

@@ -35,12 +35,17 @@ func (u *groupUsecase) GetGroupByID(ctx context.Context, id uuid.UUID) (*domain.
 	return mapper.ToGroupResponse(group), nil
 }
 
-func (u *groupUsecase) GetAllGroups(ctx context.Context) ([]domain.GroupResponseDTO, error) {
-	groups, err := u.groupRepo.GetAll(ctx)
+func (u *groupUsecase) GetAllGroups(ctx context.Context, filter *domain.GroupFilterDTO) (*domain.PaginatedGroupResponseDTO, error) {
+	groups, total, err := u.groupRepo.GetAll(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ToGroupResponseList(groups), nil
+	return &domain.PaginatedGroupResponseDTO{
+		Data:  mapper.ToGroupResponseList(groups),
+		Total: total,
+		Page:  filter.Page,
+		Limit: filter.Limit,
+	}, nil
 }
 
 func (u *groupUsecase) UpdateGroup(ctx context.Context, id uuid.UUID, req *domain.UpdateGroupRequestDTO) (*domain.GroupResponseDTO, error) {
