@@ -5,7 +5,7 @@ import { SearchOutlined, PlusOutlined, UndoOutlined, MoreOutlined, EditOutlined,
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
-import { Button, Input, Table, Switch, Dropdown, Modal, message, Select } from 'antd';
+import { Button, Input, Table, Switch, Dropdown, Modal, Select, App } from 'antd';
 import type { MenuProps } from 'antd';
 import RoleModal from './components/RoleModal';
 import { ColumnsType } from 'antd/es/table';
@@ -13,6 +13,7 @@ import { ColumnsType } from 'antd/es/table';
 export default function RolePage() {
     const { token } = useAuth();
     const queryClient = useQueryClient();
+    const { message } = App.useApp();
 
     // Search states
     const [searchName, setSearchName] = useState('');
@@ -88,7 +89,7 @@ export default function RolePage() {
             key: 'code',
             dataIndex: 'code',
             title: 'Mã vai trò',
-            render: (text) => <span className="font-mono text-primary font-medium">{text}</span>
+            render: (text) => <span>{text}</span>
         },
         {
             key: 'name',
@@ -199,7 +200,7 @@ export default function RolePage() {
             </div>
 
             {/* Role Table */}
-            <div className="w-full p-4 bg-card rounded shadow-sm border border-border h-[60vh]">
+            <div className="w-full p-4 bg-card rounded shadow-sm border border-border max-h-[60vh]">
                 <h2 className="font-semibold mb-4 text-foreground">Danh sách dữ liệu</h2>
                 <Table
                     columns={columns}

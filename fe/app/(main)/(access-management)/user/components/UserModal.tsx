@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Modal, Form, Input, Switch, Button, message } from 'antd';
+import { Modal, Form, Input, Switch, Button, App } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
@@ -15,6 +15,7 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
     const [form] = Form.useForm();
     const { token } = useAuth();
     const queryClient = useQueryClient();
+    const { message } = App.useApp();
 
     useEffect(() => {
         if (visible) {
@@ -35,7 +36,7 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
     const createMutation = useMutation({
         mutationFn: (values: any) => apiService.createUser(token!, values),
         onSuccess: () => {
-            message?.success('Tạo mới người dùng thành công');
+            message.success('Tạo mới người dùng thành công');
             queryClient.invalidateQueries({ queryKey: ['allUsers'] });
             onClose();
         },
@@ -47,7 +48,7 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
     const updateMutation = useMutation({
         mutationFn: (values: any) => apiService.updateUser(token!, initialData.id, values),
         onSuccess: () => {
-            message?.success('Cập nhật người dùng thành công');
+            message.success('Cập nhật người dùng thành công');
             queryClient.invalidateQueries({ queryKey: ['allUsers'] });
             onClose();
         },

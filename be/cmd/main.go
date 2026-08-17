@@ -132,7 +132,7 @@ func main() {
 
 	// Init Role Module
 	rRepo := rolePostgres.NewRoleRepository(db.DB)
-	rUsecase := roleUsecase.NewRoleUsecase(rRepo)
+	rUsecase := roleUsecase.NewRoleUsecase(rRepo, enforcer)
 	roleHttp.NewRoleHandler(apiV1, rUsecase)
 
 	// Init Permission Module
