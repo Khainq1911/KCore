@@ -12,14 +12,18 @@ func ToGroupInvitationResponse(invitation *models.GroupInvitation) *domain.Group
 		return nil
 	}
 	return &domain.GroupInvitationResponseDTO{
-		ID:            invitation.ID,
-		GroupID:       invitation.GroupID,
-		InvitedUserID: invitation.InvitedUserID,
-		InvitedBy:     invitation.InvitedBy,
-		Status:        invitation.Status,
-		ExpiresAt:     invitation.ExpiresAt,
-		CreatedAt:     invitation.CreatedAt,
-		UpdatedAt:     invitation.UpdatedAt,
+		ID:               invitation.ID,
+		GroupID:          invitation.GroupID,
+		GroupName:        invitation.Group.Name,
+		InvitedUserID:    invitation.InvitedUserID,
+		InvitedUserName:  invitation.InvitedUser.Name,
+		InvitedUserEmail: invitation.InvitedUser.Email,
+		InvitedBy:        invitation.InvitedBy,
+		InviterName:      invitation.Inviter.Name,
+		Status:           invitation.Status,
+		ExpiresAt:        invitation.ExpiresAt,
+		CreatedAt:        invitation.CreatedAt,
+		UpdatedAt:        invitation.UpdatedAt,
 	}
 }
 

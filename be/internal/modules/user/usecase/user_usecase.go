@@ -2,10 +2,13 @@ package usecase
 
 import (
 	"context"
+	"errors"
+	"personal-life/internal/models"
 	"personal-life/internal/modules/user/domain"
 	"personal-life/internal/modules/user/mapper"
 
 	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type userUsecase struct {
@@ -19,8 +22,14 @@ func NewUserUsecase(userRepo domain.UserRepository) domain.UserUsecase {
 }
 
 func (u *userUsecase) CreateUser(ctx context.Context, req *domain.CreateUserRequestDTO) (*domain.UserResponseDTO, error) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, errors.New("failed to hash password")
+	}
+	req.Password = string(hashedPassword)
+
 	user := mapper.ToUser(req)
-	err := u.userRepo.Create(ctx, user)
+	err = u.userRepo.Create(ctx, user)
 	if err != nil {
 		return nil, err
 	}
@@ -134,4 +143,34 @@ func (u *userUsecase) UpdateUser(ctx context.Context, id uuid.UUID, req *domain.
 
 func (u *userUsecase) DeleteUser(ctx context.Context, id uuid.UUID) error {
 	return u.userRepo.Delete(ctx, id)
+}
+
+func (u *userUsecase) GetUserRoles(ctx context.Context, id uuid.UUID) ([]domain.GetMeRoleDTO, error) {
+	user, err := u.userRepo.GetWithRolesAndPermissions(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	var roles []domain.GetMeRoleDTO
+	for _, r := range user.Roles {
+		roles = append(roles, domain.GetMeRoleDTO{
+			ID:   r.ID,
+			Code: r.Code,
+			Name: r.Name,
+		})
+	}
+	return roles, nil
+}
+
+func (u *userUsecase) AssignRoles(ctx context.Context, id uuid.UUID, req *domain.AssignUserRolesRequestDTO) error {
+	user, err := u.userRepo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	var roles []models.Role
+	for _, roleID := range req.RoleIDs {
+		roles = append(roles, models.Role{ID: roleID})
+	}
+
+	return u.userRepo.AssignRoles(ctx, user, roles)
 }

@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { SearchOutlined, PlusOutlined, UndoOutlined, MoreOutlined, EditOutlined, EyeOutlined, DeleteOutlined, AppstoreOutlined, UnorderedListOutlined } from '@ant-design/icons';
+import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
-import { Button, Input, Table, Switch, Dropdown, Modal, Select, App, Segmented, Pagination } from 'antd';
+import { Button, Input, Table, Switch, Dropdown, Modal, Select, App, Segmented, Pagination, Card } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import GroupModal from './components/GroupModal';
@@ -14,6 +15,7 @@ import dayjs from 'dayjs';
 export default function GroupPage() {
     const { token } = useAuth();
     const { message } = App.useApp();
+    const router = useRouter();
 
     // View state
     const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
@@ -64,9 +66,7 @@ export default function GroupPage() {
             icon: <EyeOutlined />,
             label: 'Xem chi tiết',
             onClick: () => {
-                setSelectedGroup(record);
-                setModalMode('view');
-                setIsModalVisible(true);
+                router.push(`/group/${record.id}`);
             }
         },
         {
@@ -250,14 +250,14 @@ export default function GroupPage() {
                     <h2 className="font-semibold text-foreground">Danh sách dữ liệu</h2>
                     <Segmented
                         options={[
-                            { label: 'Card View', value: 'card', icon: <AppstoreOutlined /> },
-                            { label: 'Table View', value: 'table', icon: <UnorderedListOutlined /> },
+                            { label: 'Dạng thẻ', value: 'card', icon: <AppstoreOutlined /> },
+                            { label: 'Dạng danh sách', value: 'table', icon: <UnorderedListOutlined /> },
                         ]}
                         value={viewMode}
                         onChange={(value) => setViewMode(value as 'table' | 'card')}
                     />
                 </div>
-                
+
                 {isLoading ? (
                     <div className="flex justify-center py-8 text-muted-foreground">Đang tải dữ liệu...</div>
                 ) : items.length === 0 ? (
@@ -283,56 +283,64 @@ export default function GroupPage() {
                         }}
                     />
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {items.map((group: any) => {
                             const firstLetter = group.name ? group.name.charAt(0).toUpperCase() : '?';
                             const displayRole = group.role ? group.role.toUpperCase() : 'MEMBER';
                             const roleBg = group.role === 'owner' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700';
 
                             return (
-                                <div key={group.id} className="relative bg-surface-container-lowest border border-border rounded-xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col h-full">
-                                    <div className="absolute top-3 right-3 z-10">
-                                        <Dropdown menu={{ items: getActionMenu(group) }} trigger={['click']} placement="bottomRight">
-                                            <Button type="text" icon={<MoreOutlined />} size="small" />
-                                        </Dropdown>
-                                    </div>
-                                    <div className="flex justify-between items-start mb-4">
-                                        <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-2xl font-semibold text-gray-800">
-                                            {firstLetter}
+                                <Card 
+                                    key={group.id} 
+                                    size="small"
+                                    className="shadow-sm hover:shadow-md transition-all h-full cursor-pointer"
+                                    styles={{ body: { height: '100%' } }}
+                                    onClick={() => router.push(`/group/${group.id}`)}
+                                >
+                                    <div className="flex flex-col h-full relative">
+                                        <div className="absolute -top-1 -right-1 z-10" onClick={(e) => e.stopPropagation()}>
+                                            <Dropdown menu={{ items: getActionMenu(group) }} trigger={['click']} placement="bottomRight">
+                                                <Button type="text" icon={<MoreOutlined />} size="small" />
+                                            </Dropdown>
                                         </div>
-                                        <div className="flex flex-col items-end gap-1.5 mr-6">
-                                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wider ${roleBg}`}>
-                                                {displayRole}
-                                            </span>
-                                            <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium ${group.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
-                                                <div className={`w-1.5 h-1.5 rounded-full ${group.status === 'active' ? 'bg-green-600' : 'bg-gray-400'}`} />
-                                                {group.status === 'active' ? 'Active' : 'Inactive'}
+                                        <div className="flex justify-between items-start mb-3">
+                                            <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center text-xl font-semibold text-gray-800">
+                                                {firstLetter}
+                                            </div>
+                                            <div className="flex flex-col items-end gap-1 mr-6">
+                                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wider ${roleBg}`}>
+                                                    {displayRole}
+                                                </span>
+                                                <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${group.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                                                    <div className={`w-1.5 h-1.5 rounded-full ${group.status === 'active' ? 'bg-green-600' : 'bg-gray-400'}`} />
+                                                    {group.status === 'active' ? 'Active' : 'Inactive'}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div className="flex-1">
-                                        <h3 className="font-semibold text-foreground text-lg mb-1 line-clamp-1" title={group.name}>{group.name}</h3>
-                                        <p className="text-sm text-muted-foreground line-clamp-2">
-                                            {group.description || <span className="italic">Không có mô tả</span>}
-                                        </p>
-                                    </div>
-                                    <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-                                        <div className="flex -space-x-2">
-                                            {/* Dummy avatars for visual match */}
-                                            <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium border border-white">A</div>
-                                            <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium border border-white">B</div>
-                                            <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-medium border border-white">C</div>
-                                            {group.total_members > 3 && (
-                                                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-[10px] font-medium border border-white text-gray-500">
-                                                    +{group.total_members - 3}
-                                                </div>
-                                            )}
+                                        <div className="flex-1 mb-3">
+                                            <h3 className="font-semibold text-foreground text-base mb-1 line-clamp-1" title={group.name}>{group.name}</h3>
+                                            <p className="text-xs text-muted-foreground line-clamp-2">
+                                                {group.description || <span className="italic">Không có mô tả</span>}
+                                            </p>
                                         </div>
-                                        <span className="text-xs font-mono font-medium text-gray-600">
-                                            {group.total_members || 0} Members
-                                        </span>
+                                        <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
+                                            <div className="flex -space-x-1.5">
+                                                {/* Dummy avatars for visual match */}
+                                                <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-medium border border-white">A</div>
+                                                <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-medium border border-white">B</div>
+                                                <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-medium border border-white">C</div>
+                                                {group.total_members > 3 && (
+                                                    <div className="w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center text-[9px] font-medium border border-white text-gray-500">
+                                                        +{group.total_members - 3}
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <span className="text-[11px] font-mono font-medium text-gray-600">
+                                                {group.total_members || 0} Members
+                                            </span>
+                                        </div>
                                     </div>
-                                </div>
+                                </Card>
                             );
                         })}
                         {/* Pagination for Card View */}

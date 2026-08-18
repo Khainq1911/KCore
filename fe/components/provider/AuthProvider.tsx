@@ -7,6 +7,7 @@ import { apiService } from '../../lib/api';
 interface AuthContextType {
   token: string | null;
   permissions: string[];
+  user?: any;
   login: (token: string) => void;
   logout: () => void;
   isLoading: boolean;
@@ -42,6 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [isError, error]);
 
   const permissions = permissionsData?.data?.permissions?.map((p: any) => p.code) || [];
+  const user = permissionsData?.data?.user || null;
 
   const login = (newToken: string) => {
     localStorage.setItem('token', newToken);
@@ -56,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isLoading = !isInitialized || (!!token && isQueryLoading);
 
   return (
-    <AuthContext.Provider value={{ token, permissions, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ token, permissions, user, login, logout, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"fmt"
 	"personal-life/internal/models"
 	"personal-life/internal/modules/group_member/domain"
 
@@ -30,10 +31,35 @@ func (r *groupMemberRepository) GetByID(ctx context.Context, id uuid.UUID) (*mod
 	return &member, nil
 }
 
-func (r *groupMemberRepository) GetAll(ctx context.Context) ([]models.GroupMember, error) {
+func (r *groupMemberRepository) GetAll(ctx context.Context, filter *domain.GroupMemberFilterDTO) ([]models.GroupMember, int64, error) {
 	var members []models.GroupMember
-	err := r.db.WithContext(ctx).Find(&members).Error
-	return members, err
+	var total int64
+
+	query := r.db.WithContext(ctx).Model(&models.GroupMember{})
+	fmt.Println(filter)
+	if filter != nil {
+		if filter.GroupID != "" {
+			query = query.Where("group_id = ?", filter.GroupID)
+		}
+		if filter.Status != "" {
+			query = query.Where("status = ?", filter.Status)
+		}
+		if filter.Role != "" {
+			query = query.Where("role = ?", filter.Role)
+		}
+	}
+
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if filter != nil && filter.Limit > 0 {
+		offset := (filter.Page - 1) * filter.Limit
+		query = query.Offset(offset).Limit(filter.Limit)
+	}
+
+	err := query.Preload("User").Find(&members).Error
+	return members, total, err
 }
 
 func (r *groupMemberRepository) Update(ctx context.Context, member *models.GroupMember) error {

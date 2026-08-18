@@ -35,12 +35,29 @@ func (u *groupMemberUsecase) GetGroupMemberByID(ctx context.Context, id uuid.UUI
 	return mapper.ToGroupMemberResponse(member), nil
 }
 
-func (u *groupMemberUsecase) GetAllGroupMembers(ctx context.Context) ([]domain.GroupMemberResponseDTO, error) {
-	members, err := u.memberRepo.GetAll(ctx)
+func (u *groupMemberUsecase) GetAllGroupMembers(ctx context.Context, filter *domain.GroupMemberFilterDTO) (*domain.PaginatedGroupMemberResponseDTO, error) {
+	members, total, err := u.memberRepo.GetAll(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ToGroupMemberResponseList(members), nil
+	
+	page := 1
+	limit := 10
+	if filter != nil {
+		if filter.Page > 0 {
+			page = filter.Page
+		}
+		if filter.Limit > 0 {
+			limit = filter.Limit
+		}
+	}
+
+	return &domain.PaginatedGroupMemberResponseDTO{
+		Data:  mapper.ToGroupMemberResponseList(members),
+		Total: total,
+		Page:  page,
+		Limit: limit,
+	}, nil
 }
 
 func (u *groupMemberUsecase) UpdateGroupMember(ctx context.Context, id uuid.UUID, req *domain.UpdateGroupMemberRequestDTO) (*domain.GroupMemberResponseDTO, error) {

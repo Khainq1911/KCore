@@ -22,8 +22,10 @@ func NewUserHandler(r *gin.RouterGroup, us domain.UserUsecase) {
 	r.GET("/users/me", handler.GetMe)
 	r.GET("/users", handler.GetAll)
 	r.GET("/users/:id", handler.GetByID)
+	r.GET("/users/:id/roles", handler.GetUserRoles)
 	r.POST("/users", handler.Create)
 	r.PUT("/users/:id", handler.Update)
+	r.PUT("/users/:id/roles", handler.AssignRoles)
 	r.DELETE("/users/:id", handler.Delete)
 }
 
@@ -133,4 +135,43 @@ func (h *UserHandler) Delete(c *gin.Context) {
 	}
 
 	response.Success(c, http.StatusOK, "User deleted successfully", nil)
+}
+
+func (h *UserHandler) GetUserRoles(c *gin.Context) {
+	idStr := c.Param("id")
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		c.Error(errors.ErrBadRequest(err))
+		return
+	}
+
+	roles, err := h.UserUsecase.GetUserRoles(c.Request.Context(), id)
+	if err != nil {
+		c.Error(errors.ErrInternalServerError(err))
+		return
+	}
+
+	response.Success(c, http.StatusOK, "Successfully fetched user roles", roles)
+}
+
+func (h *UserHandler) AssignRoles(c *gin.Context) {
+	idStr := c.Param("id")
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		c.Error(errors.ErrBadRequest(err))
+		return
+	}
+
+	var req domain.AssignUserRolesRequestDTO
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(errors.ErrBadRequest(err))
+		return
+	}
+
+	if err := h.UserUsecase.AssignRoles(c.Request.Context(), id, &req); err != nil {
+		c.Error(errors.ErrInternalServerError(err))
+		return
+	}
+
+	response.Success(c, http.StatusOK, "User roles assigned successfully", nil)
 }

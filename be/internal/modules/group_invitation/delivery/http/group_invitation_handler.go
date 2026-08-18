@@ -25,7 +25,20 @@ func NewGroupInvitationHandler(r *gin.RouterGroup, us domain.GroupInvitationUsec
 }
 
 func (h *GroupInvitationHandler) GetAll(c *gin.Context) {
-	invitations, err := h.GroupInvitationUsecase.GetAllGroupInvitations(c.Request.Context())
+	var filter domain.GroupInvitationFilterDTO
+	if err := c.ShouldBindQuery(&filter); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if filter.Page <= 0 {
+		filter.Page = 1
+	}
+	if filter.Limit <= 0 {
+		filter.Limit = 10
+	}
+
+	invitations, err := h.GroupInvitationUsecase.GetAllGroupInvitations(c.Request.Context(), &filter)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

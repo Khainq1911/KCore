@@ -29,20 +29,39 @@ type UpdateGroupInvitationRequestDTO struct {
 }
 
 type GroupInvitationResponseDTO struct {
-	ID            uuid.UUID               `json:"id"`
-	GroupID       uuid.UUID               `json:"group_id"`
-	InvitedUserID uuid.UUID               `json:"invited_user_id"`
-	InvitedBy     uuid.UUID               `json:"invited_by"`
-	Status        models.InvitationStatus `json:"status"`
-	ExpiresAt     *time.Time              `json:"expires_at,omitempty"`
-	CreatedAt     time.Time               `json:"created_at"`
-	UpdatedAt     time.Time               `json:"updated_at"`
+	ID               uuid.UUID               `json:"id"`
+	GroupID          uuid.UUID               `json:"group_id"`
+	GroupName        string                  `json:"group_name"`
+	InvitedUserID    uuid.UUID               `json:"invited_user_id"`
+	InvitedUserName  string                  `json:"invited_user_name"`
+	InvitedUserEmail string                  `json:"invited_user_email"`
+	InvitedBy        uuid.UUID               `json:"invited_by"`
+	InviterName      string                  `json:"inviter_name"`
+	Status           models.InvitationStatus `json:"status"`
+	ExpiresAt        *time.Time              `json:"expires_at,omitempty"`
+	CreatedAt        time.Time               `json:"created_at"`
+	UpdatedAt        time.Time               `json:"updated_at"`
+}
+
+type GroupInvitationFilterDTO struct {
+	GroupID       string                  `form:"group_id"`
+	InvitedUserID string                  `form:"invited_user_id"`
+	Status        models.InvitationStatus `form:"status"`
+	Page          int                     `form:"page,default=1"`
+	Limit         int                     `form:"limit,default=10"`
+}
+
+type PaginatedGroupInvitationResponseDTO struct {
+	Data  []GroupInvitationResponseDTO `json:"data"`
+	Total int64                        `json:"total"`
+	Page  int                          `json:"page"`
+	Limit int                          `json:"limit"`
 }
 
 type GroupInvitationRepository interface {
 	Create(ctx context.Context, invitation *models.GroupInvitation) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.GroupInvitation, error)
-	GetAll(ctx context.Context) ([]models.GroupInvitation, error)
+	GetAll(ctx context.Context, filter *GroupInvitationFilterDTO) ([]models.GroupInvitation, int64, error)
 	Update(ctx context.Context, invitation *models.GroupInvitation) error
 	Delete(ctx context.Context, id uuid.UUID) error
 }
@@ -50,7 +69,7 @@ type GroupInvitationRepository interface {
 type GroupInvitationUsecase interface {
 	CreateGroupInvitation(ctx context.Context, req *CreateGroupInvitationRequestDTO, inviterID uuid.UUID) (*GroupInvitationResponseDTO, error)
 	GetGroupInvitationByID(ctx context.Context, id uuid.UUID) (*GroupInvitationResponseDTO, error)
-	GetAllGroupInvitations(ctx context.Context) ([]GroupInvitationResponseDTO, error)
+	GetAllGroupInvitations(ctx context.Context, filter *GroupInvitationFilterDTO) (*PaginatedGroupInvitationResponseDTO, error)
 	UpdateGroupInvitation(ctx context.Context, id uuid.UUID, req *UpdateGroupInvitationRequestDTO) (*GroupInvitationResponseDTO, error)
 	DeleteGroupInvitation(ctx context.Context, id uuid.UUID) error
 }
