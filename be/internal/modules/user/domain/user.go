@@ -23,6 +23,10 @@ type UpdateUserRequestDTO struct {
 	Status string `json:"status"`
 }
 
+type AssignUserRolesRequestDTO struct {
+	RoleIDs []uuid.UUID `json:"role_ids" binding:"required"`
+}
+
 type UserResponseDTO struct {
 	ID        uuid.UUID `json:"id"`
 	Name      string    `json:"name"`
@@ -78,6 +82,7 @@ type UserRepository interface {
 	GetAll(ctx context.Context, query *GetUsersQueryDTO) ([]models.User, int64, error)
 	Update(ctx context.Context, user *models.User) error
 	Delete(ctx context.Context, id uuid.UUID) error
+	AssignRoles(ctx context.Context, user *models.User, roles []models.Role) error
 }
 
 type UserUsecase interface {
@@ -87,4 +92,6 @@ type UserUsecase interface {
 	GetAllUsers(ctx context.Context, query *GetUsersQueryDTO) (*PaginatedUserResponseDTO, error)
 	UpdateUser(ctx context.Context, id uuid.UUID, req *UpdateUserRequestDTO) (*UserResponseDTO, error)
 	DeleteUser(ctx context.Context, id uuid.UUID) error
+	GetUserRoles(ctx context.Context, id uuid.UUID) ([]GetMeRoleDTO, error)
+	AssignRoles(ctx context.Context, id uuid.UUID, req *AssignUserRolesRequestDTO) error
 }

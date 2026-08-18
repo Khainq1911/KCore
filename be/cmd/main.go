@@ -150,15 +150,15 @@ func main() {
 	gUsecase := groupUsecase.NewGroupUsecase(gRepo)
 	groupHttp.NewGroupHandler(apiV1, gUsecase)
 
-	// Init Group Invitation Module
-	giRepo := groupInvitationPostgres.NewGroupInvitationRepository(db.DB)
-	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo)
-	groupInvitationHttp.NewGroupInvitationHandler(apiV1, giUsecase)
-
 	// Init Group Member Module
 	gmRepo := groupMemberPostgres.NewGroupMemberRepository(db.DB)
 	gmUsecase := groupMemberUsecase.NewGroupMemberUsecase(gmRepo)
 	groupMemberHttp.NewGroupMemberHandler(apiV1, gmUsecase)
+
+	// Init Group Invitation Module
+	giRepo := groupInvitationPostgres.NewGroupInvitationRepository(db.DB)
+	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo, gmRepo)
+	groupInvitationHttp.NewGroupInvitationHandler(apiV1, giUsecase)
 
 	r.GET("/ping", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{

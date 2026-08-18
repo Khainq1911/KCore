@@ -30,10 +30,38 @@ func (r *groupInvitationRepository) GetByID(ctx context.Context, id uuid.UUID) (
 	return &invitation, nil
 }
 
-func (r *groupInvitationRepository) GetAll(ctx context.Context) ([]models.GroupInvitation, error) {
+func (r *groupInvitationRepository) GetAll(ctx context.Context, filter *domain.GroupInvitationFilterDTO) ([]models.GroupInvitation, int64, error) {
 	var invitations []models.GroupInvitation
-	err := r.db.WithContext(ctx).Find(&invitations).Error
-	return invitations, err
+	var total int64
+
+	query := r.db.WithContext(ctx).Model(&models.GroupInvitation{}).
+		Preload("InvitedUser").
+		Preload("Inviter").
+		Preload("Group")
+
+	if filter != nil {
+		if filter.GroupID != "" {
+			query = query.Where("group_id = ?", filter.GroupID)
+		}
+		if filter.InvitedUserID != "" {
+			query = query.Where("invited_user_id = ?", filter.InvitedUserID)
+		}
+		if filter.Status != "" {
+			query = query.Where("status = ?", filter.Status)
+		}
+	}
+
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if filter != nil && filter.Limit > 0 {
+		offset := (filter.Page - 1) * filter.Limit
+		query = query.Offset(offset).Limit(filter.Limit)
+	}
+
+	err := query.Preload("InvitedUser").Preload("Inviter").Find(&invitations).Error
+	return invitations, total, err
 }
 
 func (r *groupInvitationRepository) Update(ctx context.Context, invitation *models.GroupInvitation) error {

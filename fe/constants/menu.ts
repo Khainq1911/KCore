@@ -37,7 +37,16 @@ export const navItems: MenuItem[] = [
     ],
   },
   
-  { name: 'Quản lý nhóm', path: '/group', icon: Users, permission: "group:view_all" },
+  {
+    name: 'Quản lý nhóm',
+    path: '/group-management',
+    icon: Users,
+    permission: "group:view_all",
+    child: [
+      { name: 'Danh sách nhóm', path: '/group', icon: Users, permission: "group:view_all" },
+      { name: 'Lời mời tham gia', path: '/invitations', icon: Bell, permission: "group:view_all" },
+    ],
+  },
 
   { name: 'Công việc', path: '/tasks', icon: CheckSquare, permission: "user:get_all" },
   {

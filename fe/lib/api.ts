@@ -132,10 +132,39 @@ export const apiService = {
         'Authorization': `Bearer ${authToken}`
       }
     });
-
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
       throw new Error(errorData.error || 'Failed to delete user');
+    }
+    return res.json();
+  },
+
+  getUserRoles: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/users/${id}/roles`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to fetch user roles');
+    }
+    return res.json();
+  },
+
+  assignUserRoles: async (authToken: string, id: string, roleIds: string[]): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/users/${id}/roles`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify({ role_ids: roleIds })
+    });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to assign user roles');
     }
     return res.json();
   },
@@ -276,6 +305,128 @@ export const apiService = {
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
       throw new Error(errorData.error || 'Failed to delete group');
+    }
+    return res.json();
+  },
+
+  getGroupMembers: async (authToken: string, groupId: string, page: number = 1, limit: number = 10): Promise<any> => {
+    const searchParams = new URLSearchParams({
+      group_id: groupId,
+      page: page.toString(),
+      limit: limit.toString(),
+    });
+    
+    const res = await fetch(`${BASE_URL}/group-members?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      throw new Error('Failed to fetch group members');
+    }
+
+    return res.json();
+  },
+
+  deleteGroupMember: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/group-members/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to delete group member');
+    }
+    return res.json();
+  },
+
+  updateGroupMember: async (authToken: string, id: string, data: { role?: string, status?: string }): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/group-members/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to update group member');
+    }
+    return res.json();
+  },
+
+  getGroupInvitations: async (authToken: string, params: { group_id?: string, invited_user_id?: string, status?: string }, page: number = 1, limit: number = 10): Promise<any> => {
+    const searchParams = new URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+      ...(params.group_id && { group_id: params.group_id }),
+      ...(params.invited_user_id && { invited_user_id: params.invited_user_id }),
+      ...(params.status && { status: params.status }),
+    });
+    
+    const res = await fetch(`${BASE_URL}/group-invitations?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      throw new Error('Failed to fetch group invitations');
+    }
+
+    return res.json();
+  },
+
+  updateGroupInvitationStatus: async (authToken: string, id: string, status: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/group-invitations/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify({ status }),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to update invitation status');
+    }
+    return res.json();
+  },
+
+  createGroupInvitation: async (authToken: string, invitationData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/group-invitations`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(invitationData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to create group invitation');
+    }
+    return res.json();
+  },
+
+  deleteGroupInvitation: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/group-invitations/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to delete group invitation');
     }
     return res.json();
   }

@@ -1,6 +1,7 @@
 package http
 
 import (
+	"fmt"
 	"net/http"
 	"personal-life/internal/modules/group_member/domain"
 
@@ -25,7 +26,22 @@ func NewGroupMemberHandler(r *gin.RouterGroup, us domain.GroupMemberUsecase) {
 }
 
 func (h *GroupMemberHandler) GetAll(c *gin.Context) {
-	members, err := h.GroupMemberUsecase.GetAllGroupMembers(c.Request.Context())
+	var filter domain.GroupMemberFilterDTO
+	if err := c.ShouldBindQuery(&filter); err != nil {
+		fmt.Println("ErrorGetAllGroupMembers:", err)
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if filter.Page <= 0 {
+		filter.Page = 1
+	}
+	if filter.Limit <= 0 {
+		filter.Limit = 10
+	}
+	fmt.Println("Filter:", filter)
+
+	members, err := h.GroupMemberUsecase.GetAllGroupMembers(c.Request.Context(), &filter)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

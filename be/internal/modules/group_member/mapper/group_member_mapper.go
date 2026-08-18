@@ -14,6 +14,8 @@ func ToGroupMemberResponse(member *models.GroupMember) *domain.GroupMemberRespon
 		ID:        member.ID,
 		GroupID:   member.GroupID,
 		UserID:    member.UserID,
+		UserName:  member.User.Name,
+		UserEmail: member.User.Email,
 		Role:      member.Role,
 		Status:    member.Status,
 		JoinedAt:  member.JoinedAt,
