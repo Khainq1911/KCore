@@ -3,7 +3,9 @@ package http
 import (
 	"net/http"
 	"personal-life/internal/modules/group/domain"
+	"personal-life/internal/shared/middleware"
 
+	"github.com/casbin/casbin/v3"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
@@ -12,16 +14,18 @@ type GroupHandler struct {
 	GroupUsecase domain.GroupUsecase
 }
 
-func NewGroupHandler(r *gin.RouterGroup, us domain.GroupUsecase) {
+func NewGroupHandler(r *gin.RouterGroup, us domain.GroupUsecase, enforcer *casbin.Enforcer) {
 	handler := &GroupHandler{
 		GroupUsecase: us,
 	}
 
+	groupAuth := middleware.GroupCasbinMiddleware(enforcer)
+
 	r.GET("/groups", handler.GetAll)
-	r.GET("/groups/:id", handler.GetByID)
+	r.GET("/groups/:id", groupAuth, handler.GetByID)
 	r.POST("/groups", handler.Create)
-	r.PUT("/groups/:id", handler.Update)
-	r.DELETE("/groups/:id", handler.Delete)
+	r.PUT("/groups/:id", groupAuth, handler.Update)
+	r.DELETE("/groups/:id", groupAuth, handler.Delete)
 }
 
 func (h *GroupHandler) GetAll(c *gin.Context) {

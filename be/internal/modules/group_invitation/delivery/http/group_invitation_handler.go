@@ -18,6 +18,7 @@ func NewGroupInvitationHandler(r *gin.RouterGroup, us domain.GroupInvitationUsec
 	}
 
 	r.GET("/group-invitations", handler.GetAll)
+	r.GET("/group-invitations/me", handler.GetMyInvitations)
 	r.GET("/group-invitations/:id", handler.GetByID)
 	r.POST("/group-invitations", handler.Create)
 	r.PUT("/group-invitations/:id", handler.Update)
@@ -37,6 +38,46 @@ func (h *GroupInvitationHandler) GetAll(c *gin.Context) {
 	if filter.Limit <= 0 {
 		filter.Limit = 10
 	}
+
+	invitations, err := h.GroupInvitationUsecase.GetAllGroupInvitations(c.Request.Context(), &filter)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, invitations)
+}
+
+func (h *GroupInvitationHandler) GetMyInvitations(c *gin.Context) {
+	var filter domain.GroupInvitationFilterDTO
+	if err := c.ShouldBindQuery(&filter); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if filter.Page <= 0 {
+		filter.Page = 1
+	}
+	if filter.Limit <= 0 {
+		filter.Limit = 10
+	}
+
+	userIDVal, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+	
+	var userIDStr string
+	if _, ok := userIDVal.(uuid.UUID); ok {
+		userIDStr = userIDVal.(uuid.UUID).String()
+	} else if valStr, okStr := userIDVal.(string); okStr {
+		userIDStr = valStr
+	} else {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid user identity"})
+		return
+	}
+
+	filter.InvitedUserID = userIDStr
 
 	invitations, err := h.GroupInvitationUsecase.GetAllGroupInvitations(c.Request.Context(), &filter)
 	if err != nil {
@@ -84,6 +125,10 @@ func (h *GroupInvitationHandler) Create(c *gin.Context) {
 
 	res, err := h.GroupInvitationUsecase.CreateGroupInvitation(c.Request.Context(), &req, userID)
 	if err != nil {
+		if err.Error() == "user is already a member of this group" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

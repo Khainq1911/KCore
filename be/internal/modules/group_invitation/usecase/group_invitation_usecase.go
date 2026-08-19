@@ -2,29 +2,44 @@ package usecase
 
 import (
 	"context"
+	"errors"
 	"personal-life/internal/models"
 	"personal-life/internal/modules/group_invitation/domain"
 	"personal-life/internal/modules/group_invitation/mapper"
 	memberDomain "personal-life/internal/modules/group_member/domain"
 
+	"github.com/casbin/casbin/v3"
 	"github.com/google/uuid"
 )
 
 type groupInvitationUsecase struct {
 	invitationRepo domain.GroupInvitationRepository
 	memberRepo     memberDomain.GroupMemberRepository
+	groupEnforcer  *casbin.Enforcer
 }
 
-func NewGroupInvitationUsecase(invitationRepo domain.GroupInvitationRepository, memberRepo memberDomain.GroupMemberRepository) domain.GroupInvitationUsecase {
+func NewGroupInvitationUsecase(invitationRepo domain.GroupInvitationRepository, memberRepo memberDomain.GroupMemberRepository, groupEnforcer *casbin.Enforcer) domain.GroupInvitationUsecase {
 	return &groupInvitationUsecase{
 		invitationRepo: invitationRepo,
 		memberRepo:     memberRepo,
+		groupEnforcer:  groupEnforcer,
 	}
 }
 
 func (u *groupInvitationUsecase) CreateGroupInvitation(ctx context.Context, req *domain.CreateGroupInvitationRequestDTO, inviterID uuid.UUID) (*domain.GroupInvitationResponseDTO, error) {
+	members, _, err := u.memberRepo.GetAll(ctx, &memberDomain.GroupMemberFilterDTO{
+		GroupID: req.GroupID.String(),
+		UserID:  req.InvitedUserID.String(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	if len(members) > 0 {
+		return nil, errors.New("user is already a member of this group")
+	}
+
 	invitation := mapper.ToGroupInvitation(req, inviterID)
-	err := u.invitationRepo.Create(ctx, invitation)
+	err = u.invitationRepo.Create(ctx, invitation)
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +105,10 @@ func (u *groupInvitationUsecase) UpdateGroupInvitation(ctx context.Context, id u
 			Status:  models.GroupMemberStatusActive,
 		}
 		// Ignore error if member already exists
-		_ = u.memberRepo.Create(ctx, newMember)
+		err := u.memberRepo.Create(ctx, newMember)
+		if err == nil {
+			_, _ = u.groupEnforcer.AddGroupingPolicy(invitation.InvitedUserID.String(), string(models.GroupRoleMember), invitation.GroupID.String())
+		}
 	}
 
 	return mapper.ToGroupInvitationResponse(invitation), nil
