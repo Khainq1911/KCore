@@ -43,6 +43,7 @@ type GroupMemberResponseDTO struct {
 
 type GroupMemberFilterDTO struct {
 	GroupID string                   `form:"group_id"`
+	UserID  string                   `form:"user_id"`
 	Status  models.GroupMemberStatus `form:"status"`
 	Role    models.GroupRole         `form:"role"`
 	Page    int                      `form:"page,default=1"`

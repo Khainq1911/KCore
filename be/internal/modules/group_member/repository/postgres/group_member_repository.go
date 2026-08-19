@@ -41,6 +41,9 @@ func (r *groupMemberRepository) GetAll(ctx context.Context, filter *domain.Group
 		if filter.GroupID != "" {
 			query = query.Where("group_id = ?", filter.GroupID)
 		}
+		if filter.UserID != "" {
+			query = query.Where("user_id = ?", filter.UserID)
+		}
 		if filter.Status != "" {
 			query = query.Where("status = ?", filter.Status)
 		}

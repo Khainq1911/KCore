@@ -85,6 +85,11 @@ func main() {
 		log.Fatalf("Could not initialize Casbin: %v", err)
 	}
 
+	groupEnforcer, err := casbin.SetupGroupCasbin(db.DB, "config/group_rbac_model.conf")
+	if err != nil {
+		log.Fatalf("Could not initialize Group Casbin: %v", err)
+	}
+
 	// Run seed data
 	if *seedData {
 		database.SeedData(db.DB)
@@ -93,6 +98,7 @@ func main() {
 	// Run seed permission data
 	if *seedPermission {
 		database.SeedPermissions(db.DB, enforcer, allPermissions)
+		database.SeedGroupPermissions(db.DB, groupEnforcer)
 	}
 
 	r := gin.Default()
@@ -147,17 +153,17 @@ func main() {
 
 	// Init Group Module
 	gRepo := groupPostgres.NewGroupRepository(db.DB)
-	gUsecase := groupUsecase.NewGroupUsecase(gRepo)
-	groupHttp.NewGroupHandler(apiV1, gUsecase)
+	gUsecase := groupUsecase.NewGroupUsecase(gRepo, groupEnforcer)
+	groupHttp.NewGroupHandler(apiV1, gUsecase, groupEnforcer)
 
 	// Init Group Member Module
 	gmRepo := groupMemberPostgres.NewGroupMemberRepository(db.DB)
-	gmUsecase := groupMemberUsecase.NewGroupMemberUsecase(gmRepo)
+	gmUsecase := groupMemberUsecase.NewGroupMemberUsecase(gmRepo, groupEnforcer)
 	groupMemberHttp.NewGroupMemberHandler(apiV1, gmUsecase)
 
 	// Init Group Invitation Module
 	giRepo := groupInvitationPostgres.NewGroupInvitationRepository(db.DB)
-	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo, gmRepo)
+	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo, gmRepo, groupEnforcer)
 	groupInvitationHttp.NewGroupInvitationHandler(apiV1, giUsecase)
 
 	r.GET("/ping", func(ctx *gin.Context) {

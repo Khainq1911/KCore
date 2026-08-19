@@ -360,6 +360,27 @@ export const apiService = {
     return res.json();
   },
 
+  getMyGroupInvitations: async (authToken: string, page: number = 1, limit: number = 10, status: string = '', groupName: string = ''): Promise<any> => {
+    const searchParams = new URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+      ...(status && { status }),
+      ...(groupName && { group_name: groupName }),
+    });
+    
+    const res = await fetch(`${BASE_URL}/group-invitations/me?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      throw new Error('Failed to fetch my group invitations');
+    }
+
+    return res.json();
+  },
+
   getGroupInvitations: async (authToken: string, params: { group_id?: string, invited_user_id?: string, status?: string }, page: number = 1, limit: number = 10): Promise<any> => {
     const searchParams = new URLSearchParams({
       page: page.toString(),

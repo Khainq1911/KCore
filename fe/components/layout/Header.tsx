@@ -2,8 +2,9 @@
 
 import { usePathname } from 'next/navigation';
 import { navItems } from '../../constants/menu';
-import { Layout, Avatar, Badge, Button } from 'antd';
-import { MenuOutlined, BellOutlined } from '@ant-design/icons';
+import { Layout, Avatar, Badge, Button, Dropdown } from 'antd';
+import { MenuOutlined, BellOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import { useAuth } from '../provider/AuthProvider';
 
 const { Header: AntHeader } = Layout;
 
@@ -16,8 +17,29 @@ export interface HeaderProps {
 
 export function Header({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSidebarOpen }: HeaderProps) {
   const pathname = usePathname();
+  const { logout, user } = useAuth();
 
   const currentNav = navItems.find(i => pathname.startsWith(i.path))?.name || 'KhaiOS Dashboard';
+
+  const userMenu = {
+    items: [
+      {
+        key: 'profile',
+        icon: <UserOutlined />,
+        label: 'Thông tin tài khoản',
+      },
+      {
+        type: 'divider' as const,
+      },
+      {
+        key: 'logout',
+        icon: <LogoutOutlined />,
+        label: 'Đăng xuất',
+        danger: true,
+        onClick: () => logout(),
+      }
+    ]
+  };
 
   return (
     <AntHeader className="flex items-center justify-between px-4 md:px-8 border-b border-outline-variant/30 z-10 sticky top-0" style={{ background: '#fff', height: 80, lineHeight: '80px' }}>
@@ -41,9 +63,11 @@ export function Header({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSi
         <Badge dot>
           <Button type="text" icon={<BellOutlined />} className="text-slate-500 hover:text-primary transition-colors" />
         </Badge>
-        <Avatar className="bg-primary text-primary-foreground cursor-pointer transition-transform hover:scale-105 ring-2 ring-ring/30" size="large">
-          K
-        </Avatar>
+        <Dropdown menu={userMenu} placement="bottomRight" trigger={['click']}>
+          <Avatar className="bg-primary text-primary-foreground cursor-pointer transition-transform hover:scale-105 ring-2 ring-ring/30" size="large">
+            {user?.name ? user.name.charAt(0).toUpperCase() : 'K'}
+          </Avatar>
+        </Dropdown>
       </div>
     </AntHeader>
   );

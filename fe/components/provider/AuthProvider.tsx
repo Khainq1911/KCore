@@ -43,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [isError, error]);
 
   const permissions = permissionsData?.data?.permissions?.map((p: any) => p.code) || [];
-  const user = permissionsData?.data?.user || null;
+  const user = permissionsData?.data?.user_info || permissionsData?.data?.user || null;
 
   const login = (newToken: string) => {
     localStorage.setItem('token', newToken);

@@ -11,6 +11,7 @@ import (
 var ModulePermissions = []models.Permission{
 	{Code: "group_invitation:create", Name: "Create Group Invitation", Path: "/api/v1/group-invitations", Method: "POST"},
 	{Code: "group_invitation:view_all", Name: "View All Group Invitations", Path: "/api/v1/group-invitations", Method: "GET"},
+	{Code: "group_invitation:view_my", Name: "View My Group Invitations", Path: "/api/v1/group-invitations/me", Method: "GET"},
 	{Code: "group_invitation:view_by_id", Name: "View Group Invitation By ID", Path: "/api/v1/group-invitations/:id", Method: "GET"},
 	{Code: "group_invitation:update", Name: "Update Group Invitation", Path: "/api/v1/group-invitations/:id", Method: "PUT"},
 	{Code: "group_invitation:delete", Name: "Delete Group Invitation", Path: "/api/v1/group-invitations/:id", Method: "DELETE"},
@@ -45,6 +46,7 @@ type GroupInvitationResponseDTO struct {
 
 type GroupInvitationFilterDTO struct {
 	GroupID       string                  `form:"group_id"`
+	GroupName     string                  `form:"group_name"`
 	InvitedUserID string                  `form:"invited_user_id"`
 	Status        models.InvitationStatus `form:"status"`
 	Page          int                     `form:"page,default=1"`

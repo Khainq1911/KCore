@@ -135,3 +135,41 @@ func SeedPermissions(db *gorm.DB, enforcer *casbin.Enforcer, permissions []model
 
 	log.Println("✅ Permissions seeded and granted to ADMIN successfully")
 }
+
+func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {
+	// Define base permissions for group roles
+	// owner permissions
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id", "PUT")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id", "DELETE")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/members", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/members", "POST")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/members/:memberId", "PUT")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/members/:memberId", "DELETE")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/invitations", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/invitations", "POST")
+
+	// member permissions
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/members", "GET")
+
+	// Sync existing group_members into Casbin
+	var members []models.GroupMember
+	if err := db.Find(&members).Error; err != nil {
+		log.Printf("❌ Failed to fetch group_members for seeding: %v\n", err)
+		return
+	}
+
+	count := 0
+	for _, member := range members {
+		// Only add if it doesn't already exist (AddGroupingPolicy handles this internally, returning false if it exists)
+		added, _ := groupEnforcer.AddGroupingPolicy(member.UserID.String(), string(member.Role), member.GroupID.String())
+		if added {
+			count++
+		}
+	}
+
+	groupEnforcer.SavePolicy()
+
+	log.Printf("✅ Group Permissions seeded and %d missing grouping policies added successfully\n", count)
+}

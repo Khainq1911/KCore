@@ -9,4 +9,6 @@ var ModulePermissions = []models.Permission{
 	{Code: "user:create", Name: "Create User", Path: "/api/v1/users", Method: "POST"},
 	{Code: "user:update", Name: "Update User", Path: "/api/v1/users/:id", Method: "PUT"},
 	{Code: "user:delete", Name: "Delete User", Path: "/api/v1/users/:id", Method: "DELETE"},
+	{Code: "user:get_roles", Name: "Get User Roles", Path: "/api/v1/users/:id/roles", Method: "GET"},
+	{Code: "user:assign_roles", Name: "Assign User Roles", Path: "/api/v1/users/:id/roles", Method: "PUT"},
 }

@@ -5,16 +5,19 @@ import (
 	"personal-life/internal/modules/group_member/domain"
 	"personal-life/internal/modules/group_member/mapper"
 
+	"github.com/casbin/casbin/v3"
 	"github.com/google/uuid"
 )
 
 type groupMemberUsecase struct {
-	memberRepo domain.GroupMemberRepository
+	memberRepo    domain.GroupMemberRepository
+	groupEnforcer *casbin.Enforcer
 }
 
-func NewGroupMemberUsecase(memberRepo domain.GroupMemberRepository) domain.GroupMemberUsecase {
+func NewGroupMemberUsecase(memberRepo domain.GroupMemberRepository, groupEnforcer *casbin.Enforcer) domain.GroupMemberUsecase {
 	return &groupMemberUsecase{
-		memberRepo: memberRepo,
+		memberRepo:    memberRepo,
+		groupEnforcer: groupEnforcer,
 	}
 }
 
@@ -24,6 +27,9 @@ func (u *groupMemberUsecase) CreateGroupMember(ctx context.Context, req *domain.
 	if err != nil {
 		return nil, err
 	}
+
+	_, _ = u.groupEnforcer.AddGroupingPolicy(member.UserID.String(), string(member.Role), member.GroupID.String())
+
 	return mapper.ToGroupMemberResponse(member), nil
 }
 
@@ -66,8 +72,12 @@ func (u *groupMemberUsecase) UpdateGroupMember(ctx context.Context, id uuid.UUID
 		return nil, err
 	}
 
-	if req.Role != "" {
+	oldRole := member.Role
+	roleChanged := false
+
+	if req.Role != "" && req.Role != member.Role {
 		member.Role = req.Role
+		roleChanged = true
 	}
 	if req.Status != "" {
 		member.Status = req.Status
@@ -77,9 +87,26 @@ func (u *groupMemberUsecase) UpdateGroupMember(ctx context.Context, id uuid.UUID
 	if err != nil {
 		return nil, err
 	}
+
+	if roleChanged {
+		_, _ = u.groupEnforcer.RemoveGroupingPolicy(member.UserID.String(), string(oldRole), member.GroupID.String())
+		_, _ = u.groupEnforcer.AddGroupingPolicy(member.UserID.String(), string(member.Role), member.GroupID.String())
+	}
+
 	return mapper.ToGroupMemberResponse(member), nil
 }
 
 func (u *groupMemberUsecase) DeleteGroupMember(ctx context.Context, id uuid.UUID) error {
-	return u.memberRepo.Delete(ctx, id)
+	member, err := u.memberRepo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	err = u.memberRepo.Delete(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	_, _ = u.groupEnforcer.RemoveGroupingPolicy(member.UserID.String(), string(member.Role), member.GroupID.String())
+	return nil
 }

@@ -41,13 +41,16 @@ func (r *groupInvitationRepository) GetAll(ctx context.Context, filter *domain.G
 
 	if filter != nil {
 		if filter.GroupID != "" {
-			query = query.Where("group_id = ?", filter.GroupID)
+			query = query.Where("group_invitations.group_id = ?", filter.GroupID)
 		}
 		if filter.InvitedUserID != "" {
-			query = query.Where("invited_user_id = ?", filter.InvitedUserID)
+			query = query.Where("group_invitations.invited_user_id = ?", filter.InvitedUserID)
+		}
+		if filter.GroupName != "" {
+			query = query.Joins("JOIN groups ON groups.id = group_invitations.group_id").Where("groups.name ILIKE ?", "%"+filter.GroupName+"%")
 		}
 		if filter.Status != "" {
-			query = query.Where("status = ?", filter.Status)
+			query = query.Where("group_invitations.status = ?", filter.Status)
 		}
 	}
 
