@@ -7,6 +7,8 @@ import { ArrowLeftOutlined, AppstoreOutlined, TeamOutlined, WalletOutlined } fro
 import { useRouter, useParams } from 'next/navigation';
 
 import MembersTab from './components/MembersTab';
+import CategoriesTab from './components/CategoriesTab';
+import { TagsOutlined } from '@ant-design/icons';
 
 export default function GroupDetailPage() {
     const router = useRouter();
@@ -40,6 +42,20 @@ export default function GroupDetailPage() {
             children: (
                 <div className="py-4 animate-in fade-in duration-300">
                     <MembersTab groupId={groupId as string} />
+                </div>
+            ),
+        },
+        {
+            key: 'categories',
+            label: (
+                <span className="flex items-center gap-2">
+                    <TagsOutlined />
+                    Danh mục
+                </span>
+            ),
+            children: (
+                <div className="py-4 animate-in fade-in duration-300">
+                    <CategoriesTab groupId={groupId as string} />
                 </div>
             ),
         },

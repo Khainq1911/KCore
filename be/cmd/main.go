@@ -146,20 +146,20 @@ func main() {
 	pUsecase := permissionUsecase.NewPermissionUsecase(pRepo, allPermissions, enforcer)
 	permissionHttp.NewPermissionHandler(apiV1, pUsecase)
 
+	// Init Group Member Module
+	gmRepo := groupMemberPostgres.NewGroupMemberRepository(db.DB)
+	gmUsecase := groupMemberUsecase.NewGroupMemberUsecase(gmRepo, groupEnforcer)
+	groupMemberHttp.NewGroupMemberHandler(apiV1, gmUsecase)
+
 	// Init Category Module
 	cRepo := categoryPostgres.NewCategoryRepository(db.DB)
-	cUsecase := categoryUsecase.NewCategoryUsecase(cRepo)
+	cUsecase := categoryUsecase.NewCategoryUsecase(cRepo, gmRepo)
 	categoryHttp.NewCategoryHandler(apiV1, cUsecase)
 
 	// Init Group Module
 	gRepo := groupPostgres.NewGroupRepository(db.DB)
 	gUsecase := groupUsecase.NewGroupUsecase(gRepo, groupEnforcer)
 	groupHttp.NewGroupHandler(apiV1, gUsecase, groupEnforcer)
-
-	// Init Group Member Module
-	gmRepo := groupMemberPostgres.NewGroupMemberRepository(db.DB)
-	gmUsecase := groupMemberUsecase.NewGroupMemberUsecase(gmRepo, groupEnforcer)
-	groupMemberHttp.NewGroupMemberHandler(apiV1, gmUsecase)
 
 	// Init Group Invitation Module
 	giRepo := groupInvitationPostgres.NewGroupInvitationRepository(db.DB)

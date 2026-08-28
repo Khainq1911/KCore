@@ -48,6 +48,17 @@ export const navItems: MenuItem[] = [
     ],
   },
 
+  {
+    name: 'Danh mục',
+    path: '/category',
+    icon: Tag,
+    permission: "category:view_all",
+    child: [
+      { name: 'Danh mục cá nhân', path: '/category/personal', icon: User, permission: "category:view_all" },
+      { name: 'Danh mục nhóm', path: '/category/group', icon: Users, permission: "category:view_all" },
+    ],
+  },
+
   { name: 'Công việc', path: '/tasks', icon: CheckSquare, permission: "user:get_all" },
   {
     name: 'Tài chính',

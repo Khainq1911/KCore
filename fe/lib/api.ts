@@ -450,5 +450,97 @@ export const apiService = {
       throw new Error(errorData.error || 'Failed to delete group invitation');
     }
     return res.json();
+  },
+
+  getAllCategories: async (authToken: string, params: { group_id?: string, user_id?: string, owner_type?: string, type?: string, status?: string, search?: string, page?: number, limit?: number } = {}): Promise<any> => {
+    const searchParams = new URLSearchParams();
+    if (params.page) searchParams.append('page', params.page.toString());
+    if (params.limit) searchParams.append('limit', params.limit.toString());
+    if (params.group_id) searchParams.append('group_id', params.group_id);
+    if (params.user_id) searchParams.append('user_id', params.user_id);
+    if (params.owner_type) searchParams.append('owner_type', params.owner_type);
+    if (params.type) searchParams.append('type', params.type);
+    if (params.status) searchParams.append('status', params.status);
+    if (params.search) searchParams.append('search', params.search);
+
+    const res = await fetch(`${BASE_URL}/categories?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch categories');
+    }
+
+    return res.json();
+  },
+
+  getCategoryById: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/categories/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch category');
+    }
+
+    return res.json();
+  },
+
+  createCategory: async (authToken: string, categoryData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/categories`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(categoryData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to create category');
+    }
+
+    return res.json();
+  },
+
+  updateCategory: async (authToken: string, id: string, categoryData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/categories/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(categoryData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to update category');
+    }
+
+    return res.json();
+  },
+
+  deleteCategory: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/categories/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to delete category');
+    }
+
+    return res.json();
   }
 };
