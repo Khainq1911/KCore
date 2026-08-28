@@ -49,18 +49,36 @@ type CategoryResponseDTO struct {
 	UpdatedAt   time.Time        `json:"updated_at"`
 }
 
+type CategoryFilterDTO struct {
+	OwnerType models.OwnerType `form:"owner_type"`
+	GroupID   *uuid.UUID       `form:"group_id"`
+	UserID    *uuid.UUID       `form:"user_id"`
+	Type      string           `form:"type"`
+	Status    models.Status    `form:"status"`
+	Search    string           `form:"search"`
+	Page      int              `form:"page,default=1"`
+	Limit     int              `form:"limit,default=10"`
+}
+
+type PaginatedCategoryResponseDTO struct {
+	Data  []CategoryResponseDTO `json:"data"`
+	Total int64                 `json:"total"`
+	Page  int                   `json:"page"`
+	Limit int                   `json:"limit"`
+}
+
 type CategoryRepository interface {
 	Create(ctx context.Context, category *models.Category) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.Category, error)
-	GetAll(ctx context.Context, userID uuid.UUID) ([]models.Category, error)
+	GetAll(ctx context.Context, filter *CategoryFilterDTO, currentUserID uuid.UUID) ([]models.Category, int64, error)
 	Update(ctx context.Context, category *models.Category) error
 	Delete(ctx context.Context, id uuid.UUID) error
 }
 
 type CategoryUsecase interface {
-	CreateCategory(ctx context.Context, req *CreateCategoryRequestDTO, userID uuid.UUID) (*CategoryResponseDTO, error)
-	GetCategoryByID(ctx context.Context, id uuid.UUID) (*CategoryResponseDTO, error)
-	GetAllCategories(ctx context.Context, userID uuid.UUID) ([]CategoryResponseDTO, error)
-	UpdateCategory(ctx context.Context, id uuid.UUID, req *UpdateCategoryRequestDTO) (*CategoryResponseDTO, error)
-	DeleteCategory(ctx context.Context, id uuid.UUID) error
+	CreateCategory(ctx context.Context, req *CreateCategoryRequestDTO, currentUserID uuid.UUID) (*CategoryResponseDTO, error)
+	GetCategoryByID(ctx context.Context, id uuid.UUID, currentUserID uuid.UUID) (*CategoryResponseDTO, error)
+	GetAllCategories(ctx context.Context, filter *CategoryFilterDTO, currentUserID uuid.UUID) (*PaginatedCategoryResponseDTO, error)
+	UpdateCategory(ctx context.Context, id uuid.UUID, req *UpdateCategoryRequestDTO, currentUserID uuid.UUID) (*CategoryResponseDTO, error)
+	DeleteCategory(ctx context.Context, id uuid.UUID, currentUserID uuid.UUID) error
 }

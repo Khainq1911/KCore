@@ -2,6 +2,8 @@ package usecase
 
 import (
 	"context"
+	"errors"
+	"personal-life/internal/models"
 	"personal-life/internal/modules/group_member/domain"
 	"personal-life/internal/modules/group_member/mapper"
 
@@ -66,10 +68,16 @@ func (u *groupMemberUsecase) GetAllGroupMembers(ctx context.Context, filter *dom
 	}, nil
 }
 
-func (u *groupMemberUsecase) UpdateGroupMember(ctx context.Context, id uuid.UUID, req *domain.UpdateGroupMemberRequestDTO) (*domain.GroupMemberResponseDTO, error) {
+func (u *groupMemberUsecase) UpdateGroupMember(ctx context.Context, id uuid.UUID, req *domain.UpdateGroupMemberRequestDTO, currentUserID uuid.UUID) (*domain.GroupMemberResponseDTO, error) {
 	member, err := u.memberRepo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
+	}
+
+	// Verify that current user is the owner of this group
+	callerMembership, err := u.memberRepo.GetMemberByGroupAndUser(ctx, member.GroupID, currentUserID)
+	if err != nil || callerMembership == nil || callerMembership.Role != models.GroupRoleOwner || callerMembership.Status != models.GroupMemberStatusActive {
+		return nil, errors.New("only group owner can update group members")
 	}
 
 	oldRole := member.Role

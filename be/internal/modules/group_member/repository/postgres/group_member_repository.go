@@ -31,6 +31,15 @@ func (r *groupMemberRepository) GetByID(ctx context.Context, id uuid.UUID) (*mod
 	return &member, nil
 }
 
+func (r *groupMemberRepository) GetMemberByGroupAndUser(ctx context.Context, groupID, userID uuid.UUID) (*models.GroupMember, error) {
+	var member models.GroupMember
+	err := r.db.WithContext(ctx).Where("group_id = ? AND user_id = ?", groupID, userID).First(&member).Error
+	if err != nil {
+		return nil, err
+	}
+	return &member, nil
+}
+
 func (r *groupMemberRepository) GetAll(ctx context.Context, filter *domain.GroupMemberFilterDTO) ([]models.GroupMember, int64, error) {
 	var members []models.GroupMember
 	var total int64

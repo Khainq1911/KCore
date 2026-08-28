@@ -60,6 +60,7 @@ type PaginatedGroupMemberResponseDTO struct {
 type GroupMemberRepository interface {
 	Create(ctx context.Context, member *models.GroupMember) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.GroupMember, error)
+	GetMemberByGroupAndUser(ctx context.Context, groupID, userID uuid.UUID) (*models.GroupMember, error)
 	GetAll(ctx context.Context, filter *GroupMemberFilterDTO) ([]models.GroupMember, int64, error)
 	Update(ctx context.Context, member *models.GroupMember) error
 	Delete(ctx context.Context, id uuid.UUID) error
@@ -69,6 +70,6 @@ type GroupMemberUsecase interface {
 	CreateGroupMember(ctx context.Context, req *CreateGroupMemberRequestDTO) (*GroupMemberResponseDTO, error)
 	GetGroupMemberByID(ctx context.Context, id uuid.UUID) (*GroupMemberResponseDTO, error)
 	GetAllGroupMembers(ctx context.Context, filter *GroupMemberFilterDTO) (*PaginatedGroupMemberResponseDTO, error)
-	UpdateGroupMember(ctx context.Context, id uuid.UUID, req *UpdateGroupMemberRequestDTO) (*GroupMemberResponseDTO, error)
+	UpdateGroupMember(ctx context.Context, id uuid.UUID, req *UpdateGroupMemberRequestDTO, currentUserID uuid.UUID) (*GroupMemberResponseDTO, error)
 	DeleteGroupMember(ctx context.Context, id uuid.UUID) error
 }

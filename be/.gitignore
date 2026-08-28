@@ -1,3 +1,4 @@
 .env*
-
-go.sum
+*.exe
+main.exe
+tmp_build.exe
