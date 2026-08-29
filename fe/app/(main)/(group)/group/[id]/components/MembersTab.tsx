@@ -215,6 +215,12 @@ export default function MembersTab({ groupId }: { groupId: string }) {
         }
     ];
 
+    const membersList = membersData?.data?.items || (Array.isArray(membersData?.data) ? membersData.data : membersData?.items || membersData?.data?.data || []);
+    const totalMembers = membersData?.data?.total || membersData?.total || membersList.length || 0;
+
+    const invitationsList = invitationsData?.items || invitationsData?.data?.items || (Array.isArray(invitationsData?.data) ? invitationsData.data : invitationsData?.data?.data || (Array.isArray(invitationsData) ? invitationsData : []));
+    const totalInvitations = invitationsData?.total || invitationsData?.data?.total || invitationsList.length || 0;
+
     return (
         <div className="flex flex-col gap-4">
             <div className="flex justify-between items-center">
@@ -240,19 +246,27 @@ export default function MembersTab({ groupId }: { groupId: string }) {
             <div className="bg-card rounded shadow-sm border border-border p-4">
                 {view === 'members' ? (
                     <Table 
-                        dataSource={membersData?.data || []} 
+                        dataSource={membersList} 
                         columns={memberColumns} 
                         rowKey="id"
                         loading={isLoadingMembers}
-                        pagination={{ pageSize: 10 }}
+                        pagination={{ 
+                            pageSize: 10,
+                            total: totalMembers,
+                            showTotal: (total) => `Tổng số ${total} thành viên`
+                        }}
                     />
                 ) : (
                     <Table 
-                        dataSource={invitationsData?.data || []} 
+                        dataSource={invitationsList} 
                         columns={invitationColumns} 
                         rowKey="id"
                         loading={isLoadingInvitations}
-                        pagination={{ pageSize: 10 }}
+                        pagination={{ 
+                            pageSize: 10,
+                            total: totalInvitations,
+                            showTotal: (total) => `Tổng số ${total} lời mời`
+                        }}
                     />
                 )}
             </div>

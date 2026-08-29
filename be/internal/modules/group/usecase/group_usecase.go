@@ -52,7 +52,7 @@ func (u *groupUsecase) GetAllGroups(ctx context.Context, filter *domain.GroupFil
 		return nil, err
 	}
 	return &domain.PaginatedGroupResponseDTO{
-		Data:  mapper.ToGroupResponseList(groups),
+		Items: mapper.ToGroupResponseList(groups),
 		Total: total,
 		Page:  filter.Page,
 		Limit: filter.Limit,

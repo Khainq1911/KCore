@@ -48,8 +48,9 @@ export default function CategoriesTab({ groupId }: CategoriesTabProps) {
     });
 
     const isGroupOwner = useMemo(() => {
-        if (!membersData?.data?.data || !user) return false;
-        const currentMember = membersData.data.data.find(
+        const list = membersData?.data?.items || (Array.isArray(membersData?.data) ? membersData.data : membersData?.items || membersData?.data?.data || []);
+        if (!list.length || !user) return false;
+        const currentMember = list.find(
             (m: any) => m.user_id === user.id || m.user_email === user.email
         );
         return currentMember?.role === 'owner';
@@ -196,8 +197,8 @@ export default function CategoriesTab({ groupId }: CategoriesTabProps) {
         },
     ];
 
-    const categoriesList = categoriesData?.data?.data || categoriesData?.data || [];
-    const totalCount = categoriesData?.data?.total || categoriesList.length || 0;
+    const categoriesList = categoriesData?.data?.items || (Array.isArray(categoriesData?.data) ? categoriesData.data : categoriesData?.items || categoriesData?.data?.data || []);
+    const totalCount = categoriesData?.data?.total || categoriesData?.total || categoriesData?.data?.total_count || categoriesList.length || 0;
 
     return (
         <div className="space-y-4">

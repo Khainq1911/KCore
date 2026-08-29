@@ -51,8 +51,8 @@ type CategoryResponseDTO struct {
 
 type CategoryFilterDTO struct {
 	OwnerType models.OwnerType `form:"owner_type"`
-	GroupID   *uuid.UUID       `form:"group_id"`
-	UserID    *uuid.UUID       `form:"user_id"`
+	GroupID   string           `form:"group_id"`
+	UserID    string           `form:"user_id"`
 	Type      string           `form:"type"`
 	Status    models.Status    `form:"status"`
 	Search    string           `form:"search"`
@@ -61,7 +61,7 @@ type CategoryFilterDTO struct {
 }
 
 type PaginatedCategoryResponseDTO struct {
-	Data  []CategoryResponseDTO `json:"data"`
+	Items []CategoryResponseDTO `json:"items"`
 	Total int64                 `json:"total"`
 	Page  int                   `json:"page"`
 	Limit int                   `json:"limit"`

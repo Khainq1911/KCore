@@ -4,10 +4,11 @@ import React, { useState, useMemo } from 'react';
 import { Table, Button, Input, Select, Tag, Tooltip, App, Modal } from 'antd';
 import { PlusOutlined, SearchOutlined, EditOutlined, DeleteOutlined, TeamOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiService } from '@/lib/api';
-import { useAuth } from '@/components/provider/AuthProvider';
+
 import CategoryModal from '../../(group)/group/[id]/components/CategoryModal';
 import dayjs from 'dayjs';
+import { apiService } from '@/lib/api';
+import { useAuth } from '@/components/provider/AuthProvider';
 
 export default function GroupCategoriesPage() {
     const { token, user } = useAuth();
@@ -44,7 +45,7 @@ export default function GroupCategoriesPage() {
         enabled: !!token,
     });
 
-    const groupsList = groupsData?.data?.data || groupsData?.data || [];
+    const groupsList = groupsData?.items || groupsData?.data?.items || (Array.isArray(groupsData?.data) ? groupsData.data : (Array.isArray(groupsData) ? groupsData : []));
 
     // Query categories for groups
     const { data: categoriesData, isLoading } = useQuery({
@@ -176,8 +177,8 @@ export default function GroupCategoriesPage() {
         },
     ];
 
-    const categoriesList = categoriesData?.data?.data || categoriesData?.data || [];
-    const totalCount = categoriesData?.data?.total || categoriesList.length || 0;
+    const categoriesList = categoriesData?.data?.items || (Array.isArray(categoriesData?.data) ? categoriesData.data : categoriesData?.items || categoriesData?.data?.data || []);
+    const totalCount = categoriesData?.data?.total || categoriesData?.total || categoriesData?.data?.total_count || categoriesList.length || 0;
 
     return (
         <div className="space-y-6 w-full animate-in fade-in zoom-in-95 duration-300">

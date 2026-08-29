@@ -186,7 +186,7 @@ export default function MyInvitationsPage() {
             <div className="w-full p-4 bg-card rounded shadow-sm border border-border max-h-[60vh]">
                 <h2 className="font-semibold mb-4 text-foreground">Danh sách dữ liệu</h2>
                 <Table
-                    dataSource={invitationsData?.data || []}
+                    dataSource={invitationsData?.items || invitationsData?.data?.items || (Array.isArray(invitationsData?.data) ? invitationsData.data : invitationsData?.data?.data || (Array.isArray(invitationsData) ? invitationsData : []))}
                     columns={columns}
                     rowKey="id"
                     loading={isLoading}
@@ -197,7 +197,7 @@ export default function MyInvitationsPage() {
                     pagination={{
                         current: page,
                         pageSize: limit,
-                        total: invitationsData?.total || 0,
+                        total: invitationsData?.total || invitationsData?.data?.total || 0,
                         onChange: (p, size) => {
                             setPage(p);
                             setLimit(size);

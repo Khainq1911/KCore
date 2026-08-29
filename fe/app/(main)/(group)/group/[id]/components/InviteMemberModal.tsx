@@ -60,7 +60,8 @@ export default function InviteMemberModal({ open, onClose, groupId }: InviteMemb
         inviteMutation.mutate(selectedUserId);
     };
 
-    const userOptions = (usersData?.data?.items || []).map((user: any) => ({
+    const userList = usersData?.data?.items || (Array.isArray(usersData?.data) ? usersData.data : usersData?.items || []);
+    const userOptions = userList.map((user: any) => ({
         label: `${user.name} (${user.email})`,
         value: user.id
     }));

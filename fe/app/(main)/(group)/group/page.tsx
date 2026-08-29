@@ -175,8 +175,8 @@ export default function GroupPage() {
         placeholderData: (previousData) => previousData,
     });
 
-    const items = groupsData?.data || [];
-    const totalCount = groupsData?.total || 0;
+    const items = groupsData?.items || groupsData?.data?.items || (Array.isArray(groupsData?.data) ? groupsData.data : (Array.isArray(groupsData) ? groupsData : []));
+    const totalCount = groupsData?.total || groupsData?.data?.total || items.length || 0;
 
     const handleReset = () => {
         setSearchName('');

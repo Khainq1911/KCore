@@ -61,7 +61,7 @@ func (u *groupMemberUsecase) GetAllGroupMembers(ctx context.Context, filter *dom
 	}
 
 	return &domain.PaginatedGroupMemberResponseDTO{
-		Data:  mapper.ToGroupMemberResponseList(members),
+		Items: mapper.ToGroupMemberResponseList(members),
 		Total: total,
 		Page:  page,
 		Limit: limit,

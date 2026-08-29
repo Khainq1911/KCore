@@ -72,7 +72,7 @@ func (u *groupInvitationUsecase) GetAllGroupInvitations(ctx context.Context, fil
 	}
 
 	return &domain.PaginatedGroupInvitationResponseDTO{
-		Data:  mapper.ToGroupInvitationResponseList(invitations),
+		Items: mapper.ToGroupInvitationResponseList(invitations),
 		Total: total,
 		Page:  page,
 		Limit: limit,
