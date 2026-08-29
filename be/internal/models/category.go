@@ -16,7 +16,6 @@ type Category struct {
 	Code        string     `gorm:"type:varchar(20);not null;uniqueIndex:idx_owner_user_code;uniqueIndex:idx_owner_group_code"`
 	Status      Status     `gorm:"type:varchar(20);not null;default:'active'"`
 	Description string     `gorm:"type:text"`
-	Type        string     `gorm:"type:varchar(20)"`
 	CreatedBy   uuid.UUID  `gorm:"type:uuid;not null"`
 	CreatedAt   time.Time  `gorm:"autoCreateTime"`
 	UpdatedAt   time.Time  `gorm:"autoUpdateTime"`

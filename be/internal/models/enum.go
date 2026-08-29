@@ -44,3 +44,12 @@ const (
 	GroupRoleAdmin  GroupRole = "admin"
 	GroupRoleMember GroupRole = "member"
 )
+
+// TransactionType represents the type of a transaction
+type TransactionType string
+
+const (
+	TransactionTypeIncome   TransactionType = "income"
+	TransactionTypeExpense  TransactionType = "expense"
+	TransactionTypeTransfer TransactionType = "transfer"
+)

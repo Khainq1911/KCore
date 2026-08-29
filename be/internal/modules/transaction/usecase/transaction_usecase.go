@@ -1,0 +1,219 @@
+package usecase
+
+import (
+	"context"
+	"errors"
+	"personal-life/internal/models"
+	categoryDomain "personal-life/internal/modules/category/domain"
+	groupMemberDomain "personal-life/internal/modules/group_member/domain"
+	"personal-life/internal/modules/transaction/domain"
+	"personal-life/internal/modules/transaction/mapper"
+
+	"github.com/google/uuid"
+)
+
+type transactionUsecase struct {
+	txRepo          domain.TransactionRepository
+	categoryRepo    categoryDomain.CategoryRepository
+	groupMemberRepo groupMemberDomain.GroupMemberRepository
+}
+
+func NewTransactionUsecase(
+	txRepo domain.TransactionRepository,
+	categoryRepo categoryDomain.CategoryRepository,
+	groupMemberRepo groupMemberDomain.GroupMemberRepository,
+) domain.TransactionUsecase {
+	return &transactionUsecase{
+		txRepo:          txRepo,
+		categoryRepo:    categoryRepo,
+		groupMemberRepo: groupMemberRepo,
+	}
+}
+
+func (u *transactionUsecase) CreateTransaction(ctx context.Context, req *domain.CreateTransactionRequestDTO, currentUserID uuid.UUID) (*domain.TransactionResponseDTO, error) {
+	// Validate category
+	category, err := u.categoryRepo.GetByID(ctx, req.CategoryID)
+	if err != nil || category == nil {
+		return nil, errors.New("category not found")
+	}
+
+	if req.OwnerType == models.OwnerTypeGroup {
+		if req.GroupID == nil {
+			return nil, errors.New("group_id is required for group transactions")
+		}
+		member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, *req.GroupID, currentUserID)
+		if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
+			return nil, errors.New("you are not an active member of this group")
+		}
+		if category.OwnerType != models.OwnerTypeGroup || category.GroupID == nil || *category.GroupID != *req.GroupID {
+			return nil, errors.New("selected category does not belong to this group")
+		}
+		req.UserID = nil
+	} else {
+		req.OwnerType = models.OwnerTypeUser
+		req.UserID = &currentUserID
+		req.GroupID = nil
+
+		if category.OwnerType != models.OwnerTypeUser || (category.UserID != nil && *category.UserID != currentUserID && category.CreatedBy != currentUserID) {
+			return nil, errors.New("selected category does not belong to your personal account")
+		}
+	}
+
+	tx := mapper.ToTransaction(req, currentUserID)
+	err = u.txRepo.Create(ctx, tx)
+	if err != nil {
+		return nil, err
+	}
+
+	tx.Category = category
+	return mapper.ToTransactionResponse(tx), nil
+}
+
+func (u *transactionUsecase) GetTransactionByID(ctx context.Context, id uuid.UUID, currentUserID uuid.UUID) (*domain.TransactionResponseDTO, error) {
+	tx, err := u.txRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	switch tx.OwnerType {
+	case models.OwnerTypeUser:
+		if (tx.UserID != nil && *tx.UserID != currentUserID) && tx.CreatedBy != currentUserID {
+			return nil, errors.New("access denied to this transaction")
+		}
+	case models.OwnerTypeGroup:
+		if tx.GroupID != nil {
+			member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, *tx.GroupID, currentUserID)
+			if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
+				return nil, errors.New("access denied to this group transaction")
+			}
+		}
+	}
+
+	return mapper.ToTransactionResponse(tx), nil
+}
+
+func (u *transactionUsecase) GetAllTransactions(ctx context.Context, filter *domain.TransactionFilterDTO, currentUserID uuid.UUID) (*domain.PaginatedTransactionResponseDTO, error) {
+	if filter != nil && filter.GroupID != "" {
+		groupUUID, err := uuid.Parse(filter.GroupID)
+		if err != nil {
+			return nil, errors.New("invalid group_id")
+		}
+		member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, groupUUID, currentUserID)
+		if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
+			return nil, errors.New("you are not an active member of this group")
+		}
+	}
+
+	transactions, total, err := u.txRepo.GetAll(ctx, filter, currentUserID)
+	if err != nil {
+		return nil, err
+	}
+
+	page := 1
+	limit := 10
+	if filter != nil {
+		if filter.Page > 0 {
+			page = filter.Page
+		}
+		if filter.Limit > 0 {
+			limit = filter.Limit
+		}
+	}
+
+	return &domain.PaginatedTransactionResponseDTO{
+		Items: mapper.ToTransactionResponseList(transactions),
+		Total: total,
+		Page:  page,
+		Limit: limit,
+	}, nil
+}
+
+func (u *transactionUsecase) UpdateTransaction(ctx context.Context, id uuid.UUID, req *domain.UpdateTransactionRequestDTO, currentUserID uuid.UUID) (*domain.TransactionResponseDTO, error) {
+	tx, err := u.txRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	// Permission checks
+	switch tx.OwnerType {
+	case models.OwnerTypeUser:
+		if (tx.UserID != nil && *tx.UserID != currentUserID) && tx.CreatedBy != currentUserID {
+			return nil, errors.New("only transaction owner can update this transaction")
+		}
+	case models.OwnerTypeGroup:
+		if tx.GroupID == nil {
+			return nil, errors.New("invalid group transaction")
+		}
+		member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, *tx.GroupID, currentUserID)
+		if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
+			return nil, errors.New("you are not an active member of this group")
+		}
+	}
+
+	// If category is changing, validate category
+	if req.CategoryID != nil && *req.CategoryID != tx.CategoryID {
+		newCategory, err := u.categoryRepo.GetByID(ctx, *req.CategoryID)
+		if err != nil || newCategory == nil {
+			return nil, errors.New("category not found")
+		}
+		if tx.OwnerType == models.OwnerTypeGroup {
+			if newCategory.OwnerType != models.OwnerTypeGroup || newCategory.GroupID == nil || *newCategory.GroupID != *tx.GroupID {
+				return nil, errors.New("selected category does not belong to this group")
+			}
+		} else {
+			if newCategory.OwnerType != models.OwnerTypeUser || (newCategory.UserID != nil && *newCategory.UserID != currentUserID && newCategory.CreatedBy != currentUserID) {
+				return nil, errors.New("selected category does not belong to your personal account")
+			}
+		}
+		tx.CategoryID = *req.CategoryID
+		tx.Category = newCategory
+	}
+
+	if req.Name != "" {
+		tx.Name = req.Name
+	}
+	if req.Status != "" {
+		tx.Status = req.Status
+	}
+	if req.Description != "" {
+		tx.Description = req.Description
+	}
+	if req.Type != "" {
+		tx.Type = req.Type
+	}
+	if req.Amount != nil {
+		tx.Amount = *req.Amount
+	}
+
+	err = u.txRepo.Update(ctx, tx)
+	if err != nil {
+		return nil, err
+	}
+
+	return mapper.ToTransactionResponse(tx), nil
+}
+
+func (u *transactionUsecase) DeleteTransaction(ctx context.Context, id uuid.UUID, currentUserID uuid.UUID) error {
+	tx, err := u.txRepo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	// Permission checks
+	switch tx.OwnerType {
+	case models.OwnerTypeUser:
+		if (tx.UserID != nil && *tx.UserID != currentUserID) && tx.CreatedBy != currentUserID {
+			return errors.New("only transaction owner can delete this transaction")
+		}
+	case models.OwnerTypeGroup:
+		if tx.GroupID == nil {
+			return errors.New("invalid group transaction")
+		}
+		member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, *tx.GroupID, currentUserID)
+		if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
+			return errors.New("you are not an active member of this group")
+		}
+	}
+
+	return u.txRepo.Delete(ctx, id)
+}

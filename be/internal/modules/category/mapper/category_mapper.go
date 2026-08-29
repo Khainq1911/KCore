@@ -20,7 +20,6 @@ func ToCategoryResponse(category *models.Category) *domain.CategoryResponseDTO {
 		Code:        category.Code,
 		Status:      category.Status,
 		Description: category.Description,
-		Type:        category.Type,
 		CreatedBy:   category.CreatedBy,
 		CreatedAt:   category.CreatedAt,
 		UpdatedAt:   category.UpdatedAt,
@@ -57,7 +56,6 @@ func ToCategory(req *domain.CreateCategoryRequestDTO, userID uuid.UUID) *models.
 		Code:        req.Code,
 		Status:      status,
 		Description: req.Description,
-		Type:        req.Type,
 		CreatedBy:   userID,
 	}
 }

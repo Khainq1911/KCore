@@ -22,14 +22,12 @@ export default function CategoryModal({ visible, mode, initialData, onClose }: C
             if (mode === 'create') {
                 form.resetFields();
                 form.setFieldsValue({
-                    type: 'expense',
                     status: 'active',
                 });
             } else if (initialData) {
                 form.setFieldsValue({
                     code: initialData.code,
                     name: initialData.name,
-                    type: initialData.type || 'expense',
                     status: initialData.status || 'active',
                     description: initialData.description || '',
                 });
@@ -150,32 +148,15 @@ export default function CategoryModal({ visible, mode, initialData, onClose }: C
                     </Form.Item>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
-                    <Form.Item
-                        name="type"
-                        label="Loại danh mục"
-                        rules={[{ required: true, message: 'Vui lòng chọn loại danh mục' }]}
-                    >
-                        <Select
-                            placeholder="Chọn loại"
-                            options={[
-                                { value: 'expense', label: 'Chi tiêu' },
-                                { value: 'income', label: 'Thu nhập' },
-                                { value: 'other', label: 'Khác' },
-                            ]}
-                        />
-                    </Form.Item>
-
-                    <Form.Item
-                        name="status"
-                        label="Trạng thái"
-                        valuePropName="checked"
-                        getValueProps={(value) => ({ checked: value === 'active' })}
-                        getValueFromEvent={(e) => (e ? 'active' : 'inactive')}
-                    >
-                        <Switch checkedChildren="Hoạt động" unCheckedChildren="Khóa" />
-                    </Form.Item>
-                </div>
+                <Form.Item
+                    name="status"
+                    label="Trạng thái"
+                    valuePropName="checked"
+                    getValueProps={(value) => ({ checked: value === 'active' })}
+                    getValueFromEvent={(e) => (e ? 'active' : 'inactive')}
+                >
+                    <Switch checkedChildren="Hoạt động" unCheckedChildren="Khóa" />
+                </Form.Item>
 
                 <Form.Item name="description" label="Mô tả">
                     <Input.TextArea rows={3} placeholder="Mô tả chi tiết về danh mục..." />

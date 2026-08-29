@@ -452,14 +452,13 @@ export const apiService = {
     return res.json();
   },
 
-  getAllCategories: async (authToken: string, params: { group_id?: string, user_id?: string, owner_type?: string, type?: string, status?: string, search?: string, page?: number, limit?: number } = {}): Promise<any> => {
+  getAllCategories: async (authToken: string, params: { group_id?: string, user_id?: string, owner_type?: string, status?: string, search?: string, page?: number, limit?: number } = {}): Promise<any> => {
     const searchParams = new URLSearchParams();
     if (params.page) searchParams.append('page', params.page.toString());
     if (params.limit) searchParams.append('limit', params.limit.toString());
     if (params.group_id) searchParams.append('group_id', params.group_id);
     if (params.user_id) searchParams.append('user_id', params.user_id);
     if (params.owner_type) searchParams.append('owner_type', params.owner_type);
-    if (params.type) searchParams.append('type', params.type);
     if (params.status) searchParams.append('status', params.status);
     if (params.search) searchParams.append('search', params.search);
 
@@ -539,6 +538,99 @@ export const apiService = {
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
       throw new Error(errorData.message || errorData.error || 'Failed to delete category');
+    }
+
+    return res.json();
+  },
+
+  getAllTransactions: async (authToken: string, params: { group_id?: string, user_id?: string, category_id?: string, owner_type?: string, type?: string, status?: string, search?: string, page?: number, limit?: number } = {}): Promise<any> => {
+    const searchParams = new URLSearchParams();
+    if (params.page) searchParams.append('page', params.page.toString());
+    if (params.limit) searchParams.append('limit', params.limit.toString());
+    if (params.group_id) searchParams.append('group_id', params.group_id);
+    if (params.user_id) searchParams.append('user_id', params.user_id);
+    if (params.category_id) searchParams.append('category_id', params.category_id);
+    if (params.owner_type) searchParams.append('owner_type', params.owner_type);
+    if (params.type) searchParams.append('type', params.type);
+    if (params.status) searchParams.append('status', params.status);
+    if (params.search) searchParams.append('search', params.search);
+
+    const res = await fetch(`${BASE_URL}/transactions?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch transactions');
+    }
+
+    return res.json();
+  },
+
+  getTransactionById: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/transactions/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch transaction');
+    }
+
+    return res.json();
+  },
+
+  createTransaction: async (authToken: string, transactionData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/transactions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(transactionData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to create transaction');
+    }
+
+    return res.json();
+  },
+
+  updateTransaction: async (authToken: string, id: string, transactionData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/transactions/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(transactionData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to update transaction');
+    }
+
+    return res.json();
+  },
+
+  deleteTransaction: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/transactions/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to delete transaction');
     }
 
     return res.json();

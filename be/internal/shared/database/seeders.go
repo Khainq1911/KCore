@@ -138,7 +138,7 @@ func SeedPermissions(db *gorm.DB, enforcer *casbin.Enforcer, permissions []model
 
 func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {
 	// Define base permissions for group roles
-	// owner permissions
+	// 1. OWNER permissions
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id", "GET")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id", "PUT")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id", "DELETE")
@@ -148,10 +148,83 @@ func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/members/:memberId", "DELETE")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/invitations", "GET")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/invitations", "POST")
+	// Owner - Categories
+	groupEnforcer.AddPolicy("owner", "/api/v1/categories", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/categories", "POST")
+	groupEnforcer.AddPolicy("owner", "/api/v1/categories/:id", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/categories/:id", "PUT")
+	groupEnforcer.AddPolicy("owner", "/api/v1/categories/:id", "DELETE")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/categories", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/categories", "POST")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/categories/:categoryId", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/categories/:categoryId", "PUT")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/categories/:categoryId", "DELETE")
+	// Owner - Transactions
+	groupEnforcer.AddPolicy("owner", "/api/v1/transactions", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/transactions", "POST")
+	groupEnforcer.AddPolicy("owner", "/api/v1/transactions/:id", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/transactions/:id", "PUT")
+	groupEnforcer.AddPolicy("owner", "/api/v1/transactions/:id", "DELETE")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/transactions", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/transactions", "POST")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/transactions/:transactionId", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/transactions/:transactionId", "PUT")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/transactions/:transactionId", "DELETE")
 
-	// member permissions
+	// 2. ADMIN permissions
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id", "PUT")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/members", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/members", "POST")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/members/:memberId", "PUT")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/invitations", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/invitations", "POST")
+	// Admin - Categories
+	groupEnforcer.AddPolicy("admin", "/api/v1/categories", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/categories", "POST")
+	groupEnforcer.AddPolicy("admin", "/api/v1/categories/:id", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/categories/:id", "PUT")
+	groupEnforcer.AddPolicy("admin", "/api/v1/categories/:id", "DELETE")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/categories", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/categories", "POST")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/categories/:categoryId", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/categories/:categoryId", "PUT")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/categories/:categoryId", "DELETE")
+	// Admin - Transactions
+	groupEnforcer.AddPolicy("admin", "/api/v1/transactions", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/transactions", "POST")
+	groupEnforcer.AddPolicy("admin", "/api/v1/transactions/:id", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/transactions/:id", "PUT")
+	groupEnforcer.AddPolicy("admin", "/api/v1/transactions/:id", "DELETE")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/transactions", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/transactions", "POST")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/transactions/:transactionId", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/transactions/:transactionId", "PUT")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/transactions/:transactionId", "DELETE")
+
+	// 3. MEMBER permissions
 	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id", "GET")
 	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/members", "GET")
+	// Member - Categories
+	groupEnforcer.AddPolicy("member", "/api/v1/categories", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/categories", "POST")
+	groupEnforcer.AddPolicy("member", "/api/v1/categories/:id", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/categories/:id", "PUT")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/categories", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/categories", "POST")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/categories/:categoryId", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/categories/:categoryId", "PUT")
+	// Member - Transactions
+	groupEnforcer.AddPolicy("member", "/api/v1/transactions", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/transactions", "POST")
+	groupEnforcer.AddPolicy("member", "/api/v1/transactions/:id", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/transactions/:id", "PUT")
+	groupEnforcer.AddPolicy("member", "/api/v1/transactions/:id", "DELETE")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/transactions", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/transactions", "POST")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/transactions/:transactionId", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/transactions/:transactionId", "PUT")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/transactions/:transactionId", "DELETE")
 
 	// Sync existing group_members into Casbin
 	var members []models.GroupMember
