@@ -42,11 +42,11 @@ export function Header({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSi
   };
 
   return (
-    <AntHeader className="flex items-center justify-between px-4 md:px-8 border-b border-outline-variant/30 z-10 sticky top-0" style={{ background: '#fff', height: 80, lineHeight: '80px' }}>
+    <AntHeader className="flex items-center justify-between px-4 md:px-6 border-b border-outline-variant/30 z-10 sticky top-0" style={{ background: '#fff', height: 56, lineHeight: '56px' }}>
       <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
         <Button
           type="text"
-          icon={<MenuOutlined className="text-lg" />}
+          icon={<MenuOutlined className="text-base" />}
           onClick={() => {
             // If on mobile, toggle mobileSidebarOpen, else toggle collapsed
             if (window.innerWidth < 768) {
@@ -57,14 +57,14 @@ export function Header({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSi
           }}
           className="md:mr-2"
         />
-        <span className="text-foreground text-lg font-semibold hidden sm:inline-block">{currentNav}</span>
+        <span className="text-foreground text-base font-semibold hidden sm:inline-block">{currentNav}</span>
       </div>
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-4">
         <Badge dot>
           <Button type="text" icon={<BellOutlined />} className="text-slate-500 hover:text-primary transition-colors" />
         </Badge>
         <Dropdown menu={userMenu} placement="bottomRight" trigger={['click']}>
-          <Avatar className="bg-primary text-primary-foreground cursor-pointer transition-transform hover:scale-105 ring-2 ring-ring/30" size="large">
+          <Avatar className="bg-primary text-primary-foreground cursor-pointer transition-transform hover:scale-105 ring-2 ring-ring/30" size="default">
             {user?.name ? user.name.charAt(0).toUpperCase() : 'K'}
           </Avatar>
         </Dropdown>
