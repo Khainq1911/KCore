@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import SearchFilterCard from '@/components/common/SearchFilterCard';
 import { Button, Input, Table, Switch, Dropdown, Modal, Select, App, Segmented, Pagination, Card } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
@@ -187,11 +188,8 @@ export default function GroupPage() {
     return (
         <div className="flex flex-col gap-6 w-full animate-in fade-in zoom-in-95 duration-300">
             {/* Filters & Search */}
-            <div className="bg-card p-4 rounded shadow-sm border border-border">
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="font-semibold text-foreground">Quản lý nhóm</h2>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
+            <SearchFilterCard>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4 mt-2">
                     <div className="flex flex-col gap-1">
                         <label className="font-mono text-xs font-medium text-muted-foreground uppercase tracking-wide">
                             Tên nhóm
@@ -242,7 +240,7 @@ export default function GroupPage() {
                         Thêm mới
                     </Button>
                 </div>
-            </div>
+            </SearchFilterCard>
 
             {/* List Data */}
             <div className="w-full p-4 bg-card rounded shadow-sm border border-border max-h-[60vh]">
