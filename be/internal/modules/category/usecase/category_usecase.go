@@ -53,14 +53,17 @@ func (u *categoryUsecase) GetCategoryByID(ctx context.Context, id uuid.UUID, cur
 		return nil, err
 	}
 
-	if category.OwnerType == models.OwnerTypeUser {
+	switch category.OwnerType {
+	case models.OwnerTypeUser:
 		if (category.UserID != nil && *category.UserID != currentUserID) && category.CreatedBy != currentUserID {
 			return nil, errors.New("access denied to this category")
 		}
-	} else if category.OwnerType == models.OwnerTypeGroup && category.GroupID != nil {
-		member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, *category.GroupID, currentUserID)
-		if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
-			return nil, errors.New("access denied to this group category")
+	case models.OwnerTypeGroup:
+		if category.GroupID != nil {
+			member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, *category.GroupID, currentUserID)
+			if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
+				return nil, errors.New("access denied to this group category")
+			}
 		}
 	}
 
@@ -68,8 +71,12 @@ func (u *categoryUsecase) GetCategoryByID(ctx context.Context, id uuid.UUID, cur
 }
 
 func (u *categoryUsecase) GetAllCategories(ctx context.Context, filter *domain.CategoryFilterDTO, currentUserID uuid.UUID) (*domain.PaginatedCategoryResponseDTO, error) {
-	if filter != nil && filter.GroupID != nil {
-		member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, *filter.GroupID, currentUserID)
+	if filter != nil && filter.GroupID != "" {
+		groupUUID, err := uuid.Parse(filter.GroupID)
+		if err != nil {
+			return nil, errors.New("invalid group_id")
+		}
+		member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, groupUUID, currentUserID)
 		if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
 			return nil, errors.New("you are not an active member of this group")
 		}
@@ -92,7 +99,7 @@ func (u *categoryUsecase) GetAllCategories(ctx context.Context, filter *domain.C
 	}
 
 	return &domain.PaginatedCategoryResponseDTO{
-		Data:  mapper.ToCategoryResponseList(categories),
+		Items: mapper.ToCategoryResponseList(categories),
 		Total: total,
 		Page:  page,
 		Limit: limit,
@@ -106,11 +113,12 @@ func (u *categoryUsecase) UpdateCategory(ctx context.Context, id uuid.UUID, req 
 	}
 
 	// Permission checks
-	if category.OwnerType == models.OwnerTypeUser {
+	switch category.OwnerType {
+	case models.OwnerTypeUser:
 		if (category.UserID != nil && *category.UserID != currentUserID) && category.CreatedBy != currentUserID {
 			return nil, errors.New("only category owner can update this category")
 		}
-	} else if category.OwnerType == models.OwnerTypeGroup {
+	case models.OwnerTypeGroup:
 		// In group, every active member can update category
 		if category.GroupID == nil {
 			return nil, errors.New("invalid group category")
@@ -151,11 +159,12 @@ func (u *categoryUsecase) DeleteCategory(ctx context.Context, id uuid.UUID, curr
 	// Permission checks:
 	// For user categories: only owner can delete
 	// For group categories: only group owner can delete
-	if category.OwnerType == models.OwnerTypeUser {
+	switch category.OwnerType {
+	case models.OwnerTypeUser:
 		if (category.UserID != nil && *category.UserID != currentUserID) && category.CreatedBy != currentUserID {
 			return errors.New("only category owner can delete this category")
 		}
-	} else if category.OwnerType == models.OwnerTypeGroup {
+	case models.OwnerTypeGroup:
 		if category.GroupID == nil {
 			return errors.New("invalid group category")
 		}

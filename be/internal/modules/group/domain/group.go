@@ -52,7 +52,7 @@ type GroupFilterDTO struct {
 }
 
 type PaginatedGroupResponseDTO struct {
-	Data  []GroupResponseDTO `json:"data"`
+	Items []GroupResponseDTO `json:"items"`
 	Total int64              `json:"total"`
 	Page  int                `json:"page"`
 	Limit int                `json:"limit"`

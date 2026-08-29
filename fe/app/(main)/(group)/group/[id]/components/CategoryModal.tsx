@@ -137,7 +137,7 @@ export default function CategoryModal({
                     </button>
                 </div>
             )}
-            destroyOnClose
+            destroyOnHidden
             centered
             width={520}
         >

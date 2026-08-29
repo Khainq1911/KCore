@@ -41,14 +41,18 @@ func (r *categoryRepository) GetAll(ctx context.Context, filter *domain.Category
 		Where("user_id = ? AND status = ?", currentUserID, models.GroupMemberStatusActive)
 
 	if filter != nil {
-		if filter.GroupID != nil {
-			query = query.Where("group_id = ?", *filter.GroupID)
+		if filter.GroupID != "" {
+			if groupUUID, err := uuid.Parse(filter.GroupID); err == nil {
+				query = query.Where("group_id = ?", groupUUID)
+			}
 		} else if filter.OwnerType == models.OwnerTypeGroup {
 			query = query.Where("owner_type = ? AND group_id IN (?)", models.OwnerTypeGroup, userGroupsSubquery)
 		} else if filter.OwnerType == models.OwnerTypeUser {
 			userID := currentUserID
-			if filter.UserID != nil {
-				userID = *filter.UserID
+			if filter.UserID != "" {
+				if userUUID, err := uuid.Parse(filter.UserID); err == nil {
+					userID = userUUID
+				}
 			}
 			query = query.Where("owner_type = ? AND user_id = ?", models.OwnerTypeUser, userID)
 		} else {
