@@ -1,0 +1,37 @@
+package models
+
+import (
+	"time"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+)
+
+type Transaction struct {
+	ID          uuid.UUID       `gorm:"type:uuid;primaryKey"`
+	Status      Status          `gorm:"type:varchar(20);not null;default:'active'"`
+	Description string          `gorm:"type:text"`
+	Name        string          `gorm:"type:varchar(50);not null"`
+	OwnerType   OwnerType       `gorm:"type:varchar(20);not null;uniqueIndex:idx_tx_owner_user_code,expression:NULLIF(owner_type\\,'group');uniqueIndex:idx_tx_owner_group_code,expression:NULLIF(owner_type\\,'user')"`
+	Code        string          `gorm:"type:varchar(20);not null;uniqueIndex:idx_tx_owner_user_code;uniqueIndex:idx_tx_owner_group_code"`
+	UserID      *uuid.UUID      `gorm:"type:uuid;uniqueIndex:idx_tx_owner_user_code"`
+	GroupID     *uuid.UUID      `gorm:"type:uuid;uniqueIndex:idx_tx_owner_group_code"`
+	Type        TransactionType `gorm:"type:varchar(20);not null"`
+	CategoryID  uuid.UUID       `gorm:"type:uuid;not null"`
+	Amount      int64           `gorm:"type:bigint;not null"`
+	CreatedBy   uuid.UUID       `gorm:"type:uuid;not null"`
+	CreatedAt   time.Time       `gorm:"autoCreateTime"`
+	UpdatedAt   time.Time       `gorm:"autoUpdateTime"`
+
+	User     *User     `gorm:"foreignKey:UserID"`
+	Group    *Group    `gorm:"foreignKey:GroupID"`
+	Category *Category `gorm:"foreignKey:CategoryID"`
+	Creator  User      `gorm:"foreignKey:CreatedBy"`
+}
+
+func (t *Transaction) BeforeCreate(tx *gorm.DB) (err error) {
+	if t.ID == uuid.Nil {
+		t.ID = uuid.New()
+	}
+	return
+}

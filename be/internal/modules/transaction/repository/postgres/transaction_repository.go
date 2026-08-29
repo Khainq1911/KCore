@@ -1,0 +1,107 @@
+package postgres
+
+import (
+	"context"
+	"personal-life/internal/models"
+	"personal-life/internal/modules/transaction/domain"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+)
+
+type transactionRepository struct {
+	db *gorm.DB
+}
+
+func NewTransactionRepository(db *gorm.DB) domain.TransactionRepository {
+	return &transactionRepository{db: db}
+}
+
+func (r *transactionRepository) Create(ctx context.Context, tx *models.Transaction) error {
+	return r.db.WithContext(ctx).Create(tx).Error
+}
+
+func (r *transactionRepository) GetByID(ctx context.Context, id uuid.UUID) (*models.Transaction, error) {
+	var tx models.Transaction
+	err := r.db.WithContext(ctx).Preload("Category").Where("id = ?", id).First(&tx).Error
+	if err != nil {
+		return nil, err
+	}
+	return &tx, nil
+}
+
+func (r *transactionRepository) GetAll(ctx context.Context, filter *domain.TransactionFilterDTO, currentUserID uuid.UUID) ([]models.Transaction, int64, error) {
+	var transactions []models.Transaction
+	var total int64
+
+	query := r.db.WithContext(ctx).Model(&models.Transaction{}).Preload("Category")
+
+	userGroupsSubquery := r.db.Model(&models.GroupMember{}).
+		Select("group_id").
+		Where("user_id = ? AND status = ?", currentUserID, models.GroupMemberStatusActive)
+
+	if filter != nil {
+		if filter.GroupID != "" {
+			if groupUUID, err := uuid.Parse(filter.GroupID); err == nil {
+				query = query.Where("group_id = ?", groupUUID)
+			}
+		} else if filter.OwnerType == models.OwnerTypeGroup {
+			query = query.Where("owner_type = ? AND group_id IN (?)", models.OwnerTypeGroup, userGroupsSubquery)
+		} else if filter.OwnerType == models.OwnerTypeUser {
+			userID := currentUserID
+			if filter.UserID != "" {
+				if userUUID, err := uuid.Parse(filter.UserID); err == nil {
+					userID = userUUID
+				}
+			}
+			query = query.Where("owner_type = ? AND user_id = ?", models.OwnerTypeUser, userID)
+		} else {
+			query = query.Where("(owner_type = ? AND user_id = ?) OR (owner_type = ? AND group_id IN (?))",
+				models.OwnerTypeUser, currentUserID, models.OwnerTypeGroup, userGroupsSubquery)
+		}
+
+		if filter.CategoryID != "" {
+			if categoryUUID, err := uuid.Parse(filter.CategoryID); err == nil {
+				query = query.Where("category_id = ?", categoryUUID)
+			}
+		}
+
+		if filter.Type != "" {
+			query = query.Where("type = ?", filter.Type)
+		}
+
+		if filter.Status != "" {
+			query = query.Where("status = ?", filter.Status)
+		}
+
+		if filter.Search != "" {
+			searchPattern := "%" + filter.Search + "%"
+			query = query.Where("name ILIKE ? OR code ILIKE ? OR description ILIKE ?", searchPattern, searchPattern, searchPattern)
+		}
+	} else {
+		query = query.Where("(owner_type = ? AND user_id = ?) OR (owner_type = ? AND group_id IN (?))",
+			models.OwnerTypeUser, currentUserID, models.OwnerTypeGroup, userGroupsSubquery)
+	}
+
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if filter != nil && filter.Limit > 0 {
+		offset := (filter.Page - 1) * filter.Limit
+		query = query.Offset(offset).Limit(filter.Limit)
+	}
+
+	err := query.Order("created_at DESC").Find(&transactions).Error
+	return transactions, total, err
+}
+
+func (r *transactionRepository) Update(ctx context.Context, tx *models.Transaction) error {
+	return r.db.WithContext(ctx).Model(tx).
+		Select("Name", "Status", "Description", "Type", "CategoryID", "Amount", "UpdatedAt").
+		Updates(tx).Error
+}
+
+func (r *transactionRepository) Delete(ctx context.Context, id uuid.UUID) error {
+	return r.db.WithContext(ctx).Delete(&models.Transaction{}, "id = ?", id).Error
+}

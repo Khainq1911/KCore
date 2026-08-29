@@ -60,9 +60,6 @@ func (r *categoryRepository) GetAll(ctx context.Context, filter *domain.Category
 				models.OwnerTypeUser, currentUserID, models.OwnerTypeGroup, userGroupsSubquery)
 		}
 
-		if filter.Type != "" {
-			query = query.Where("type = ?", filter.Type)
-		}
 		if filter.Status != "" {
 			query = query.Where("status = ?", filter.Status)
 		}
@@ -90,7 +87,7 @@ func (r *categoryRepository) GetAll(ctx context.Context, filter *domain.Category
 
 func (r *categoryRepository) Update(ctx context.Context, category *models.Category) error {
 	return r.db.WithContext(ctx).Model(category).
-		Select("Name", "Status", "Description", "Type", "UpdatedAt").
+		Select("Name", "Status", "Description", "UpdatedAt").
 		Updates(category).Error
 }
 

@@ -19,7 +19,6 @@ export default function GroupCategoriesPage() {
     const [selectedGroupId, setSelectedGroupId] = useState<string>('');
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [typeFilter, setTypeFilter] = useState<string>('');
     const [statusFilter, setStatusFilter] = useState<string>('');
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(10);
@@ -49,7 +48,7 @@ export default function GroupCategoriesPage() {
 
     // Query categories for groups
     const { data: categoriesData, isLoading } = useQuery({
-        queryKey: ['groupCategoriesList', selectedGroupId, page, limit, debouncedSearch, typeFilter, statusFilter],
+        queryKey: ['groupCategoriesList', selectedGroupId, page, limit, debouncedSearch, statusFilter],
         queryFn: () =>
             apiService.getAllCategories(token!, {
                 owner_type: 'group',
@@ -57,7 +56,6 @@ export default function GroupCategoriesPage() {
                 page,
                 limit,
                 search: debouncedSearch || undefined,
-                type: typeFilter || undefined,
                 status: statusFilter || undefined,
             }),
         enabled: !!token,
@@ -109,19 +107,6 @@ export default function GroupCategoriesPage() {
             dataIndex: 'name',
             key: 'name',
             render: (name: string) => <span className="font-semibold text-foreground">{name}</span>,
-        },
-        {
-            title: 'Loại',
-            dataIndex: 'type',
-            key: 'type',
-            render: (type: string) => {
-                if (type === 'expense') {
-                    return <Tag color="error">Chi tiêu</Tag>;
-                } else if (type === 'income') {
-                    return <Tag color="success">Thu nhập</Tag>;
-                }
-                return <Tag color="default">{type || 'Khác'}</Tag>;
-            },
         },
         {
             title: 'Trạng thái',
@@ -240,23 +225,6 @@ export default function GroupCategoriesPage() {
                     onChange={(e) => setSearch(e.target.value)}
                     allowClear
                     className="w-full sm:w-60 rounded-lg"
-                />
-
-                <Select
-                    placeholder="Loại danh mục"
-                    value={typeFilter || undefined}
-                    onChange={(val) => {
-                        setTypeFilter(val || '');
-                        setPage(1);
-                    }}
-                    allowClear
-                    className="w-36"
-                    options={[
-                        { label: 'Tất cả loại', value: '' },
-                        { label: 'Chi tiêu', value: 'expense' },
-                        { label: 'Thu nhập', value: 'income' },
-                        { label: 'Khác', value: 'other' },
-                    ]}
                 />
 
                 <Select

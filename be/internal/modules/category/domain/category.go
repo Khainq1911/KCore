@@ -24,14 +24,12 @@ type CreateCategoryRequestDTO struct {
 	Code        string           `json:"code" binding:"required"`
 	Status      models.Status    `json:"status"`
 	Description string           `json:"description"`
-	Type        string           `json:"type"`
 }
 
 type UpdateCategoryRequestDTO struct {
 	Name        string        `json:"name"`
 	Status      models.Status `json:"status"`
 	Description string        `json:"description"`
-	Type        string        `json:"type"`
 }
 
 type CategoryResponseDTO struct {
@@ -43,7 +41,6 @@ type CategoryResponseDTO struct {
 	Code        string           `json:"code"`
 	Status      models.Status    `json:"status"`
 	Description string           `json:"description"`
-	Type        string           `json:"type"`
 	CreatedBy   uuid.UUID        `json:"created_by"`
 	CreatedAt   time.Time        `json:"created_at"`
 	UpdatedAt   time.Time        `json:"updated_at"`
@@ -53,7 +50,6 @@ type CategoryFilterDTO struct {
 	OwnerType models.OwnerType `form:"owner_type"`
 	GroupID   string           `form:"group_id"`
 	UserID    string           `form:"user_id"`
-	Type      string           `form:"type"`
 	Status    models.Status    `form:"status"`
 	Search    string           `form:"search"`
 	Page      int              `form:"page,default=1"`

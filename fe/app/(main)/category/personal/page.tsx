@@ -18,12 +18,10 @@ export default function PersonalCategoriesPage() {
 
     // Filter states
     const [search, setSearch] = useState('');
-    const [typeFilter, setTypeFilter] = useState<string>('');
     const [statusFilter, setStatusFilter] = useState<string>('');
 
     // Debounced search states
     const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [debouncedType, setDebouncedType] = useState('');
     const [debouncedStatus, setDebouncedStatus] = useState('');
 
     // Pagination states
@@ -39,23 +37,21 @@ export default function PersonalCategoriesPage() {
     useEffect(() => {
         const timer = setTimeout(() => {
             setDebouncedSearch(search);
-            setDebouncedType(typeFilter);
             setDebouncedStatus(statusFilter);
             setPage(1);
         }, 500);
         return () => clearTimeout(timer);
-    }, [search, typeFilter, statusFilter]);
+    }, [search, statusFilter]);
 
     // Query personal categories
     const { data: categoriesData, isLoading, isFetching } = useQuery({
-        queryKey: ['personalCategories', page, limit, debouncedSearch, debouncedType, debouncedStatus, token],
+        queryKey: ['personalCategories', page, limit, debouncedSearch, debouncedStatus, token],
         queryFn: () =>
             apiService.getAllCategories(token!, {
                 owner_type: 'user',
                 page,
                 limit,
                 search: debouncedSearch || undefined,
-                type: debouncedType || undefined,
                 status: debouncedStatus || undefined,
             }),
         enabled: !!token,
@@ -140,20 +136,6 @@ export default function PersonalCategoriesPage() {
                 render: (text) => <span className="font-medium text-foreground">{text}</span>,
             },
             {
-                key: 'type',
-                dataIndex: 'type',
-                title: 'Loại',
-                align: 'center',
-                render: (type: string) => {
-                    if (type === 'expense') {
-                        return <Tag color="error">Chi tiêu</Tag>;
-                    } else if (type === 'income') {
-                        return <Tag color="success">Thu nhập</Tag>;
-                    }
-                    return <Tag color="default">{type || 'Khác'}</Tag>;
-                },
-            },
-            {
                 key: 'description',
                 dataIndex: 'description',
                 title: 'Mô tả',
@@ -194,7 +176,6 @@ export default function PersonalCategoriesPage() {
 
     const handleReset = () => {
         setSearch('');
-        setTypeFilter('');
         setStatusFilter('');
         setPage(1);
     };
@@ -216,23 +197,6 @@ export default function PersonalCategoriesPage() {
                             onChange={(e) => setSearch(e.target.value)}
                             prefix={<SearchOutlined className="text-muted-foreground w-4 h-4 mr-2" />}
                             className="bg-input"
-                        />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <label className="font-mono text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                            Loại danh mục
-                        </label>
-                        <Select
-                            placeholder="Chọn loại danh mục"
-                            value={typeFilter}
-                            onChange={(value) => setTypeFilter(value)}
-                            options={[
-                                { value: '', label: 'Tất cả' },
-                                { value: 'expense', label: 'Chi tiêu' },
-                                { value: 'income', label: 'Thu nhập' },
-                                { value: 'other', label: 'Khác' },
-                            ]}
-                            className="w-full"
                         />
                     </div>
                     <div className="flex flex-col gap-1">

@@ -8,6 +8,7 @@ import { useRouter, useParams } from 'next/navigation';
 
 import MembersTab from './components/MembersTab';
 import CategoriesTab from './components/CategoriesTab';
+import TransactionsTab from './components/TransactionsTab';
 import { TagsOutlined } from '@ant-design/icons';
 
 export default function GroupDetailPage() {
@@ -69,7 +70,7 @@ export default function GroupDetailPage() {
             ),
             children: (
                 <div className="py-4 animate-in fade-in duration-300">
-                    <p className="text-muted-foreground">Lịch sử giao dịch của nhóm {groupId} sẽ hiển thị tại đây.</p>
+                    <TransactionsTab groupId={groupId as string} />
                 </div>
             ),
         },

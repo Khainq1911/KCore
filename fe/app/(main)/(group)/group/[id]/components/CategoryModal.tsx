@@ -36,14 +36,12 @@ export default function CategoryModal({
                 form.setFieldsValue({
                     name: initialData.name,
                     code: initialData.code,
-                    type: initialData.type || 'expense',
                     status: initialData.status || 'active',
                     description: initialData.description || '',
                 });
             } else {
                 form.resetFields();
                 form.setFieldsValue({
-                    type: 'expense',
                     status: 'active',
                 });
             }
@@ -89,7 +87,6 @@ export default function CategoryModal({
                 const payload: any = {
                     name: values.name,
                     code: values.code,
-                    type: values.type,
                     status: values.status,
                     description: values.description,
                     owner_type: defaultOwnerType,
@@ -102,7 +99,6 @@ export default function CategoryModal({
                 // Code cannot be updated
                 const payload: any = {
                     name: values.name,
-                    type: values.type,
                     status: values.status,
                     description: values.description,
                 };
@@ -173,38 +169,20 @@ export default function CategoryModal({
                     </Form.Item>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
-                    <Form.Item
-                        name="type"
-                        label={<span className="font-medium text-xs text-on-surface-variant uppercase tracking-wider">Loại</span>}
-                        rules={[{ required: true, message: 'Vui lòng chọn loại danh mục' }]}
-                    >
-                        <Select
-                            placeholder="Chọn loại"
-                            className="w-full"
-                            options={[
-                                { label: 'Chi tiêu (Expense)', value: 'expense' },
-                                { label: 'Thu nhập (Income)', value: 'income' },
-                                { label: 'Khác (Other)', value: 'other' },
-                            ]}
-                        />
-                    </Form.Item>
-
-                    <Form.Item
-                        name="status"
-                        label={<span className="font-medium text-xs text-on-surface-variant uppercase tracking-wider">Trạng thái</span>}
-                        rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}
-                    >
-                        <Select
-                            placeholder="Chọn trạng thái"
-                            className="w-full"
-                            options={[
-                                { label: 'Hoạt động', value: 'active' },
-                                { label: 'Tạm ngưng', value: 'inactive' },
-                            ]}
-                        />
-                    </Form.Item>
-                </div>
+                <Form.Item
+                    name="status"
+                    label={<span className="font-medium text-xs text-on-surface-variant uppercase tracking-wider">Trạng thái</span>}
+                    rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}
+                >
+                    <Select
+                        placeholder="Chọn trạng thái"
+                        className="w-full"
+                        options={[
+                            { label: 'Hoạt động', value: 'active' },
+                            { label: 'Tạm ngưng', value: 'inactive' },
+                        ]}
+                    />
+                </Form.Item>
 
                 <Form.Item
                     name="description"

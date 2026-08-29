@@ -129,7 +129,7 @@ func (u *categoryUsecase) UpdateCategory(ctx context.Context, id uuid.UUID, req 
 		}
 	}
 
-	// Code cannot be updated - only update name, status, description, type
+	// Code cannot be updated - only update name, status, description
 	if req.Name != "" {
 		category.Name = req.Name
 	}
@@ -138,9 +138,6 @@ func (u *categoryUsecase) UpdateCategory(ctx context.Context, id uuid.UUID, req 
 	}
 	if req.Description != "" {
 		category.Description = req.Description
-	}
-	if req.Type != "" {
-		category.Type = req.Type
 	}
 
 	err = u.categoryRepo.Update(ctx, category)

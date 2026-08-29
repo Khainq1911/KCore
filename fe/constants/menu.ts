@@ -55,6 +55,13 @@ export const navItems: MenuItem[] = [
     permission: "category:view_all",
   },
 
+  {
+    name: 'Giao dịch',
+    path: '/transaction',
+    icon: Wallet,
+    permission: "transaction:view_all",
+  },
+
   { name: 'Công việc', path: '/tasks', icon: CheckSquare, permission: "user:get_all" },
   {
     name: 'Tài chính',

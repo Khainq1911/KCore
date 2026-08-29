@@ -48,6 +48,11 @@ import (
 	groupMemberPostgres "personal-life/internal/modules/group_member/repository/postgres"
 	groupMemberUsecase "personal-life/internal/modules/group_member/usecase"
 
+	transactionDomain "personal-life/internal/modules/transaction/domain"
+	transactionHttp "personal-life/internal/modules/transaction/delivery/http"
+	transactionPostgres "personal-life/internal/modules/transaction/repository/postgres"
+	transactionUsecase "personal-life/internal/modules/transaction/usecase"
+
 	"personal-life/internal/shared/casbin"
 	"personal-life/internal/shared/middleware"
 
@@ -76,6 +81,7 @@ func main() {
 	allPermissions = append(allPermissions, roleDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, permissionDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, categoryDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, transactionDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, groupDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, groupInvitationDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, groupMemberDomain.ModulePermissions...)
@@ -155,6 +161,11 @@ func main() {
 	cRepo := categoryPostgres.NewCategoryRepository(db.DB)
 	cUsecase := categoryUsecase.NewCategoryUsecase(cRepo, gmRepo)
 	categoryHttp.NewCategoryHandler(apiV1, cUsecase)
+
+	// Init Transaction Module
+	tRepo := transactionPostgres.NewTransactionRepository(db.DB)
+	tUsecase := transactionUsecase.NewTransactionUsecase(tRepo, cRepo, gmRepo)
+	transactionHttp.NewTransactionHandler(apiV1, tUsecase)
 
 	// Init Group Module
 	gRepo := groupPostgres.NewGroupRepository(db.DB)
