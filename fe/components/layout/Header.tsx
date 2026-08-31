@@ -1,8 +1,9 @@
 'use client';
 
+import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
-import { navItems } from '../../constants/menu';
-import { Layout, Avatar, Badge, Button, Dropdown } from 'antd';
+import { navItems, MenuItem } from '../../constants/menu';
+import { Layout, Avatar, Badge, Button, Dropdown, Breadcrumb } from 'antd';
 import { MenuOutlined, BellOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
 import { useAuth } from '../provider/AuthProvider';
 
@@ -15,11 +16,67 @@ export interface HeaderProps {
   setMobileSidebarOpen: (open: boolean) => void;
 }
 
+interface BreadcrumbNode {
+  name: string;
+  path: string;
+}
+
+function findBreadcrumbs(items: MenuItem[], pathname: string): BreadcrumbNode[] | null {
+  for (const item of items) {
+    if (item.child && item.child.length > 0) {
+      const childResult = findBreadcrumbs(item.child, pathname);
+      if (childResult) {
+        return [{ name: item.name, path: item.path }, ...childResult];
+      }
+    }
+
+    if (pathname === item.path || (pathname.startsWith(item.path + '/') && item.path !== '/')) {
+      return [{ name: item.name, path: item.path }];
+    }
+  }
+  return null;
+}
+
 export function Header({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSidebarOpen }: HeaderProps) {
   const pathname = usePathname();
   const { logout, user } = useAuth();
 
-  const currentNav = navItems.find(i => pathname.startsWith(i.path))?.name || 'KhaiOS Dashboard';
+  const breadcrumbNodes = useMemo(() => {
+    const matched = findBreadcrumbs(navItems, pathname);
+    if (matched && matched.length > 0) {
+      return matched;
+    }
+
+    const segments = pathname.split('/').filter(Boolean);
+    if (segments.length === 0) {
+      return [{ name: 'Tổng quan', path: '/dashboard' }];
+    }
+
+    return segments.map((seg, idx) => ({
+      name: seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' '),
+      path: '/' + segments.slice(0, idx + 1).join('/'),
+    }));
+  }, [pathname]);
+
+  const breadcrumbItems = useMemo(() => {
+    return breadcrumbNodes.map((node, index) => {
+      const isLast = index === breadcrumbNodes.length - 1;
+      return {
+        title: (
+          <span
+            className={
+              isLast
+                ? 'font-semibold text-foreground !text-[12px] sm:text-base'
+                : 'text-on-surface-variant !text-[12px] sm:text-base'
+            }
+          >
+            {node.name}
+          </span>
+        ),
+        key: `${node.path}-${index}`,
+      };
+    });
+  }, [breadcrumbNodes]);
 
   const userMenu = {
     items: [
@@ -43,7 +100,7 @@ export function Header({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSi
 
   return (
     <AntHeader className="flex items-center justify-between px-4 md:px-6 border-b border-outline-variant/30 z-10 sticky top-0" style={{ background: '#fff', height: 56, lineHeight: '56px' }}>
-      <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
+      <div className="flex items-center gap-2 md:gap-3 text-sm font-medium text-slate-500 min-w-0">
         <Button
           type="text"
           icon={<MenuOutlined className="text-base" />}
@@ -55,11 +112,11 @@ export function Header({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSi
               setCollapsed(!collapsed);
             }
           }}
-          className="md:mr-2"
+          className="md:mr-2 flex-shrink-0"
         />
-        <span className="text-foreground text-base font-semibold hidden sm:inline-block">{currentNav}</span>
+        <Breadcrumb items={breadcrumbItems} className="flex items-center flex-wrap" />
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 flex-shrink-0">
         <Badge dot>
           <Button type="text" icon={<BellOutlined />} className="text-slate-500 hover:text-primary transition-colors" />
         </Badge>

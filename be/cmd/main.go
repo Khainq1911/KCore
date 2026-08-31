@@ -53,6 +53,11 @@ import (
 	transactionPostgres "personal-life/internal/modules/transaction/repository/postgres"
 	transactionUsecase "personal-life/internal/modules/transaction/usecase"
 
+	budgetDomain "personal-life/internal/modules/budget/domain"
+	budgetHttp "personal-life/internal/modules/budget/delivery/http"
+	budgetPostgres "personal-life/internal/modules/budget/repository/postgres"
+	budgetUsecase "personal-life/internal/modules/budget/usecase"
+
 	"personal-life/internal/shared/casbin"
 	"personal-life/internal/shared/middleware"
 
@@ -85,6 +90,7 @@ func main() {
 	allPermissions = append(allPermissions, groupDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, groupInvitationDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, groupMemberDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, budgetDomain.ModulePermissions...)
 
 	enforcer, err := casbin.SetupCasbin(db.DB, "config/casbin_model.conf")
 	if err != nil {
@@ -166,6 +172,11 @@ func main() {
 	tRepo := transactionPostgres.NewTransactionRepository(db.DB)
 	tUsecase := transactionUsecase.NewTransactionUsecase(tRepo, cRepo, gmRepo)
 	transactionHttp.NewTransactionHandler(apiV1, tUsecase)
+
+	// Init Budget Module
+	bRepo := budgetPostgres.NewBudgetRepository(db.DB)
+	bUsecase := budgetUsecase.NewBudgetUsecase(bRepo, cRepo, gmRepo)
+	budgetHttp.NewBudgetHandler(apiV1, bUsecase)
 
 	// Init Group Module
 	gRepo := groupPostgres.NewGroupRepository(db.DB)

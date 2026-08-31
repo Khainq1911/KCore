@@ -53,3 +53,23 @@ const (
 	TransactionTypeExpense  TransactionType = "expense"
 	TransactionTypeTransfer TransactionType = "transfer"
 )
+
+// ScopeType represents the scope of a budget
+type ScopeType string
+
+const (
+	ScopeTypeAll        ScopeType = "all"
+	ScopeTypeCategories ScopeType = "categories"
+)
+
+// PeriodType represents the recurrence period of a budget
+type PeriodType string
+
+const (
+	PeriodTypeWeekly    PeriodType = "weekly"
+	PeriodTypeMonthly   PeriodType = "monthly"
+	PeriodTypeQuarterly PeriodType = "quarterly"
+	PeriodTypeYearly    PeriodType = "yearly"
+	PeriodTypeCustom    PeriodType = "custom"
+)
+
