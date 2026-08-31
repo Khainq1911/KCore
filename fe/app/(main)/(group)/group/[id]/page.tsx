@@ -9,7 +9,9 @@ import { useRouter, useParams } from 'next/navigation';
 import MembersTab from './components/MembersTab';
 import CategoriesTab from './components/CategoriesTab';
 import TransactionsTab from './components/TransactionsTab';
+import BudgetsTab from './components/BudgetsTab';
 import { TagsOutlined } from '@ant-design/icons';
+import { PiggyBank } from 'lucide-react';
 
 export default function GroupDetailPage() {
     const router = useRouter();
@@ -71,6 +73,20 @@ export default function GroupDetailPage() {
             children: (
                 <div className="py-4 animate-in fade-in duration-300">
                     <TransactionsTab groupId={groupId as string} />
+                </div>
+            ),
+        },
+        {
+            key: 'budgets',
+            label: (
+                <span className="flex items-center gap-2">
+                    <PiggyBank className="w-4 h-4" />
+                    Ngân sách
+                </span>
+            ),
+            children: (
+                <div className="py-4 animate-in fade-in duration-300">
+                    <BudgetsTab groupId={groupId as string} />
                 </div>
             ),
         },
