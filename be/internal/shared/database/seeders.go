@@ -170,6 +170,17 @@ func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/transactions/:transactionId", "GET")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/transactions/:transactionId", "PUT")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/transactions/:transactionId", "DELETE")
+	// Owner - Budgets
+	groupEnforcer.AddPolicy("owner", "/api/v1/budgets", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/budgets", "POST")
+	groupEnforcer.AddPolicy("owner", "/api/v1/budgets/:id", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/budgets/:id", "PUT")
+	groupEnforcer.AddPolicy("owner", "/api/v1/budgets/:id", "DELETE")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/budgets", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/budgets", "POST")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/budgets/:budgetId", "GET")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/budgets/:budgetId", "PUT")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/budgets/:budgetId", "DELETE")
 
 	// 2. ADMIN permissions
 	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id", "GET")
@@ -201,6 +212,17 @@ func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {
 	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/transactions/:transactionId", "GET")
 	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/transactions/:transactionId", "PUT")
 	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/transactions/:transactionId", "DELETE")
+	// Admin - Budgets
+	groupEnforcer.AddPolicy("admin", "/api/v1/budgets", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/budgets", "POST")
+	groupEnforcer.AddPolicy("admin", "/api/v1/budgets/:id", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/budgets/:id", "PUT")
+	groupEnforcer.AddPolicy("admin", "/api/v1/budgets/:id", "DELETE")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/budgets", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/budgets", "POST")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/budgets/:budgetId", "GET")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/budgets/:budgetId", "PUT")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/budgets/:budgetId", "DELETE")
 
 	// 3. MEMBER permissions
 	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id", "GET")
@@ -225,6 +247,15 @@ func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {
 	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/transactions/:transactionId", "GET")
 	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/transactions/:transactionId", "PUT")
 	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/transactions/:transactionId", "DELETE")
+	// Member - Budgets
+	groupEnforcer.AddPolicy("member", "/api/v1/budgets", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/budgets", "POST")
+	groupEnforcer.AddPolicy("member", "/api/v1/budgets/:id", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/budgets/:id", "PUT")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/budgets", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/budgets", "POST")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/budgets/:budgetId", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/budgets/:budgetId", "PUT")
 
 	// Sync existing group_members into Casbin
 	var members []models.GroupMember
