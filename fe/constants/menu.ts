@@ -10,7 +10,8 @@ import {
   User,
   Users,
   Bell,
-  Lock
+  Lock,
+  PiggyBank
 } from 'lucide-react';
 
 export interface MenuItem {
@@ -60,6 +61,13 @@ export const navItems: MenuItem[] = [
     path: '/transaction',
     icon: Wallet,
     permission: "transaction:view_all",
+  },
+
+  {
+    name: 'Ngân sách',
+    path: '/budget',
+    icon: PiggyBank,
+    permission: "budget:view_all",
   },
 
   { name: 'Công việc', path: '/tasks', icon: CheckSquare, permission: "user:get_all" },
