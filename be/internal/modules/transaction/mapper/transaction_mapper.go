@@ -3,9 +3,30 @@ package mapper
 import (
 	"personal-life/internal/models"
 	"personal-life/internal/modules/transaction/domain"
+	"time"
 
 	"github.com/google/uuid"
 )
+
+const dateFormat = "2006-01-02"
+
+func parseDate(s string) time.Time {
+	if s == "" {
+		return time.Now()
+	}
+	t, err := time.Parse(dateFormat, s)
+	if err != nil {
+		return time.Now()
+	}
+	return t
+}
+
+func formatDate(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.Format(dateFormat)
+}
 
 func ToTransactionResponse(tx *models.Transaction) *domain.TransactionResponseDTO {
 	if tx == nil {
@@ -22,21 +43,25 @@ func ToTransactionResponse(tx *models.Transaction) *domain.TransactionResponseDT
 	}
 
 	return &domain.TransactionResponseDTO{
-		ID:          tx.ID,
-		Status:      tx.Status,
-		Description: tx.Description,
-		Name:        tx.Name,
-		OwnerType:   tx.OwnerType,
-		Code:        tx.Code,
-		UserID:      tx.UserID,
-		GroupID:     tx.GroupID,
-		Type:        tx.Type,
-		CategoryID:  tx.CategoryID,
-		Category:    categorySummary,
-		Amount:      tx.Amount,
-		CreatedBy:   tx.CreatedBy,
-		CreatedAt:   tx.CreatedAt,
-		UpdatedAt:   tx.UpdatedAt,
+		ID:              tx.ID,
+		Status:          tx.Status,
+		Description:     tx.Description,
+		Name:            tx.Name,
+		OwnerType:       tx.OwnerType,
+		Code:            tx.Code,
+		UserID:          tx.UserID,
+		GroupID:         tx.GroupID,
+		AccountID:       tx.AccountID,
+		CardID:          tx.CardID,
+		Type:            tx.Type,
+		CategoryID:      tx.CategoryID,
+		Category:        categorySummary,
+		Amount:          tx.Amount,
+		Currency:        tx.Currency,
+		TransactionDate: formatDate(tx.TransactionDate),
+		CreatedBy:       tx.CreatedBy,
+		CreatedAt:       tx.CreatedAt,
+		UpdatedAt:       tx.UpdatedAt,
 	}
 }
 
@@ -52,7 +77,7 @@ func ToTransactionResponseList(transactions []models.Transaction) []domain.Trans
 }
 
 func ToTransaction(req *domain.CreateTransactionRequestDTO, userID uuid.UUID) *models.Transaction {
-	status := models.StatusActive
+	status := models.TransactionStatusCompleted
 	if req.Status != "" {
 		status = req.Status
 	}
@@ -62,17 +87,26 @@ func ToTransaction(req *domain.CreateTransactionRequestDTO, userID uuid.UUID) *m
 		ownerType = req.OwnerType
 	}
 
+	currency := "VND"
+	if req.Currency != "" {
+		currency = req.Currency
+	}
+
 	return &models.Transaction{
-		Status:      status,
-		Description: req.Description,
-		Name:        req.Name,
-		OwnerType:   ownerType,
-		Code:        req.Code,
-		UserID:      req.UserID,
-		GroupID:     req.GroupID,
-		Type:        req.Type,
-		CategoryID:  req.CategoryID,
-		Amount:      req.Amount,
-		CreatedBy:   userID,
+		Status:          status,
+		Description:     req.Description,
+		Name:            req.Name,
+		OwnerType:       ownerType,
+		Code:            req.Code,
+		UserID:          req.UserID,
+		GroupID:         req.GroupID,
+		AccountID:       req.AccountID,
+		CardID:          req.CardID,
+		Type:            req.Type,
+		CategoryID:      req.CategoryID,
+		Amount:          req.Amount,
+		Currency:        currency,
+		TransactionDate: parseDate(req.TransactionDate),
+		CreatedBy:       userID,
 	}
 }

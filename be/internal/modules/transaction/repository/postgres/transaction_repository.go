@@ -4,6 +4,7 @@ import (
 	"context"
 	"personal-life/internal/models"
 	"personal-life/internal/modules/transaction/domain"
+	"time"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -23,7 +24,12 @@ func (r *transactionRepository) Create(ctx context.Context, tx *models.Transacti
 
 func (r *transactionRepository) GetByID(ctx context.Context, id uuid.UUID) (*models.Transaction, error) {
 	var tx models.Transaction
-	err := r.db.WithContext(ctx).Preload("Category").Where("id = ?", id).First(&tx).Error
+	err := r.db.WithContext(ctx).
+		Preload("Category").
+		Preload("Account").
+		Preload("Card").
+		Where("id = ? AND deleted_at IS NULL", id).
+		First(&tx).Error
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +40,9 @@ func (r *transactionRepository) GetAll(ctx context.Context, filter *domain.Trans
 	var transactions []models.Transaction
 	var total int64
 
-	query := r.db.WithContext(ctx).Model(&models.Transaction{}).Preload("Category")
+	query := r.db.WithContext(ctx).Model(&models.Transaction{}).
+		Preload("Category").
+		Where("deleted_at IS NULL")
 
 	userGroupsSubquery := r.db.Model(&models.GroupMember{}).
 		Select("group_id").
@@ -60,6 +68,12 @@ func (r *transactionRepository) GetAll(ctx context.Context, filter *domain.Trans
 				models.OwnerTypeUser, currentUserID, models.OwnerTypeGroup, userGroupsSubquery)
 		}
 
+		if filter.AccountID != "" {
+			if accountUUID, err := uuid.Parse(filter.AccountID); err == nil {
+				query = query.Where("account_id = ?", accountUUID)
+			}
+		}
+
 		if filter.CategoryID != "" {
 			if categoryUUID, err := uuid.Parse(filter.CategoryID); err == nil {
 				query = query.Where("category_id = ?", categoryUUID)
@@ -72,6 +86,18 @@ func (r *transactionRepository) GetAll(ctx context.Context, filter *domain.Trans
 
 		if filter.Status != "" {
 			query = query.Where("status = ?", filter.Status)
+		}
+
+		// Filter by transaction_date (not created_at)
+		if filter.DateFrom != "" {
+			if d, err := time.Parse("2006-01-02", filter.DateFrom); err == nil {
+				query = query.Where("transaction_date >= ?", d)
+			}
+		}
+		if filter.DateTo != "" {
+			if d, err := time.Parse("2006-01-02", filter.DateTo); err == nil {
+				query = query.Where("transaction_date <= ?", d)
+			}
 		}
 
 		if filter.Search != "" {
@@ -92,16 +118,19 @@ func (r *transactionRepository) GetAll(ctx context.Context, filter *domain.Trans
 		query = query.Offset(offset).Limit(filter.Limit)
 	}
 
-	err := query.Order("created_at DESC").Find(&transactions).Error
+	err := query.Order("transaction_date DESC, created_at DESC").Find(&transactions).Error
 	return transactions, total, err
 }
 
 func (r *transactionRepository) Update(ctx context.Context, tx *models.Transaction) error {
 	return r.db.WithContext(ctx).Model(tx).
-		Select("Name", "Status", "Description", "Type", "CategoryID", "Amount", "UpdatedAt").
+		Select("Name", "Status", "Description", "Type", "CategoryID", "AccountID", "CardID", "Amount", "Currency", "TransactionDate", "UpdatedAt").
 		Updates(tx).Error
 }
 
 func (r *transactionRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	return r.db.WithContext(ctx).Delete(&models.Transaction{}, "id = ?", id).Error
+	now := time.Now()
+	return r.db.WithContext(ctx).Model(&models.Transaction{}).
+		Where("id = ?", id).
+		Update("deleted_at", now).Error
 }

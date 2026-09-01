@@ -323,3 +323,64 @@ func (u *budgetUsecase) DeleteBudget(ctx context.Context, id uuid.UUID, currentU
 
 	return u.budgetRepo.Delete(ctx, id)
 }
+
+func (u *budgetUsecase) GetBudgetTransactions(ctx context.Context, id uuid.UUID, filter *domain.BudgetTransactionsFilterDTO, currentUserID uuid.UUID) (*domain.BudgetTransactionsSummaryDTO, error) {
+	budget, err := u.budgetRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	// Permission checks
+	switch budget.OwnerType {
+	case models.OwnerTypeUser:
+		if (budget.UserID != nil && *budget.UserID != currentUserID) && budget.CreatedBy != currentUserID {
+			return nil, errors.New("access denied to this budget")
+		}
+	case models.OwnerTypeGroup:
+		if budget.GroupID != nil {
+			member, err := u.groupMemberRepo.GetMemberByGroupAndUser(ctx, *budget.GroupID, currentUserID)
+			if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
+				return nil, errors.New("access denied to this group budget")
+			}
+		}
+	}
+
+	if filter == nil {
+		filter = &domain.BudgetTransactionsFilterDTO{Page: 1, Limit: 10}
+	}
+	if filter.Page <= 0 {
+		filter.Page = 1
+	}
+	if filter.Limit <= 0 {
+		filter.Limit = 10
+	}
+
+	transactions, total, totalSpent, err := u.budgetRepo.GetBudgetTransactions(ctx, budget, filter)
+	if err != nil {
+		return nil, err
+	}
+
+	spentPercentage := float64(0)
+	if budget.AmountLimit > 0 {
+		spentPercentage = (float64(totalSpent) / float64(budget.AmountLimit)) * 100
+	}
+
+	remainingAmount := budget.AmountLimit - totalSpent
+	isExceeded := totalSpent > budget.AmountLimit
+	isAlert := budget.AlertEnabled && (spentPercentage >= float64(budget.AlertThreshold))
+
+	return &domain.BudgetTransactionsSummaryDTO{
+		Budget:            *mapper.ToBudgetResponse(budget),
+		TotalSpent:        totalSpent,
+		AmountLimit:       budget.AmountLimit,
+		RemainingAmount:   remainingAmount,
+		SpentPercentage:   spentPercentage,
+		IsAlert:           isAlert,
+		IsExceeded:        isExceeded,
+		TotalTransactions: total,
+		Items:             mapper.ToBudgetTransactionItemList(transactions),
+		Page:              filter.Page,
+		Limit:             filter.Limit,
+		Total:             total,
+	}, nil
+}

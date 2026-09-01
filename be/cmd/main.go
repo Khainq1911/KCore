@@ -58,6 +58,26 @@ import (
 	budgetPostgres "personal-life/internal/modules/budget/repository/postgres"
 	budgetUsecase "personal-life/internal/modules/budget/usecase"
 
+	institutionDomain "personal-life/internal/modules/institution/domain"
+	institutionHttp "personal-life/internal/modules/institution/delivery/http"
+	institutionPostgres "personal-life/internal/modules/institution/repository/postgres"
+	institutionUsecase "personal-life/internal/modules/institution/usecase"
+
+	accountDomain "personal-life/internal/modules/account/domain"
+	accountHttp "personal-life/internal/modules/account/delivery/http"
+	accountPostgres "personal-life/internal/modules/account/repository/postgres"
+	accountUsecase "personal-life/internal/modules/account/usecase"
+
+	cardDomain "personal-life/internal/modules/card/domain"
+	cardHttp "personal-life/internal/modules/card/delivery/http"
+	cardPostgres "personal-life/internal/modules/card/repository/postgres"
+	cardUsecase "personal-life/internal/modules/card/usecase"
+
+	goalDomain "personal-life/internal/modules/goal/domain"
+	goalHttp "personal-life/internal/modules/goal/delivery/http"
+	goalPostgres "personal-life/internal/modules/goal/repository/postgres"
+	goalUsecase "personal-life/internal/modules/goal/usecase"
+
 	"personal-life/internal/shared/casbin"
 	"personal-life/internal/shared/middleware"
 
@@ -91,6 +111,10 @@ func main() {
 	allPermissions = append(allPermissions, groupInvitationDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, groupMemberDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, budgetDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, institutionDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, accountDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, cardDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, goalDomain.ModulePermissions...)
 
 	enforcer, err := casbin.SetupCasbin(db.DB, "config/casbin_model.conf")
 	if err != nil {
@@ -187,6 +211,26 @@ func main() {
 	giRepo := groupInvitationPostgres.NewGroupInvitationRepository(db.DB)
 	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo, gmRepo, groupEnforcer)
 	groupInvitationHttp.NewGroupInvitationHandler(apiV1, giUsecase)
+
+	// Init Institution Module
+	instRepo := institutionPostgres.NewInstitutionRepository(db.DB)
+	instUsecase := institutionUsecase.NewInstitutionUsecase(instRepo)
+	institutionHttp.NewInstitutionHandler(apiV1, instUsecase)
+
+	// Init Account Module
+	accRepo := accountPostgres.NewAccountRepository(db.DB)
+	accUsecase := accountUsecase.NewAccountUsecase(accRepo, instRepo)
+	accountHttp.NewAccountHandler(apiV1, accUsecase)
+
+	// Init Card Module
+	cardRepo := cardPostgres.NewCardRepository(db.DB)
+	cardUsecase := cardUsecase.NewCardUsecase(cardRepo, accRepo)
+	cardHttp.NewCardHandler(apiV1, cardUsecase)
+
+	// Init Goal Module
+	goalRepo := goalPostgres.NewGoalRepository(db.DB)
+	gUC := goalUsecase.NewGoalUsecase(goalRepo, gmRepo)
+	goalHttp.NewGoalHandler(apiV1, gUC)
 
 	r.GET("/ping", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{

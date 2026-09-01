@@ -59,6 +59,11 @@ func (u *transactionUsecase) CreateTransaction(ctx context.Context, req *domain.
 		}
 	}
 
+	// Category type must match transaction type
+	if category.Type != req.Type {
+		return nil, errors.New("category type does not match transaction type")
+	}
+
 	tx := mapper.ToTransaction(req, currentUserID)
 	err = u.txRepo.Create(ctx, tx)
 	if err != nil {
@@ -164,6 +169,14 @@ func (u *transactionUsecase) UpdateTransaction(ctx context.Context, id uuid.UUID
 			if newCategory.OwnerType != models.OwnerTypeUser || (newCategory.UserID != nil && *newCategory.UserID != currentUserID && newCategory.CreatedBy != currentUserID) {
 				return nil, errors.New("selected category does not belong to your personal account")
 			}
+		}
+		// Category type must match transaction type
+		effectiveType := tx.Type
+		if req.Type != "" {
+			effectiveType = req.Type
+		}
+		if newCategory.Type != effectiveType {
+			return nil, errors.New("category type does not match transaction type")
 		}
 		tx.CategoryID = *req.CategoryID
 		tx.Category = newCategory

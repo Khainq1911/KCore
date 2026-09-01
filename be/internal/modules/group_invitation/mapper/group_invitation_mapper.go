@@ -20,6 +20,7 @@ func ToGroupInvitationResponse(invitation *models.GroupInvitation) *domain.Group
 		InvitedUserEmail: invitation.InvitedUser.Email,
 		InvitedBy:        invitation.InvitedBy,
 		InviterName:      invitation.Inviter.Name,
+		InvitedRole:      invitation.InvitedRole,
 		Status:           invitation.Status,
 		ExpiresAt:        invitation.ExpiresAt,
 		CreatedAt:        invitation.CreatedAt,
@@ -44,10 +45,16 @@ func ToGroupInvitation(req *domain.CreateGroupInvitationRequestDTO, inviterID uu
 		status = req.Status
 	}
 
+	invitedRole := models.GroupRoleMember
+	if req.InvitedRole != "" {
+		invitedRole = req.InvitedRole
+	}
+
 	return &models.GroupInvitation{
 		GroupID:       req.GroupID,
 		InvitedUserID: req.InvitedUserID,
 		InvitedBy:     inviterID,
+		InvitedRole:   invitedRole,
 		Status:        status,
 		ExpiresAt:     req.ExpiresAt,
 	}

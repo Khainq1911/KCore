@@ -12,6 +12,7 @@ var ModulePermissions = []models.Permission{
 	{Code: "budget:create", Name: "Create Budget", Path: "/api/v1/budgets", Method: "POST"},
 	{Code: "budget:view_all", Name: "View All Budgets", Path: "/api/v1/budgets", Method: "GET"},
 	{Code: "budget:view_by_id", Name: "View Budget By ID", Path: "/api/v1/budgets/:id", Method: "GET"},
+	{Code: "budget:view_transactions", Name: "View Budget Transactions", Path: "/api/v1/budgets/:id/transactions", Method: "GET"},
 	{Code: "budget:update", Name: "Update Budget", Path: "/api/v1/budgets/:id", Method: "PUT"},
 	{Code: "budget:delete", Name: "Delete Budget", Path: "/api/v1/budgets/:id", Method: "DELETE"},
 }
@@ -26,7 +27,9 @@ type CreateBudgetRequestDTO struct {
 	Status         models.Status     `json:"status"`
 	Description    string            `json:"description"`
 	AmountLimit    int64             `json:"amount_limit" binding:"required"`
+	Currency       string            `json:"currency"`
 	PeriodType     models.PeriodType `json:"period_type" binding:"required"`
+	IsRecurring    *bool             `json:"is_recurring"`
 	StartDate      string            `json:"start_date" binding:"required"`
 	EndDate        string            `json:"end_date" binding:"required"`
 	ScopeType      models.ScopeType  `json:"scope_type" binding:"required"`
@@ -41,7 +44,9 @@ type UpdateBudgetRequestDTO struct {
 	Status         models.Status      `json:"status"`
 	Description    string             `json:"description"`
 	AmountLimit    *int64             `json:"amount_limit"`
+	Currency       string             `json:"currency"`
 	PeriodType     *models.PeriodType `json:"period_type"`
+	IsRecurring    *bool              `json:"is_recurring"`
 	StartDate      string             `json:"start_date"`
 	EndDate        string             `json:"end_date"`
 	ScopeType      *models.ScopeType  `json:"scope_type"`
@@ -67,7 +72,9 @@ type BudgetResponseDTO struct {
 	Status         models.Status        `json:"status"`
 	Description    string               `json:"description"`
 	AmountLimit    int64                `json:"amount_limit"`
+	Currency       string               `json:"currency"`
 	PeriodType     models.PeriodType    `json:"period_type"`
+	IsRecurring    bool                 `json:"is_recurring"`
 	StartDate      string               `json:"start_date"`
 	EndDate        string               `json:"end_date"`
 	ScopeType      models.ScopeType     `json:"scope_type"`
@@ -98,12 +105,61 @@ type PaginatedBudgetResponseDTO struct {
 	Limit int                 `json:"limit"`
 }
 
+type BudgetTransactionsFilterDTO struct {
+	Search     string                  `form:"search"`
+	Type       models.TransactionType  `form:"type"`
+	Status     models.TransactionStatus `form:"status"`
+	CategoryID string                  `form:"category_id"`
+	StartDate  string                  `form:"start_date"`
+	EndDate    string                  `form:"end_date"`
+	Page       int                     `form:"page,default=1"`
+	Limit      int                     `form:"limit,default=10"`
+}
+
+type BudgetTransactionItemDTO struct {
+	ID              uuid.UUID               `json:"id"`
+	Status          models.TransactionStatus `json:"status"`
+	Description     string                  `json:"description"`
+	Name            string                  `json:"name"`
+	OwnerType       models.OwnerType        `json:"owner_type"`
+	Code            string                  `json:"code"`
+	UserID          *uuid.UUID              `json:"user_id,omitempty"`
+	GroupID         *uuid.UUID              `json:"group_id,omitempty"`
+	AccountID       *uuid.UUID              `json:"account_id,omitempty"`
+	CardID          *uuid.UUID              `json:"card_id,omitempty"`
+	Type            models.TransactionType  `json:"type"`
+	CategoryID      uuid.UUID               `json:"category_id"`
+	Category        *CategorySummaryDTO     `json:"category,omitempty"`
+	Amount          int64                   `json:"amount"`
+	Currency        string                  `json:"currency"`
+	TransactionDate string                  `json:"transaction_date"`
+	CreatedBy       uuid.UUID               `json:"created_by"`
+	CreatedAt       time.Time               `json:"created_at"`
+	UpdatedAt       time.Time               `json:"updated_at"`
+}
+
+type BudgetTransactionsSummaryDTO struct {
+	Budget            BudgetResponseDTO          `json:"budget"`
+	TotalSpent        int64                      `json:"total_spent"`
+	AmountLimit       int64                      `json:"amount_limit"`
+	RemainingAmount   int64                      `json:"remaining_amount"`
+	SpentPercentage   float64                    `json:"spent_percentage"`
+	IsAlert           bool                       `json:"is_alert"`
+	IsExceeded        bool                       `json:"is_exceeded"`
+	TotalTransactions int64                      `json:"total_transactions"`
+	Items             []BudgetTransactionItemDTO `json:"items"`
+	Page              int                        `json:"page"`
+	Limit             int                        `json:"limit"`
+	Total             int64                      `json:"total"`
+}
+
 type BudgetRepository interface {
 	Create(ctx context.Context, budget *models.Budget, categoryIDs []uuid.UUID) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.Budget, error)
 	GetAll(ctx context.Context, filter *BudgetFilterDTO, currentUserID uuid.UUID) ([]models.Budget, int64, error)
 	Update(ctx context.Context, budget *models.Budget, categoryIDs *[]uuid.UUID) error
 	Delete(ctx context.Context, id uuid.UUID) error
+	GetBudgetTransactions(ctx context.Context, budget *models.Budget, filter *BudgetTransactionsFilterDTO) ([]models.Transaction, int64, int64, error)
 }
 
 type BudgetUsecase interface {
@@ -112,4 +168,5 @@ type BudgetUsecase interface {
 	GetAllBudgets(ctx context.Context, filter *BudgetFilterDTO, currentUserID uuid.UUID) (*PaginatedBudgetResponseDTO, error)
 	UpdateBudget(ctx context.Context, id uuid.UUID, req *UpdateBudgetRequestDTO, currentUserID uuid.UUID) (*BudgetResponseDTO, error)
 	DeleteBudget(ctx context.Context, id uuid.UUID, currentUserID uuid.UUID) error
+	GetBudgetTransactions(ctx context.Context, id uuid.UUID, filter *BudgetTransactionsFilterDTO, currentUserID uuid.UUID) (*BudgetTransactionsSummaryDTO, error)
 }

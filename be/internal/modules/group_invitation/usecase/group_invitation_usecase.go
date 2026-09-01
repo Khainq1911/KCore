@@ -101,13 +101,13 @@ func (u *groupInvitationUsecase) UpdateGroupInvitation(ctx context.Context, id u
 		newMember := &models.GroupMember{
 			GroupID: invitation.GroupID,
 			UserID:  invitation.InvitedUserID,
-			Role:    models.GroupRoleMember,
+			Role:    invitation.InvitedRole, // use role decided at invite time
 			Status:  models.GroupMemberStatusActive,
 		}
 		// Ignore error if member already exists
 		err := u.memberRepo.Create(ctx, newMember)
 		if err == nil {
-			_, _ = u.groupEnforcer.AddGroupingPolicy(invitation.InvitedUserID.String(), string(models.GroupRoleMember), invitation.GroupID.String())
+			_, _ = u.groupEnforcer.AddGroupingPolicy(invitation.InvitedUserID.String(), string(invitation.InvitedRole), invitation.GroupID.String())
 		}
 	}
 

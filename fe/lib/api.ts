@@ -727,5 +727,205 @@ export const apiService = {
     }
 
     return res.json();
+  },
+
+  getBudgetTransactions: async (
+    authToken: string,
+    budgetId: string,
+    params: {
+      search?: string;
+      type?: string;
+      status?: string;
+      category_id?: string;
+      start_date?: string;
+      end_date?: string;
+      page?: number;
+      limit?: number;
+    } = {}
+  ): Promise<any> => {
+    const searchParams = new URLSearchParams();
+    if (params.page) searchParams.append('page', params.page.toString());
+    if (params.limit) searchParams.append('limit', params.limit.toString());
+    if (params.search) searchParams.append('search', params.search);
+    if (params.type) searchParams.append('type', params.type);
+    if (params.status) searchParams.append('status', params.status);
+    if (params.category_id) searchParams.append('category_id', params.category_id);
+    if (params.start_date) searchParams.append('start_date', params.start_date);
+    if (params.end_date) searchParams.append('end_date', params.end_date);
+
+    const res = await fetch(`${BASE_URL}/budgets/${budgetId}/transactions?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch budget transactions');
+    }
+
+    return res.json();
+  },
+
+  getAllGoals: async (
+    authToken: string,
+    params: {
+      owner_type?: string;
+      group_id?: string;
+      user_id?: string;
+      status?: string;
+      search?: string;
+      page?: number;
+      limit?: number;
+    } = {}
+  ): Promise<any> => {
+    const searchParams = new URLSearchParams();
+    if (params.page) searchParams.append('page', params.page.toString());
+    if (params.limit) searchParams.append('limit', params.limit.toString());
+    if (params.owner_type) searchParams.append('owner_type', params.owner_type);
+    if (params.group_id) searchParams.append('group_id', params.group_id);
+    if (params.user_id) searchParams.append('user_id', params.user_id);
+    if (params.status) searchParams.append('status', params.status);
+    if (params.search) searchParams.append('search', params.search);
+
+    const res = await fetch(`${BASE_URL}/goals?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch goals');
+    }
+
+    return res.json();
+  },
+
+  getGoalById: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/goals/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch goal');
+    }
+
+    return res.json();
+  },
+
+  createGoal: async (authToken: string, goalData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/goals`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(goalData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to create goal');
+    }
+
+    return res.json();
+  },
+
+  updateGoal: async (authToken: string, id: string, goalData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/goals/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(goalData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to update goal');
+    }
+
+    return res.json();
+  },
+
+  deleteGoal: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/goals/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to delete goal');
+    }
+
+    return res.json();
+  },
+
+  depositGoal: async (authToken: string, id: string, data: { amount: number; note?: string; date?: string }): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/goals/${id}/deposit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to deposit into goal');
+    }
+
+    return res.json();
+  },
+
+  withdrawGoal: async (authToken: string, id: string, data: { amount: number; note?: string; date?: string }): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/goals/${id}/withdraw`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to withdraw from goal');
+    }
+
+    return res.json();
+  },
+
+  getGoalTransactions: async (
+    authToken: string,
+    id: string,
+    params: { page?: number; limit?: number } = {}
+  ): Promise<any> => {
+    const searchParams = new URLSearchParams();
+    if (params.page) searchParams.append('page', params.page.toString());
+    if (params.limit) searchParams.append('limit', params.limit.toString());
+
+    const res = await fetch(`${BASE_URL}/goals/${id}/transactions?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch goal transactions');
+    }
+
+    return res.json();
   }
 };
+

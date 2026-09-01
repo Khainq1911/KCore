@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Modal, Form, Input, Select, InputNumber, Switch, Slider, Button, DatePicker, Radio, App } from 'antd';
+import { WalletOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useAuth } from '@/components/provider/AuthProvider';
@@ -18,6 +19,7 @@ interface BudgetModalProps {
     initialData?: any;
     onClose: () => void;
     onSuccess?: () => void;
+    onViewTransactions?: (budget: any) => void;
 }
 
 export default function BudgetModal({
@@ -29,6 +31,7 @@ export default function BudgetModal({
     initialData,
     onClose,
     onSuccess,
+    onViewTransactions,
 }: BudgetModalProps) {
     const [form] = Form.useForm();
     const { token } = useAuth();
@@ -268,10 +271,24 @@ export default function BudgetModal({
             footer={
                 isView
                     ? [
+                          onViewTransactions && initialData && (
+                              <Button
+                                  key="view-txs"
+                                  type="primary"
+                                  icon={<WalletOutlined />}
+                                  onClick={() => {
+                                      onClose();
+                                      onViewTransactions(initialData);
+                                  }}
+                                  className="bg-primary-container text-on-primary-container font-semibold mr-auto"
+                              >
+                                  Xem các giao dịch
+                              </Button>
+                          ),
                           <Button key="close" onClick={onClose}>
                               Đóng
                           </Button>,
-                      ]
+                      ].filter(Boolean)
                     : [
                           <Button key="cancel" onClick={onClose} disabled={isLoading}>
                               Hủy

@@ -38,8 +38,9 @@ func (r *groupRepository) GetAll(ctx context.Context, filter *domain.GroupFilter
 	query := r.db.WithContext(ctx).Model(&models.Group{}).
 		Select(`groups.*, 
 			(SELECT count(id) FROM group_members WHERE group_id = groups.id) as total_members,
-			(SELECT role FROM group_members WHERE group_id = groups.id AND user_id = ?) as current_user_role`, 
-			filter.UserID)
+			(SELECT role FROM group_members WHERE group_id = groups.id AND user_id = ?) as current_user_role`,
+			filter.UserID).
+		Where("groups.deleted_at IS NULL")
 
 	if filter.UserID != uuid.Nil {
 		query = query.Joins("JOIN group_members ON group_members.group_id = groups.id").
@@ -74,5 +75,5 @@ func (r *groupRepository) Update(ctx context.Context, group *models.Group) error
 }
 
 func (r *groupRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	return r.db.WithContext(ctx).Delete(&models.Group{}, "id = ?", id).Error
+	return r.db.WithContext(ctx).Model(&models.Group{}).Where("id = ?", id).Update("deleted_at", gorm.Expr("NOW()")).Error
 }

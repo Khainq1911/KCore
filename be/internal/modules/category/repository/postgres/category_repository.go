@@ -34,7 +34,7 @@ func (r *categoryRepository) GetAll(ctx context.Context, filter *domain.Category
 	var categories []models.Category
 	var total int64
 
-	query := r.db.WithContext(ctx).Model(&models.Category{})
+	query := r.db.WithContext(ctx).Model(&models.Category{}).Where("deleted_at IS NULL")
 
 	userGroupsSubquery := r.db.Model(&models.GroupMember{}).
 		Select("group_id").
@@ -92,5 +92,5 @@ func (r *categoryRepository) Update(ctx context.Context, category *models.Catego
 }
 
 func (r *categoryRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	return r.db.WithContext(ctx).Delete(&models.Category{}, "id = ?", id).Error
+	return r.db.WithContext(ctx).Model(&models.Category{}).Where("id = ?", id).Update("deleted_at", gorm.Expr("NOW()")).Error
 }

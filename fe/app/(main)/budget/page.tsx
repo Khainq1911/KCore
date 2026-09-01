@@ -9,6 +9,7 @@ import {
     EditOutlined,
     EyeOutlined,
     DeleteOutlined,
+    WalletOutlined,
 } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, Tooltip, App } from 'antd';
@@ -22,6 +23,7 @@ import { useAuth } from '@/components/provider/AuthProvider';
 import SearchFilterCard from '@/components/common/SearchFilterCard';
 import BudgetModal from './components/BudgetModal';
 import BudgetStatsCards from './components/BudgetStatsCards';
+import BudgetTransactionsModal from './components/BudgetTransactionsModal';
 
 export default function PersonalBudgetPage() {
     const { token } = useAuth();
@@ -46,6 +48,10 @@ export default function PersonalBudgetPage() {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create');
     const [selectedBudget, setSelectedBudget] = useState<any>(null);
+
+    // Budget transactions modal states
+    const [isTransactionsModalVisible, setIsTransactionsModalVisible] = useState(false);
+    const [selectedBudgetForTransactions, setSelectedBudgetForTransactions] = useState<any>(null);
 
     // Debounce search
     useEffect(() => {
@@ -129,6 +135,15 @@ export default function PersonalBudgetPage() {
     };
 
     const getActionMenu = (record: any): MenuProps['items'] => [
+        {
+            key: 'transactions',
+            icon: <WalletOutlined className="text-primary" />,
+            label: <span className="font-semibold text-primary">Xem giao dịch</span>,
+            onClick: () => {
+                setSelectedBudgetForTransactions(record);
+                setIsTransactionsModalVisible(true);
+            },
+        },
         {
             key: 'view',
             icon: <EyeOutlined />,
@@ -281,13 +296,27 @@ export default function PersonalBudgetPage() {
             {
                 key: 'action',
                 title: '',
-                width: 50,
+                width: 90,
                 align: 'center',
                 fixed: 'right',
                 render: (_, record) => (
-                    <Dropdown menu={{ items: getActionMenu(record) }} trigger={['click']} placement="bottomRight">
-                        <Button type="text" icon={<MoreOutlined />} />
-                    </Dropdown>
+                    <div className="flex items-center justify-center gap-1">
+                        <Tooltip title="Xem các giao dịch của quỹ này">
+                            <Button
+                                type="text"
+                                size="small"
+                                icon={<WalletOutlined className="text-primary" />}
+                                onClick={() => {
+                                    setSelectedBudgetForTransactions(record);
+                                    setIsTransactionsModalVisible(true);
+                                }}
+                                className="hover:bg-primary-container/20 rounded-lg"
+                            />
+                        </Tooltip>
+                        <Dropdown menu={{ items: getActionMenu(record) }} trigger={['click']} placement="bottomRight">
+                            <Button type="text" size="small" icon={<MoreOutlined />} />
+                        </Dropdown>
+                    </div>
                 ),
             },
         ],
@@ -482,6 +511,17 @@ export default function PersonalBudgetPage() {
                 ownerType="user"
                 initialData={selectedBudget}
                 onClose={() => setIsModalVisible(false)}
+                onViewTransactions={(b) => {
+                    setSelectedBudgetForTransactions(b);
+                    setIsTransactionsModalVisible(true);
+                }}
+            />
+
+            {/* Budget Transactions Modal */}
+            <BudgetTransactionsModal
+                visible={isTransactionsModalVisible}
+                budget={selectedBudgetForTransactions}
+                onClose={() => setIsTransactionsModalVisible(false)}
             />
         </div>
     );
