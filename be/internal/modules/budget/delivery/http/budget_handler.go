@@ -22,6 +22,7 @@ func NewBudgetHandler(r *gin.RouterGroup, us domain.BudgetUsecase) {
 
 	r.GET("/budgets", handler.GetAll)
 	r.GET("/budgets/:id", handler.GetByID)
+	r.GET("/budgets/:id/transactions", handler.GetBudgetTransactions)
 	r.POST("/budgets", handler.Create)
 	r.PUT("/budgets/:id", handler.Update)
 	r.DELETE("/budgets/:id", handler.Delete)
@@ -97,6 +98,38 @@ func (h *BudgetHandler) GetByID(c *gin.Context) {
 		return
 	}
 	response.Success(c, http.StatusOK, "Successfully fetched budget", budget)
+}
+
+func (h *BudgetHandler) GetBudgetTransactions(c *gin.Context) {
+	currentUserID, err := h.getUserID(c)
+	if err != nil {
+		c.Error(errors.ErrUnauthorized(err))
+		return
+	}
+
+	idStr := c.Param("id")
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		c.Error(errors.ErrBadRequest(err))
+		return
+	}
+
+	var filter domain.BudgetTransactionsFilterDTO
+	if err := c.ShouldBindQuery(&filter); err != nil {
+		c.Error(errors.ErrBadRequest(err))
+		return
+	}
+
+	result, err := h.BudgetUsecase.GetBudgetTransactions(c.Request.Context(), id, &filter, currentUserID)
+	if err != nil {
+		if strings.Contains(err.Error(), "access denied") {
+			c.JSON(http.StatusForbidden, gin.H{"status": "error", "code": http.StatusForbidden, "message": err.Error()})
+			return
+		}
+		c.Error(errors.ErrNotFound(err))
+		return
+	}
+	response.Success(c, http.StatusOK, "Successfully fetched budget transactions", result)
 }
 
 func (h *BudgetHandler) Create(c *gin.Context) {

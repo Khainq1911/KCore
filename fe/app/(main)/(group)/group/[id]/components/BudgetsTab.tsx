@@ -12,6 +12,7 @@ import {
     MoreOutlined,
     EyeOutlined,
     UndoOutlined,
+    WalletOutlined,
 } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
@@ -20,6 +21,7 @@ import { PiggyBank, AlertCircle } from 'lucide-react';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 import BudgetModal from '@/app/(main)/budget/components/BudgetModal';
+import BudgetTransactionsModal from '@/app/(main)/budget/components/BudgetTransactionsModal';
 
 interface BudgetsTabProps {
     groupId: string;
@@ -43,6 +45,10 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create');
     const [selectedBudget, setSelectedBudget] = useState<any>(null);
+
+    // Budget transactions modal states
+    const [isTransactionsModalVisible, setIsTransactionsModalVisible] = useState(false);
+    const [selectedBudgetForTransactions, setSelectedBudgetForTransactions] = useState<any>(null);
 
     // Debounce search
     React.useEffect(() => {
@@ -132,6 +138,15 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
     };
 
     const getActionMenu = (record: any): MenuProps['items'] => [
+        {
+            key: 'transactions',
+            icon: <WalletOutlined className="text-primary" />,
+            label: <span className="font-semibold text-primary">Xem giao dịch</span>,
+            onClick: () => {
+                setSelectedBudgetForTransactions(record);
+                setIsTransactionsModalVisible(true);
+            },
+        },
         {
             key: 'view',
             icon: <EyeOutlined />,
@@ -286,12 +301,26 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
         {
             title: '',
             key: 'action',
-            width: 50,
+            width: 90,
             align: 'center' as const,
             render: (_: any, record: any) => (
-                <Dropdown menu={{ items: getActionMenu(record) }} trigger={['click']} placement="bottomRight">
-                    <Button type="text" icon={<MoreOutlined />} />
-                </Dropdown>
+                <div className="flex items-center justify-center gap-1">
+                    <Tooltip title="Xem các giao dịch của quỹ này">
+                        <Button
+                            type="text"
+                            size="small"
+                            icon={<WalletOutlined className="text-primary" />}
+                            onClick={() => {
+                                setSelectedBudgetForTransactions(record);
+                                setIsTransactionsModalVisible(true);
+                            }}
+                            className="hover:bg-primary-container/20 rounded-lg"
+                        />
+                    </Tooltip>
+                    <Dropdown menu={{ items: getActionMenu(record) }} trigger={['click']} placement="bottomRight">
+                        <Button type="text" size="small" icon={<MoreOutlined />} />
+                    </Dropdown>
+                </div>
             ),
         },
     ];
@@ -429,6 +458,20 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
                 onClose={() => {
                     setIsModalOpen(false);
                     setSelectedBudget(null);
+                }}
+                onViewTransactions={(b) => {
+                    setSelectedBudgetForTransactions(b);
+                    setIsTransactionsModalVisible(true);
+                }}
+            />
+
+            {/* Budget Transactions Modal */}
+            <BudgetTransactionsModal
+                visible={isTransactionsModalVisible}
+                budget={selectedBudgetForTransactions}
+                onClose={() => {
+                    setIsTransactionsModalVisible(false);
+                    setSelectedBudgetForTransactions(null);
                 }}
             />
         </div>

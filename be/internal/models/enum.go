@@ -45,13 +45,30 @@ const (
 	GroupRoleMember GroupRole = "member"
 )
 
-// TransactionType represents the type of a transaction
+// TransactionType represents the type of a transaction (income or expense)
 type TransactionType string
 
 const (
-	TransactionTypeIncome   TransactionType = "income"
-	TransactionTypeExpense  TransactionType = "expense"
-	TransactionTypeTransfer TransactionType = "transfer"
+	TransactionTypeIncome  TransactionType = "income"
+	TransactionTypeExpense TransactionType = "expense"
+)
+
+// TransactionStatus represents the lifecycle status of a transaction
+type TransactionStatus string
+
+const (
+	TransactionStatusPending   TransactionStatus = "pending"
+	TransactionStatusCompleted TransactionStatus = "completed"
+	TransactionStatusCancelled TransactionStatus = "cancelled"
+	TransactionStatusReversed  TransactionStatus = "reversed"
+)
+
+// GoalTransactionType represents a deposit or withdrawal from a goal
+type GoalTransactionType string
+
+const (
+	GoalTransactionTypeDeposit  GoalTransactionType = "deposit"
+	GoalTransactionTypeWithdraw GoalTransactionType = "withdraw"
 )
 
 // ScopeType represents the scope of a budget
@@ -71,5 +88,36 @@ const (
 	PeriodTypeQuarterly PeriodType = "quarterly"
 	PeriodTypeYearly    PeriodType = "yearly"
 	PeriodTypeCustom    PeriodType = "custom"
+)
+
+// AccountType represents the type of bank/financial account
+type AccountType string
+
+const (
+	AccountTypeChecking   AccountType = "checking"
+	AccountTypeSavings    AccountType = "savings"
+	AccountTypeEWallet    AccountType = "e_wallet"
+	AccountTypeCash       AccountType = "cash"
+	AccountTypeInvestment AccountType = "investment"
+)
+
+// CardType represents the type of card
+type CardType string
+
+const (
+	CardTypeDebit   CardType = "debit"
+	CardTypeCredit  CardType = "credit"
+	CardTypePrepaid CardType = "prepaid"
+)
+
+// CardNetwork represents the payment card network
+type CardNetwork string
+
+const (
+	CardNetworkVisa       CardNetwork = "visa"
+	CardNetworkMastercard CardNetwork = "mastercard"
+	CardNetworkJCB        CardNetwork = "jcb"
+	CardNetworkNapas      CardNetwork = "napas"
+	CardNetworkAmex       CardNetwork = "amex"
 )
 

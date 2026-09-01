@@ -53,6 +53,16 @@ func ToBudget(req *domain.CreateBudgetRequestDTO, currentUserID uuid.UUID) (*mod
 		alertThreshold = *req.AlertThreshold
 	}
 
+	currency := "VND"
+	if req.Currency != "" {
+		currency = req.Currency
+	}
+
+	isRecurring := false
+	if req.IsRecurring != nil {
+		isRecurring = *req.IsRecurring
+	}
+
 	return &models.Budget{
 		Code:           req.Code,
 		Name:           req.Name,
@@ -63,7 +73,9 @@ func ToBudget(req *domain.CreateBudgetRequestDTO, currentUserID uuid.UUID) (*mod
 		Status:         status,
 		Description:    req.Description,
 		AmountLimit:    req.AmountLimit,
+		Currency:       currency,
 		PeriodType:     req.PeriodType,
+		IsRecurring:    isRecurring,
 		StartDate:      startDate,
 		EndDate:        endDate,
 		ScopeType:      req.ScopeType,
@@ -98,7 +110,9 @@ func ToBudgetResponse(budget *models.Budget) *domain.BudgetResponseDTO {
 		Status:         budget.Status,
 		Description:    budget.Description,
 		AmountLimit:    budget.AmountLimit,
+		Currency:       budget.Currency,
 		PeriodType:     budget.PeriodType,
+		IsRecurring:    budget.IsRecurring,
 		StartDate:      FormatDate(budget.StartDate),
 		EndDate:        FormatDate(budget.EndDate),
 		ScopeType:      budget.ScopeType,
@@ -120,4 +134,57 @@ func ToBudgetResponseList(budgets []models.Budget) []domain.BudgetResponseDTO {
 		}
 	}
 	return result
+}
+
+func ToBudgetTransactionItemDTO(tx *models.Transaction) *domain.BudgetTransactionItemDTO {
+	if tx == nil {
+		return nil
+	}
+
+	var categorySummary *domain.CategorySummaryDTO
+	if tx.Category != nil {
+		categorySummary = &domain.CategorySummaryDTO{
+			ID:   tx.Category.ID,
+			Name: tx.Category.Name,
+			Code: tx.Category.Code,
+		}
+	}
+
+	transactionDate := ""
+	if !tx.TransactionDate.IsZero() {
+		transactionDate = tx.TransactionDate.Format(DateFormat)
+	}
+
+	return &domain.BudgetTransactionItemDTO{
+		ID:              tx.ID,
+		Status:          tx.Status,
+		Description:     tx.Description,
+		Name:            tx.Name,
+		OwnerType:       tx.OwnerType,
+		Code:            tx.Code,
+		UserID:          tx.UserID,
+		GroupID:         tx.GroupID,
+		AccountID:       tx.AccountID,
+		CardID:          tx.CardID,
+		Type:            tx.Type,
+		CategoryID:      tx.CategoryID,
+		Category:        categorySummary,
+		Amount:          tx.Amount,
+		Currency:        tx.Currency,
+		TransactionDate: transactionDate,
+		CreatedBy:       tx.CreatedBy,
+		CreatedAt:       tx.CreatedAt,
+		UpdatedAt:       tx.UpdatedAt,
+	}
+}
+
+func ToBudgetTransactionItemList(transactions []models.Transaction) []domain.BudgetTransactionItemDTO {
+	list := make([]domain.BudgetTransactionItemDTO, 0, len(transactions))
+	for _, tx := range transactions {
+		item := ToBudgetTransactionItemDTO(&tx)
+		if item != nil {
+			list = append(list, *item)
+		}
+	}
+	return list
 }

@@ -18,15 +18,17 @@ var ModulePermissions = []models.Permission{
 }
 
 type CreateGroupInvitationRequestDTO struct {
-	GroupID       uuid.UUID                `json:"group_id" binding:"required"`
-	InvitedUserID uuid.UUID                `json:"invited_user_id" binding:"required"`
-	Status        models.InvitationStatus  `json:"status"`
-	ExpiresAt     *time.Time               `json:"expires_at,omitempty"`
+	GroupID       uuid.UUID               `json:"group_id" binding:"required"`
+	InvitedUserID uuid.UUID               `json:"invited_user_id" binding:"required"`
+	InvitedRole   models.GroupRole        `json:"invited_role"`
+	Status        models.InvitationStatus `json:"status"`
+	ExpiresAt     *time.Time              `json:"expires_at,omitempty"`
 }
 
 type UpdateGroupInvitationRequestDTO struct {
-	Status    models.InvitationStatus `json:"status"`
-	ExpiresAt *time.Time              `json:"expires_at,omitempty"`
+	InvitedRole *models.GroupRole        `json:"invited_role"`
+	Status      models.InvitationStatus  `json:"status"`
+	ExpiresAt   *time.Time               `json:"expires_at,omitempty"`
 }
 
 type GroupInvitationResponseDTO struct {
@@ -38,6 +40,7 @@ type GroupInvitationResponseDTO struct {
 	InvitedUserEmail string                  `json:"invited_user_email"`
 	InvitedBy        uuid.UUID               `json:"invited_by"`
 	InviterName      string                  `json:"inviter_name"`
+	InvitedRole      models.GroupRole        `json:"invited_role"`
 	Status           models.InvitationStatus `json:"status"`
 	ExpiresAt        *time.Time              `json:"expires_at,omitempty"`
 	CreatedAt        time.Time               `json:"created_at"`

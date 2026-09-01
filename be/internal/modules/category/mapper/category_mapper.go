@@ -16,6 +16,7 @@ func ToCategoryResponse(category *models.Category) *domain.CategoryResponseDTO {
 		OwnerType:   category.OwnerType,
 		UserID:      category.UserID,
 		GroupID:     category.GroupID,
+		Type:        category.Type,
 		Name:        category.Name,
 		Code:        category.Code,
 		Status:      category.Status,
@@ -42,7 +43,7 @@ func ToCategory(req *domain.CreateCategoryRequestDTO, userID uuid.UUID) *models.
 	if req.Status != "" {
 		status = req.Status
 	}
-	
+
 	ownerType := models.OwnerTypeUser
 	if req.OwnerType != "" {
 		ownerType = req.OwnerType
@@ -52,6 +53,7 @@ func ToCategory(req *domain.CreateCategoryRequestDTO, userID uuid.UUID) *models.
 		OwnerType:   ownerType,
 		UserID:      req.UserID,
 		GroupID:     req.GroupID,
+		Type:        req.Type,
 		Name:        req.Name,
 		Code:        req.Code,
 		Status:      status,

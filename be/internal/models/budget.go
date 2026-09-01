@@ -18,12 +18,15 @@ type Budget struct {
 	Status         Status      `gorm:"type:varchar(20);not null;default:'active'"`
 	Description    string      `gorm:"type:text"`
 	AmountLimit    int64       `gorm:"type:bigint;not null"`
+	Currency       string      `gorm:"type:varchar(3);not null;default:'VND'"`
 	PeriodType     PeriodType  `gorm:"type:varchar(20);not null"`
+	IsRecurring    bool        `gorm:"type:boolean;not null;default:false"`
 	StartDate      time.Time   `gorm:"type:date;not null"`
 	EndDate        time.Time   `gorm:"type:date;not null"`
 	ScopeType      ScopeType   `gorm:"type:varchar(20);not null"`
 	AlertEnabled   bool        `gorm:"type:boolean;not null;default:false"`
 	AlertThreshold int16       `gorm:"type:smallint;not null;default:80"`
+	DeletedAt      *time.Time  `gorm:"type:timestamp with time zone"`
 	CreatedBy      uuid.UUID   `gorm:"type:uuid;not null"`
 	CreatedAt      time.Time   `gorm:"autoCreateTime"`
 	UpdatedAt      time.Time   `gorm:"autoUpdateTime"`
