@@ -12,7 +12,9 @@ import {
   Bell,
   Lock,
   PiggyBank,
-  Target
+  Target,
+  CreditCard,
+  Landmark
 } from 'lucide-react';
 
 export interface MenuItem {
@@ -76,6 +78,18 @@ export const navItems: MenuItem[] = [
     path: '/goal',
     icon: Target,
     permission: "goal:view_all",
+  },
+
+  {
+    name: 'Tài khoản & Thẻ',
+    path: '/account-hub',
+    icon: CreditCard,
+    permission: "account:view_all",
+    child: [
+      { name: 'Tài khoản', path: '/account', icon: Wallet, permission: "account:view_all" },
+      { name: 'Thẻ ngân hàng', path: '/card', icon: CreditCard, permission: "card:view_all" },
+      { name: 'Tổ chức tài chính', path: '/institution', icon: Landmark, permission: "institution:view_all" },
+    ],
   },
 
   { name: 'Công việc', path: '/tasks', icon: CheckSquare, permission: "user:get_all" },

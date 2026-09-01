@@ -926,6 +926,310 @@ export const apiService = {
     }
 
     return res.json();
+  },
+
+  // ==================== INSTITUTION API ====================
+  getAllInstitutions: async (
+    authToken: string,
+    params: {
+      search?: string;
+      country?: string;
+      is_active?: boolean;
+      page?: number;
+      limit?: number;
+    } = {}
+  ): Promise<any> => {
+    const searchParams = new URLSearchParams();
+    if (params.page) searchParams.append('page', params.page.toString());
+    if (params.limit) searchParams.append('limit', params.limit.toString());
+    if (params.search) searchParams.append('search', params.search);
+    if (params.country) searchParams.append('country', params.country);
+    if (params.is_active !== undefined) searchParams.append('is_active', params.is_active.toString());
+
+    const res = await fetch(`${BASE_URL}/institutions?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch institutions');
+    }
+
+    return res.json();
+  },
+
+  getInstitutionById: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/institutions/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch institution');
+    }
+
+    return res.json();
+  },
+
+  createInstitution: async (authToken: string, institutionData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/institutions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(institutionData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to create institution');
+    }
+
+    return res.json();
+  },
+
+  updateInstitution: async (authToken: string, id: string, institutionData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/institutions/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(institutionData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to update institution');
+    }
+
+    return res.json();
+  },
+
+  deleteInstitution: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/institutions/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to delete institution');
+    }
+
+    return res.json();
+  },
+
+  // ==================== ACCOUNT API ====================
+  getAllAccounts: async (
+    authToken: string,
+    params: {
+      institution_id?: string;
+      account_type?: string;
+      is_active?: boolean;
+      search?: string;
+      page?: number;
+      limit?: number;
+    } = {}
+  ): Promise<any> => {
+    const searchParams = new URLSearchParams();
+    if (params.page) searchParams.append('page', params.page.toString());
+    if (params.limit) searchParams.append('limit', params.limit.toString());
+    if (params.search) searchParams.append('search', params.search);
+    if (params.institution_id) searchParams.append('institution_id', params.institution_id);
+    if (params.account_type) searchParams.append('account_type', params.account_type);
+    if (params.is_active !== undefined) searchParams.append('is_active', params.is_active.toString());
+
+    const res = await fetch(`${BASE_URL}/accounts?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch accounts');
+    }
+
+    return res.json();
+  },
+
+  getAccountById: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/accounts/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch account');
+    }
+
+    return res.json();
+  },
+
+  createAccount: async (authToken: string, accountData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/accounts`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(accountData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to create account');
+    }
+
+    return res.json();
+  },
+
+  updateAccount: async (authToken: string, id: string, accountData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/accounts/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(accountData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to update account');
+    }
+
+    return res.json();
+  },
+
+  deleteAccount: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/accounts/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to delete account');
+    }
+
+    return res.json();
+  },
+
+  // ==================== CARD API ====================
+  getAllCards: async (
+    authToken: string,
+    params: {
+      account_id?: string;
+      card_type?: string;
+      card_network?: string;
+      is_active?: boolean;
+      search?: string;
+      page?: number;
+      limit?: number;
+    } = {}
+  ): Promise<any> => {
+    const searchParams = new URLSearchParams();
+    if (params.page) searchParams.append('page', params.page.toString());
+    if (params.limit) searchParams.append('limit', params.limit.toString());
+    if (params.search) searchParams.append('search', params.search);
+    if (params.account_id) searchParams.append('account_id', params.account_id);
+    if (params.card_type) searchParams.append('card_type', params.card_type);
+    if (params.card_network) searchParams.append('card_network', params.card_network);
+    if (params.is_active !== undefined) searchParams.append('is_active', params.is_active.toString());
+
+    const res = await fetch(`${BASE_URL}/cards?${searchParams.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch cards');
+    }
+
+    return res.json();
+  },
+
+  getCardById: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/cards/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch card');
+    }
+
+    return res.json();
+  },
+
+  createCard: async (authToken: string, cardData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/cards`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(cardData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to create card');
+    }
+
+    return res.json();
+  },
+
+  updateCard: async (authToken: string, id: string, cardData: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/cards/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(cardData),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to update card');
+    }
+
+    return res.json();
+  },
+
+  deleteCard: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/cards/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to delete card');
+    }
+
+    return res.json();
   }
 };
+
 
