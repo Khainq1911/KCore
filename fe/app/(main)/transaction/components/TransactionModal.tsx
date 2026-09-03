@@ -66,13 +66,22 @@ export default function TransactionModal({
 
     const categoriesList = categoriesData?.items || categoriesData?.data?.items || (Array.isArray(categoriesData?.data) ? categoriesData.data : (Array.isArray(categoriesData) ? categoriesData : []));
 
+    // Fetch accounts for deduction / deposit
+    const { data: accountsData, isLoading: isAccountsLoading } = useQuery({
+        queryKey: ['accountsForTxModal'],
+        queryFn: () => apiService.getAllAccounts(token!, { limit: 100, is_active: true }),
+        enabled: !!token && visible,
+    });
+
+    const accountsList = accountsData?.items || accountsData?.data?.items || (Array.isArray(accountsData?.data) ? accountsData.data : (Array.isArray(accountsData) ? accountsData : []));
+
     useEffect(() => {
         if (visible) {
             if (mode === 'create') {
                 form.resetFields();
                 form.setFieldsValue({
                     type: 'expense',
-                    status: 'active',
+                    status: 'completed',
                     owner_type: ownerType,
                     group_id: groupId,
                 });
@@ -82,8 +91,9 @@ export default function TransactionModal({
                     name: initialData.name,
                     type: initialData.type || 'expense',
                     category_id: initialData.category_id,
+                    account_id: initialData.account_id,
                     amount: initialData.amount,
-                    status: initialData.status || 'active',
+                    status: initialData.status || 'completed',
                     description: initialData.description || '',
                     group_id: initialData.group_id,
                 });
@@ -110,6 +120,8 @@ export default function TransactionModal({
             queryClient.invalidateQueries({ queryKey: ['userTransactions'] });
             queryClient.invalidateQueries({ queryKey: ['groupTransactionsList'] });
             queryClient.invalidateQueries({ queryKey: ['groupTransactions'] });
+            queryClient.invalidateQueries({ queryKey: ['accounts'] });
+            queryClient.invalidateQueries({ queryKey: ['accountsForTxModal'] });
             if (onSuccess) onSuccess();
             onClose();
         },
@@ -194,7 +206,7 @@ export default function TransactionModal({
                 layout="vertical"
                 disabled={isView || isLoading}
                 className="mt-4"
-                initialValues={{ type: 'expense', status: 'active' }}
+                initialValues={{ type: 'expense', status: 'completed' }}
             >
                 {ownerType === 'group' && !groupId && (
                     <Form.Item
@@ -221,18 +233,12 @@ export default function TransactionModal({
                     <Form.Item
                         label="Mã giao dịch"
                         name="code"
-                        rules={[
-                            { required: true, message: 'Vui lòng nhập mã giao dịch' },
-                            { pattern: /^[A-Za-z0-9_-]+$/, message: 'Mã chỉ chứa chữ cái, số, gạch nối hoặc gạch dưới' },
-                        ]}
+                        tooltip={mode === 'create' ? 'Mã giao dịch sẽ được hệ thống tự động tạo' : undefined}
                     >
                         <Input
-                            placeholder="VD: TX001, EXPENSE01"
-                            disabled={mode === 'edit' || isView}
+                            placeholder={mode === 'create' ? 'Hệ thống tự động tạo mã' : 'Mã giao dịch'}
+                            disabled={true}
                             className="font-mono uppercase"
-                            onChange={(e) => {
-                                form.setFieldsValue({ code: e.target.value.toUpperCase() });
-                            }}
                         />
                     </Form.Item>
 
@@ -253,10 +259,17 @@ export default function TransactionModal({
                     >
                         <Select
                             placeholder="Chọn loại"
+                            onChange={() => {
+                                form.validateFields(['amount']);
+                            }}
                             options={[
                                 { label: 'Chi tiêu (Expense)', value: 'expense' },
                                 { label: 'Thu nhập (Income)', value: 'income' },
                                 { label: 'Chuyển khoản (Transfer)', value: 'transfer' },
+                                { label: 'Hoàn tiền (Refund)', value: 'refund' },
+                                { label: 'Nạp quỹ nhóm (Group Deposit)', value: 'group_deposit' },
+                                { label: 'Nạp mục tiêu (Goal Deposit)', value: 'goal_deposit' },
+                                { label: 'Điều chỉnh (Adjustment)', value: 'adjustment' },
                             ]}
                         />
                     </Form.Item>
@@ -264,10 +277,10 @@ export default function TransactionModal({
                     <Form.Item
                         label="Danh mục"
                         name="category_id"
-                        rules={[{ required: true, message: 'Vui lòng chọn danh mục' }]}
                     >
                         <Select
-                            placeholder={isCategoriesLoading ? 'Đang tải danh mục...' : 'Chọn danh mục'}
+                            placeholder={isCategoriesLoading ? 'Đang tải danh mục...' : 'Chọn danh mục (tùy chọn)'}
+                            allowClear
                             loading={isCategoriesLoading}
                             options={categoriesList.map((cat: any) => ({
                                 label: `${cat.name} (${cat.code})`,
@@ -281,13 +294,31 @@ export default function TransactionModal({
                     <Form.Item
                         label="Số tiền (VNĐ)"
                         name="amount"
+                        dependencies={['account_id', 'type']}
                         rules={[
                             { required: true, message: 'Vui lòng nhập số tiền' },
                             { type: 'number', min: 1, message: 'Số tiền phải lớn hơn 0' },
+                            ({ getFieldValue }) => ({
+                                validator(_, value) {
+                                    if (!value) return Promise.resolve();
+                                    const accountId = getFieldValue('account_id');
+                                    const type = getFieldValue('type');
+                                    const isDeduction = ['expense', 'transfer', 'group_deposit', 'goal_deposit', 'adjustment'].includes(type);
+                                    if (accountId && isDeduction) {
+                                        const selectedAcc = accountsList.find((acc: any) => acc.id === accountId);
+                                        if (selectedAcc && Number(value) > (selectedAcc.current_balance || 0)) {
+                                            const formattedBalance = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(selectedAcc.current_balance || 0);
+                                            return Promise.reject(new Error(`Số tiền giao dịch vượt quá số dư tài khoản (${formattedBalance})`));
+                                        }
+                                    }
+                                    return Promise.resolve();
+                                },
+                            }),
                         ]}
                     >
                         <InputNumber
                             className="w-full font-mono"
+                            style={{ width: '100%' }}
                             placeholder="0"
                             formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                             parser={(value) => Number(value?.replace(/\$\s?|(,*)/g, '')) as any}
@@ -296,15 +327,40 @@ export default function TransactionModal({
                     </Form.Item>
 
                     <Form.Item
-                        name="status"
-                        label="Trạng thái"
-                        valuePropName="checked"
-                        getValueProps={(value) => ({ checked: value === 'active' })}
-                        getValueFromEvent={(e) => (e ? 'active' : 'inactive')}
+                        label="Tài khoản thanh toán"
+                        name="account_id"
+                        rules={[{ required: true, message: 'Vui lòng chọn tài khoản thanh toán' }]}
+                        tooltip="Số dư tài khoản sẽ tự động được cập nhật tương ứng khi tạo giao dịch"
                     >
-                        <Switch checkedChildren="Hoạt động" unCheckedChildren="Khóa" />
+                        <Select
+                            placeholder={isAccountsLoading ? 'Đang tải tài khoản...' : 'Chọn tài khoản thanh toán'}
+                            loading={isAccountsLoading}
+                            onChange={() => {
+                                form.validateFields(['amount']);
+                            }}
+                            options={accountsList.map((acc: any) => ({
+                                label: `${acc.account_name} (${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(acc.current_balance)})`,
+                                value: acc.id,
+                            }))}
+                        />
                     </Form.Item>
                 </div>
+
+                <Form.Item
+                    name="status"
+                    label="Trạng thái"
+                    rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}
+                >
+                    <Select
+                        placeholder="Chọn trạng thái"
+                        options={[
+                            { label: 'Hoàn thành (Completed)', value: 'completed' },
+                            { label: 'Chờ xử lý (Pending)', value: 'pending' },
+                            { label: 'Đã hủy (Cancelled)', value: 'cancelled' },
+                            { label: 'Đã hoàn tác (Reversed)', value: 'reversed' },
+                        ]}
+                    />
+                </Form.Item>
 
                 <Form.Item name="description" label="Mô tả">
                     <Input.TextArea rows={3} placeholder="Mô tả chi tiết về giao dịch nếu có..." />

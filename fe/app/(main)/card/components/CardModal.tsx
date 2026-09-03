@@ -37,7 +37,7 @@ export default function CardModal({ visible, mode, initialData, onClose }: CardM
         queryFn: () => apiService.getAllAccounts(token!, { limit: 100, is_active: true }),
         enabled: !!token && visible,
     });
-    const accounts = accData?.items || [];
+    const accounts = accData?.data?.items || [];
 
     const liveCardType = Form.useWatch('card_type', form);
 
@@ -242,7 +242,7 @@ export default function CardModal({ visible, mode, initialData, onClose }: CardM
                                     step={1000000}
                                     formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                                     parser={(value) => value?.replace(/\$\s?|(,*)/g, '') as any}
-                                    addonAfter="₫"
+                                    suffix="₫"
                                 />
                             </Form.Item>
 

@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"personal-life/internal/models"
 	"personal-life/internal/modules/group/domain"
@@ -77,3 +78,33 @@ func (r *groupRepository) Update(ctx context.Context, group *models.Group) error
 func (r *groupRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	return r.db.WithContext(ctx).Model(&models.Group{}).Where("id = ?", id).Update("deleted_at", gorm.Expr("NOW()")).Error
 }
+
+func (r *groupRepository) DepositFunds(ctx context.Context, group *models.Group, account *models.Account, tx *models.Transaction) error {
+	return r.db.WithContext(ctx).Transaction(func(dbTx *gorm.DB) error {
+		// 1. Deduct from account balance atomically with balance check
+		res := dbTx.Model(&models.Account{}).
+			Where("id = ? AND current_balance >= ?", account.ID, tx.Amount).
+			Update("current_balance", gorm.Expr("current_balance - ?", tx.Amount))
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return errors.New("insufficient account balance: deposit amount exceeds current balance")
+		}
+
+		// 2. Add to group balance
+		if err := dbTx.Model(&models.Group{}).
+			Where("id = ?", group.ID).
+			Update("balance", gorm.Expr("balance + ?", tx.Amount)).Error; err != nil {
+			return err
+		}
+
+		// 3. Create transaction record
+		if err := dbTx.Create(tx).Error; err != nil {
+			return err
+		}
+
+		return nil
+	})
+}
+

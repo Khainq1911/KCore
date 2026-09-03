@@ -142,6 +142,7 @@ func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id", "GET")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id", "PUT")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id", "DELETE")
+	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/deposit", "POST")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/members", "GET")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/members", "POST")
 	groupEnforcer.AddPolicy("owner", "/api/v1/groups/:id/members/:memberId", "PUT")
@@ -187,6 +188,7 @@ func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {
 	// 2. ADMIN permissions
 	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id", "GET")
 	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id", "PUT")
+	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/deposit", "POST")
 	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/members", "GET")
 	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/members", "POST")
 	groupEnforcer.AddPolicy("admin", "/api/v1/groups/:id/members/:memberId", "PUT")
@@ -230,6 +232,7 @@ func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {
 
 	// 3. MEMBER permissions
 	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id", "GET")
+	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/deposit", "POST")
 	groupEnforcer.AddPolicy("member", "/api/v1/groups/:id/members", "GET")
 	// Member - Categories
 	groupEnforcer.AddPolicy("member", "/api/v1/categories", "GET")

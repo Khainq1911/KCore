@@ -85,9 +85,10 @@ ALTER TABLE group_members
     DROP CONSTRAINT IF EXISTS chk_group_members_status;
 
 -- ─────────────────────────────────────────────────────────────
--- 3. groups — remove deleted_at
+-- 3. groups — remove deleted_at & balance
 -- ─────────────────────────────────────────────────────────────
 ALTER TABLE groups
+    DROP COLUMN IF EXISTS balance,
     DROP COLUMN IF EXISTS deleted_at;
 
 -- ─────────────────────────────────────────────────────────────

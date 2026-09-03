@@ -117,7 +117,13 @@ func (h *TransactionHandler) Create(c *gin.Context) {
 		if strings.Contains(err.Error(), "not an active member") ||
 			strings.Contains(err.Error(), "group_id is required") ||
 			strings.Contains(err.Error(), "category not found") ||
-			strings.Contains(err.Error(), "does not belong") {
+			strings.Contains(err.Error(), "does not belong") ||
+			strings.Contains(err.Error(), "account is required") ||
+			strings.Contains(err.Error(), "account not found") ||
+			strings.Contains(err.Error(), "account is not active") ||
+			strings.Contains(err.Error(), "insufficient") ||
+			strings.Contains(err.Error(), "exceed") ||
+			strings.Contains(err.Error(), "category type") {
 			c.JSON(http.StatusBadRequest, gin.H{"status": "error", "code": http.StatusBadRequest, "message": err.Error()})
 			return
 		}

@@ -7,13 +7,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 import TransactionModal from '@/app/(main)/transaction/components/TransactionModal';
+import { PiggyBank, ArrowDownLeft } from 'lucide-react';
 import dayjs from 'dayjs';
 
 interface TransactionsTabProps {
     groupId: string;
+    onOpenDeposit?: () => void;
 }
 
-export default function TransactionsTab({ groupId }: TransactionsTabProps) {
+export default function TransactionsTab({ groupId, onOpenDeposit }: TransactionsTabProps) {
     const { token, user } = useAuth();
     const { message } = App.useApp();
     const queryClient = useQueryClient();
@@ -150,6 +152,14 @@ export default function TransactionsTab({ groupId }: TransactionsTabProps) {
                         return <Tag color="error">Chi tiêu</Tag>;
                     case 'transfer':
                         return <Tag color="processing">Chuyển khoản</Tag>;
+                    case 'refund':
+                        return <Tag color="cyan">Hoàn tiền</Tag>;
+                    case 'group_deposit':
+                        return <Tag color="purple">Nạp quỹ nhóm</Tag>;
+                    case 'goal_deposit':
+                        return <Tag color="gold">Nạp mục tiêu</Tag>;
+                    case 'adjustment':
+                        return <Tag color="warning">Điều chỉnh</Tag>;
                     default:
                         return <Tag>{type}</Tag>;
                 }
@@ -167,15 +177,15 @@ export default function TransactionsTab({ groupId }: TransactionsTabProps) {
             key: 'amount',
             align: 'right' as const,
             render: (amount: number, record: any) => {
-                const isIncome = record.type === 'income';
+                const isDeposit = record.type === 'group_deposit' || record.type === 'income' || record.type === 'refund';
                 const isExpense = record.type === 'expense';
                 return (
                     <span
                         className={`font-mono font-semibold ${
-                            isIncome ? 'text-green-600' : isExpense ? 'text-red-600' : 'text-blue-600'
+                            isDeposit ? 'text-primary' : isExpense ? 'text-destructive' : 'text-foreground'
                         }`}
                     >
-                        {isIncome ? '+' : isExpense ? '-' : ''}
+                        {isDeposit ? '+' : isExpense ? '-' : ''}
                         {formatCurrency(amount)}
                     </span>
                 );
@@ -186,9 +196,18 @@ export default function TransactionsTab({ groupId }: TransactionsTabProps) {
             dataIndex: 'status',
             key: 'status',
             render: (status: string) => {
-                const color = status === 'active' ? 'green' : 'default';
-                const label = status === 'active' ? 'Hoạt động' : 'Tạm ngưng';
-                return <Tag color={color}>{label}</Tag>;
+                switch (status) {
+                    case 'completed':
+                        return <Tag color="success">Hoàn thành</Tag>;
+                    case 'pending':
+                        return <Tag color="warning">Chờ xử lý</Tag>;
+                    case 'cancelled':
+                        return <Tag color="error">Đã hủy</Tag>;
+                    case 'reversed':
+                        return <Tag color="default">Hoàn tác</Tag>;
+                    default:
+                        return <Tag>{status}</Tag>;
+                }
             },
         },
         {
@@ -273,6 +292,10 @@ export default function TransactionsTab({ groupId }: TransactionsTabProps) {
                             { value: 'expense', label: 'Chi tiêu' },
                             { value: 'income', label: 'Thu nhập' },
                             { value: 'transfer', label: 'Chuyển khoản' },
+                            { value: 'refund', label: 'Hoàn tiền' },
+                            { value: 'group_deposit', label: 'Nạp quỹ nhóm' },
+                            { value: 'goal_deposit', label: 'Nạp mục tiêu' },
+                            { value: 'adjustment', label: 'Điều chỉnh' },
                         ]}
                     />
 
@@ -301,23 +324,37 @@ export default function TransactionsTab({ groupId }: TransactionsTabProps) {
                         allowClear
                         className="w-full sm:w-32"
                         options={[
-                            { value: 'active', label: 'Hoạt động' },
-                            { value: 'inactive', label: 'Tạm ngưng' },
+                            { value: 'completed', label: 'Hoàn thành' },
+                            { value: 'pending', label: 'Chờ xử lý' },
+                            { value: 'cancelled', label: 'Đã hủy' },
+                            { value: 'reversed', label: 'Hoàn tác' },
                         ]}
                     />
                 </div>
 
-                <Button
-                    type="primary"
-                    icon={<PlusOutlined />}
-                    onClick={() => {
-                        setSelectedTx(null);
-                        setModalMode('create');
-                        setIsModalOpen(true);
-                    }}
-                >
-                    Thêm giao dịch
-                </Button>
+                <div className="flex items-center gap-2">
+                    {onOpenDeposit && (
+                        <Button
+                            type="primary"
+                            icon={<ArrowDownLeft className="w-4 h-4" />}
+                            onClick={onOpenDeposit}
+                            className="!bg-primary-container !text-on-primary-container font-semibold rounded border-none hover:!opacity-90 active:scale-[.98]"
+                        >
+                            Nạp quỹ nhóm
+                        </Button>
+                    )}
+                    <Button
+                        icon={<PlusOutlined />}
+                        onClick={() => {
+                            setSelectedTx(null);
+                            setModalMode('create');
+                            setIsModalOpen(true);
+                        }}
+                        className="rounded"
+                    >
+                        Thêm giao dịch
+                    </Button>
+                </div>
             </div>
 
             {/* Table list */}

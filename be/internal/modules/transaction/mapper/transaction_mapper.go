@@ -3,6 +3,7 @@ package mapper
 import (
 	"personal-life/internal/models"
 	"personal-life/internal/modules/transaction/domain"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -92,18 +93,28 @@ func ToTransaction(req *domain.CreateTransactionRequestDTO, userID uuid.UUID) *m
 		currency = req.Currency
 	}
 
+	code := strings.TrimSpace(req.Code)
+	if code == "" {
+		code = models.GenerateTransactionCode()
+	}
+
+	var categoryID *uuid.UUID
+	if req.CategoryID != nil && *req.CategoryID != uuid.Nil {
+		categoryID = req.CategoryID
+	}
+
 	return &models.Transaction{
 		Status:          status,
 		Description:     req.Description,
 		Name:            req.Name,
 		OwnerType:       ownerType,
-		Code:            req.Code,
+		Code:            code,
 		UserID:          req.UserID,
 		GroupID:         req.GroupID,
-		AccountID:       req.AccountID,
+		AccountID:       &req.AccountID,
 		CardID:          req.CardID,
 		Type:            req.Type,
-		CategoryID:      req.CategoryID,
+		CategoryID:      categoryID,
 		Amount:          req.Amount,
 		Currency:        currency,
 		TransactionDate: parseDate(req.TransactionDate),

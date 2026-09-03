@@ -294,6 +294,37 @@ export const apiService = {
     return res.json();
   },
 
+  getGroupById: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/groups/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to fetch group details');
+    }
+    return res.json();
+  },
+
+  depositGroup: async (authToken: string, id: string, data: { account_id: string; amount: number; note?: string; date?: string }): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/groups/${id}/deposit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to deposit into group');
+    }
+    return res.json();
+  },
+
   deleteGroup: async (authToken: string, id: string): Promise<any> => {
     const res = await fetch(`${BASE_URL}/groups/${id}`, {
       method: 'DELETE',

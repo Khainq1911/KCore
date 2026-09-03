@@ -26,6 +26,7 @@ func NewGroupHandler(r *gin.RouterGroup, us domain.GroupUsecase, enforcer *casbi
 	r.POST("/groups", handler.Create)
 	r.PUT("/groups/:id", groupAuth, handler.Update)
 	r.DELETE("/groups/:id", groupAuth, handler.Delete)
+	r.POST("/groups/:id/deposit", groupAuth, handler.Deposit)
 }
 
 func (h *GroupHandler) GetAll(c *gin.Context) {
@@ -147,3 +148,40 @@ func (h *GroupHandler) Delete(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Group deleted successfully"})
 }
+
+func (h *GroupHandler) Deposit(c *gin.Context) {
+	idStr := c.Param("id")
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID format"})
+		return
+	}
+
+	var req domain.GroupDepositRequestDTO
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	userIDVal, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+	userID, ok := userIDVal.(uuid.UUID)
+	if !ok {
+		userIDStr, okStr := userIDVal.(string)
+		if okStr {
+			userID, _ = uuid.Parse(userIDStr)
+		}
+	}
+
+	res, err := h.GroupUsecase.Deposit(c.Request.Context(), id, &req, userID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, res)
+}
+

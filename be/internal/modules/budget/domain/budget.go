@@ -128,7 +128,7 @@ type BudgetTransactionItemDTO struct {
 	AccountID       *uuid.UUID              `json:"account_id,omitempty"`
 	CardID          *uuid.UUID              `json:"card_id,omitempty"`
 	Type            models.TransactionType  `json:"type"`
-	CategoryID      uuid.UUID               `json:"category_id"`
+	CategoryID      *uuid.UUID              `json:"category_id,omitempty"`
 	Category        *CategorySummaryDTO     `json:"category,omitempty"`
 	Amount          int64                   `json:"amount"`
 	Currency        string                  `json:"currency"`

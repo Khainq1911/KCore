@@ -31,7 +31,7 @@ export default function AccountModal({ visible, mode, initialData, onClose }: Ac
         queryFn: () => apiService.getAllInstitutions(token!, { limit: 100, is_active: true }),
         enabled: !!token && visible,
     });
-    const institutions = instData?.items || [];
+    const institutions = instData?.data?.items || [];
 
     useEffect(() => {
         if (visible) {
@@ -191,11 +191,12 @@ export default function AccountModal({ visible, mode, initialData, onClose }: Ac
                     >
                         <InputNumber
                             className="w-full font-mono"
+                            style={{ width: '100%' }}
                             min={0}
                             step={50000}
                             formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                             parser={(value) => value?.replace(/\$\s?|(,*)/g, '') as any}
-                            addonAfter="₫"
+                            suffix="₫"
                         />
                     </Form.Item>
 

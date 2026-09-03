@@ -13,9 +13,10 @@ CREATE INDEX IF NOT EXISTS idx_user_roles_role_user ON user_roles (role_id, user
 CREATE INDEX IF NOT EXISTS idx_role_permissions_permission_role ON role_permissions (permission_id, role_id);
 
 -- ─────────────────────────────────────────────────────────────
--- 3. groups — soft-delete column
+-- 3. groups — soft-delete column & balance column
 -- ─────────────────────────────────────────────────────────────
 ALTER TABLE groups
+    ADD COLUMN IF NOT EXISTS balance BIGINT NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE;
 
 -- ─────────────────────────────────────────────────────────────
@@ -90,6 +91,7 @@ ALTER TABLE cards
 
 -- Add new columns
 ALTER TABLE transactions
+    ALTER COLUMN category_id DROP NOT NULL,
     ADD COLUMN IF NOT EXISTS account_id       UUID          REFERENCES accounts(id) ON DELETE SET NULL,
     ADD COLUMN IF NOT EXISTS card_id          UUID          REFERENCES cards(id)    ON DELETE SET NULL,
     ADD COLUMN IF NOT EXISTS currency         VARCHAR(3)    NOT NULL DEFAULT 'VND',
@@ -105,7 +107,7 @@ ALTER TABLE transactions
     ADD CONSTRAINT chk_transactions_status
         CHECK (status IN ('pending', 'completed', 'cancelled', 'reversed')),
     ADD CONSTRAINT chk_transactions_type
-        CHECK (type IN ('income', 'expense'));
+        CHECK (type IN ('income', 'expense', 'transfer', 'refund', 'group_deposit', 'goal_deposit', 'adjustment'));
 
 -- ─────────────────────────────────────────────────────────────
 -- 11. budgets — add currency, is_recurring, deleted_at

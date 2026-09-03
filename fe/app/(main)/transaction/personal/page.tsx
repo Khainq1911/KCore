@@ -164,6 +164,14 @@ export default function PersonalTransactionsPage() {
                             return <Tag color="error">Chi tiêu</Tag>;
                         case 'transfer':
                             return <Tag color="processing">Chuyển khoản</Tag>;
+                        case 'refund':
+                            return <Tag color="cyan">Hoàn tiền</Tag>;
+                        case 'group_deposit':
+                            return <Tag color="purple">Nạp quỹ nhóm</Tag>;
+                        case 'goal_deposit':
+                            return <Tag color="gold">Nạp mục tiêu</Tag>;
+                        case 'adjustment':
+                            return <Tag color="warning">Điều chỉnh</Tag>;
                         default:
                             return <Tag>{type}</Tag>;
                     }
@@ -199,7 +207,20 @@ export default function PersonalTransactionsPage() {
                 key: 'status',
                 title: 'Trạng thái',
                 align: 'center',
-                render: (_, record) => <Switch checked={record.status === 'active'} disabled />,
+                render: (_, record) => {
+                    switch (record.status) {
+                        case 'completed':
+                            return <Tag color="success">Hoàn thành</Tag>;
+                        case 'pending':
+                            return <Tag color="warning">Chờ xử lý</Tag>;
+                        case 'cancelled':
+                            return <Tag color="error">Đã hủy</Tag>;
+                        case 'reversed':
+                            return <Tag color="default">Hoàn tác</Tag>;
+                        default:
+                            return <Tag>{record.status}</Tag>;
+                    }
+                },
             },
             {
                 key: 'created_at',
@@ -267,6 +288,10 @@ export default function PersonalTransactionsPage() {
                                 { value: 'expense', label: 'Chi tiêu' },
                                 { value: 'income', label: 'Thu nhập' },
                                 { value: 'transfer', label: 'Chuyển khoản' },
+                                { value: 'refund', label: 'Hoàn tiền' },
+                                { value: 'group_deposit', label: 'Nạp quỹ nhóm' },
+                                { value: 'goal_deposit', label: 'Nạp mục tiêu' },
+                                { value: 'adjustment', label: 'Điều chỉnh' },
                             ]}
                             className="w-full"
                         />
@@ -299,8 +324,10 @@ export default function PersonalTransactionsPage() {
                             onChange={(value) => setStatusFilter(value)}
                             options={[
                                 { value: '', label: 'Tất cả' },
-                                { value: 'active', label: 'Hoạt động' },
-                                { value: 'inactive', label: 'Khóa' },
+                                { value: 'completed', label: 'Hoàn thành' },
+                                { value: 'pending', label: 'Chờ xử lý' },
+                                { value: 'cancelled', label: 'Đã hủy' },
+                                { value: 'reversed', label: 'Hoàn tác' },
                             ]}
                             className="w-full"
                         />

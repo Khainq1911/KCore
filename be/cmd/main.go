@@ -187,31 +187,6 @@ func main() {
 	gmUsecase := groupMemberUsecase.NewGroupMemberUsecase(gmRepo, groupEnforcer)
 	groupMemberHttp.NewGroupMemberHandler(apiV1, gmUsecase)
 
-	// Init Category Module
-	cRepo := categoryPostgres.NewCategoryRepository(db.DB)
-	cUsecase := categoryUsecase.NewCategoryUsecase(cRepo, gmRepo)
-	categoryHttp.NewCategoryHandler(apiV1, cUsecase)
-
-	// Init Transaction Module
-	tRepo := transactionPostgres.NewTransactionRepository(db.DB)
-	tUsecase := transactionUsecase.NewTransactionUsecase(tRepo, cRepo, gmRepo)
-	transactionHttp.NewTransactionHandler(apiV1, tUsecase)
-
-	// Init Budget Module
-	bRepo := budgetPostgres.NewBudgetRepository(db.DB)
-	bUsecase := budgetUsecase.NewBudgetUsecase(bRepo, cRepo, gmRepo)
-	budgetHttp.NewBudgetHandler(apiV1, bUsecase)
-
-	// Init Group Module
-	gRepo := groupPostgres.NewGroupRepository(db.DB)
-	gUsecase := groupUsecase.NewGroupUsecase(gRepo, groupEnforcer)
-	groupHttp.NewGroupHandler(apiV1, gUsecase, groupEnforcer)
-
-	// Init Group Invitation Module
-	giRepo := groupInvitationPostgres.NewGroupInvitationRepository(db.DB)
-	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo, gmRepo, groupEnforcer)
-	groupInvitationHttp.NewGroupInvitationHandler(apiV1, giUsecase)
-
 	// Init Institution Module
 	instRepo := institutionPostgres.NewInstitutionRepository(db.DB)
 	instUsecase := institutionUsecase.NewInstitutionUsecase(instRepo)
@@ -221,6 +196,31 @@ func main() {
 	accRepo := accountPostgres.NewAccountRepository(db.DB)
 	accUsecase := accountUsecase.NewAccountUsecase(accRepo, instRepo)
 	accountHttp.NewAccountHandler(apiV1, accUsecase)
+
+	// Init Category Module
+	cRepo := categoryPostgres.NewCategoryRepository(db.DB)
+	cUsecase := categoryUsecase.NewCategoryUsecase(cRepo, gmRepo)
+	categoryHttp.NewCategoryHandler(apiV1, cUsecase)
+
+	// Init Transaction Module
+	tRepo := transactionPostgres.NewTransactionRepository(db.DB)
+	tUsecase := transactionUsecase.NewTransactionUsecase(tRepo, cRepo, gmRepo, accRepo)
+	transactionHttp.NewTransactionHandler(apiV1, tUsecase)
+
+	// Init Budget Module
+	bRepo := budgetPostgres.NewBudgetRepository(db.DB)
+	bUsecase := budgetUsecase.NewBudgetUsecase(bRepo, cRepo, gmRepo)
+	budgetHttp.NewBudgetHandler(apiV1, bUsecase)
+
+	// Init Group Module
+	gRepo := groupPostgres.NewGroupRepository(db.DB)
+	gUsecase := groupUsecase.NewGroupUsecase(gRepo, gmRepo, accRepo, groupEnforcer)
+	groupHttp.NewGroupHandler(apiV1, gUsecase, groupEnforcer)
+
+	// Init Group Invitation Module
+	giRepo := groupInvitationPostgres.NewGroupInvitationRepository(db.DB)
+	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo, gmRepo, groupEnforcer)
+	groupInvitationHttp.NewGroupInvitationHandler(apiV1, giUsecase)
 
 	// Init Card Module
 	cardRepo := cardPostgres.NewCardRepository(db.DB)
