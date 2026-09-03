@@ -396,6 +396,7 @@ export default function BudgetModal({
                     >
                         <InputNumber
                             className="w-full font-mono text-base"
+                            style={{ width: '100%' }}
                             placeholder="0"
                             formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                             parser={(value) => Number(value?.replace(/\$\s?|(,*)/g, '')) as any}

@@ -21,14 +21,14 @@ type CreateTransactionRequestDTO struct {
 	UserID          *uuid.UUID             `json:"user_id,omitempty"`
 	GroupID         *uuid.UUID             `json:"group_id,omitempty"`
 	Name            string                 `json:"name" binding:"required"`
-	Code            string                 `json:"code" binding:"required"`
+	Code            string                 `json:"code"`
 	Status          models.TransactionStatus `json:"status"`
 	Description     string                 `json:"description"`
 	Type            models.TransactionType `json:"type" binding:"required"`
-	CategoryID      uuid.UUID              `json:"category_id" binding:"required"`
-	AccountID       *uuid.UUID             `json:"account_id,omitempty"`
+	CategoryID      *uuid.UUID             `json:"category_id,omitempty"`
+	AccountID       uuid.UUID              `json:"account_id" binding:"required"`
 	CardID          *uuid.UUID             `json:"card_id,omitempty"`
-	Amount          int64                  `json:"amount" binding:"required"`
+	Amount          int64                  `json:"amount" binding:"required,gt=0"`
 	Currency        string                 `json:"currency"`
 	TransactionDate string                 `json:"transaction_date"` // YYYY-MM-DD, defaults to today
 }
@@ -57,7 +57,7 @@ type TransactionResponseDTO struct {
 	AccountID       *uuid.UUID              `json:"account_id,omitempty"`
 	CardID          *uuid.UUID              `json:"card_id,omitempty"`
 	Type            models.TransactionType  `json:"type"`
-	CategoryID      uuid.UUID               `json:"category_id"`
+	CategoryID      *uuid.UUID              `json:"category_id,omitempty"`
 	Category        *CategorySummaryDTO     `json:"category,omitempty"`
 	Amount          int64                   `json:"amount"`
 	Currency        string                  `json:"currency"`

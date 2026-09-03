@@ -13,7 +13,7 @@ type Card struct {
 	CardType       CardType    `gorm:"type:varchar(50);not null"`
 	CardNetwork    CardNetwork `gorm:"type:varchar(50);not null"`
 	CardName       string      `gorm:"type:varchar(255);not null"`
-	Last4Digits    string      `gorm:"type:varchar(4)"`
+	Last4Digits    string      `gorm:"column:last_4_digits;type:varchar(4)"`
 	ExpiryMonth    *int        `gorm:"type:integer"`
 	ExpiryYear     *int        `gorm:"type:integer"`
 	CreditLimit    int64       `gorm:"type:bigint;default:0"`

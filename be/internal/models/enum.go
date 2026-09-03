@@ -45,12 +45,17 @@ const (
 	GroupRoleMember GroupRole = "member"
 )
 
-// TransactionType represents the type of a transaction (income or expense)
+// TransactionType represents the type of a transaction
 type TransactionType string
 
 const (
-	TransactionTypeIncome  TransactionType = "income"
-	TransactionTypeExpense TransactionType = "expense"
+	TransactionTypeIncome       TransactionType = "income"
+	TransactionTypeExpense      TransactionType = "expense"
+	TransactionTypeTransfer     TransactionType = "transfer"
+	TransactionTypeRefund       TransactionType = "refund"
+	TransactionTypeGroupDeposit TransactionType = "group_deposit"
+	TransactionTypeGoalDeposit  TransactionType = "goal_deposit"
+	TransactionTypeAdjustment   TransactionType = "adjustment"
 )
 
 // TransactionStatus represents the lifecycle status of a transaction

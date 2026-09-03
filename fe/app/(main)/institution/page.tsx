@@ -235,7 +235,7 @@ export default function InstitutionPage() {
         [page, limit]
     );
 
-    const items = instData?.items || [];
+    const items = instData?.data?.items || [];
     const totalCount = instData?.total || 0;
 
     const handleReset = () => {

@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"personal-life/internal/models"
 	"personal-life/internal/modules/transaction/domain"
 	"time"
@@ -19,7 +20,53 @@ func NewTransactionRepository(db *gorm.DB) domain.TransactionRepository {
 }
 
 func (r *transactionRepository) Create(ctx context.Context, tx *models.Transaction) error {
-	return r.db.WithContext(ctx).Create(tx).Error
+	return r.db.WithContext(ctx).Transaction(func(dbTx *gorm.DB) error {
+		if tx.AccountID == nil || *tx.AccountID == uuid.Nil {
+			return errors.New("account_id is required")
+		}
+
+		var change int64
+		switch tx.Type {
+		case models.TransactionTypeIncome, models.TransactionTypeRefund:
+			change = tx.Amount
+		case models.TransactionTypeExpense, models.TransactionTypeTransfer, models.TransactionTypeGroupDeposit, models.TransactionTypeGoalDeposit, models.TransactionTypeAdjustment:
+			change = -tx.Amount
+		default:
+			change = -tx.Amount
+		}
+
+		if change < 0 {
+			res := dbTx.Model(&models.Account{}).
+				Where("id = ? AND current_balance >= ?", *tx.AccountID, -change).
+				Update("current_balance", gorm.Expr("current_balance + ?", change))
+			if res.Error != nil {
+				return res.Error
+			}
+			if res.RowsAffected == 0 {
+				return errors.New("insufficient account balance: transaction amount exceeds current balance")
+			}
+		} else {
+			if err := dbTx.Model(&models.Account{}).
+				Where("id = ?", *tx.AccountID).
+				Update("current_balance", gorm.Expr("current_balance + ?", change)).Error; err != nil {
+				return err
+			}
+		}
+
+		if tx.Type == models.TransactionTypeGroupDeposit && tx.GroupID != nil && *tx.GroupID != uuid.Nil {
+			if err := dbTx.Model(&models.Group{}).
+				Where("id = ?", *tx.GroupID).
+				Update("balance", gorm.Expr("balance + ?", tx.Amount)).Error; err != nil {
+				return err
+			}
+		}
+
+		if err := dbTx.Create(tx).Error; err != nil {
+			return err
+		}
+
+		return nil
+	})
 }
 
 func (r *transactionRepository) GetByID(ctx context.Context, id uuid.UUID) (*models.Transaction, error) {

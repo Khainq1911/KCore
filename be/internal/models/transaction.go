@@ -1,6 +1,8 @@
 package models
 
 import (
+	"crypto/rand"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -19,7 +21,7 @@ type Transaction struct {
 	AccountID       *uuid.UUID        `gorm:"type:uuid"`
 	CardID          *uuid.UUID        `gorm:"type:uuid"`
 	Type            TransactionType   `gorm:"type:varchar(20);not null"`
-	CategoryID      uuid.UUID         `gorm:"type:uuid;not null"`
+	CategoryID      *uuid.UUID        `gorm:"type:uuid"`
 	Amount          int64             `gorm:"type:bigint;not null"`
 	Currency        string            `gorm:"type:varchar(3);not null;default:'VND'"`
 	TransactionDate time.Time         `gorm:"type:date;not null"`
@@ -36,9 +38,18 @@ type Transaction struct {
 	Creator  User      `gorm:"foreignKey:CreatedBy"`
 }
 
+func GenerateTransactionCode() string {
+	b := make([]byte, 2)
+	_, _ = rand.Read(b)
+	return fmt.Sprintf("TX%s%X", time.Now().Format("060102150405"), b)
+}
+
 func (t *Transaction) BeforeCreate(tx *gorm.DB) (err error) {
 	if t.ID == uuid.Nil {
 		t.ID = uuid.New()
+	}
+	if t.Code == "" {
+		t.Code = GenerateTransactionCode()
 	}
 	if t.TransactionDate.IsZero() {
 		t.TransactionDate = time.Now()

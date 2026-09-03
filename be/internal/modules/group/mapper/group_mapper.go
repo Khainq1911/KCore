@@ -17,6 +17,7 @@ func ToGroupResponse(group *models.Group) *domain.GroupResponseDTO {
 		Code:         group.Code,
 		Status:       group.Status,
 		Description:  group.Description,
+		Balance:      group.Balance,
 		CreatedBy:    group.CreatedBy,
 		CreatedAt:    group.CreatedAt,
 		UpdatedAt:    group.UpdatedAt,

@@ -13,6 +13,7 @@ type Group struct {
 	Code        string     `gorm:"type:varchar(20);not null;uniqueIndex"`
 	Status      Status     `gorm:"type:varchar(20);not null;default:'active'"`
 	Description string     `gorm:"type:text"`
+	Balance     int64      `gorm:"type:bigint;not null;default:0"`
 	DeletedAt   *time.Time `gorm:"type:timestamp with time zone"`
 	CreatedBy   uuid.UUID  `gorm:"type:uuid;not null"`
 	CreatedAt   time.Time  `gorm:"autoCreateTime"`

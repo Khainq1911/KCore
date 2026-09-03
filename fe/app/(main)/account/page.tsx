@@ -70,7 +70,7 @@ export default function AccountPage() {
         queryFn: () => apiService.getAllInstitutions(token!, { limit: 100 }),
         enabled: !!token,
     });
-    const institutions = instData?.items || [];
+    const institutions = instData?.data?.items || [];
 
     // Query accounts
     const { data: accData, isLoading, isFetching } = useQuery({
@@ -239,8 +239,8 @@ export default function AccountPage() {
         [page, limit]
     );
 
-    const items = accData?.items || [];
-    const totalCount = accData?.total || 0;
+    const items = accData?.data?.items || [];
+    const totalCount = accData?.data?.total || 0;
 
     const handleReset = () => {
         setSearch('');

@@ -72,7 +72,7 @@ export default function CardPage() {
         queryFn: () => apiService.getAllAccounts(token!, { limit: 100 }),
         enabled: !!token,
     });
-    const accounts = accData?.items || [];
+    const accounts = accData?.data?.items || [];
 
     // Query cards
     const { data: cardData, isLoading, isFetching } = useQuery({
@@ -280,8 +280,8 @@ export default function CardPage() {
         [page, limit]
     );
 
-    const items = cardData?.items || [];
-    const totalCount = cardData?.total || 0;
+    const items = cardData?.data?.items || [];
+    const totalCount = cardData?.data?.total || 0;
 
     const handleReset = () => {
         setSearch('');

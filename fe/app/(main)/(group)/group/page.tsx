@@ -11,6 +11,8 @@ import { Button, Input, Table, Switch, Dropdown, Modal, Select, App, Segmented, 
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import GroupModal from './components/GroupModal';
+import GroupDepositModal from './components/GroupDepositModal';
+import { ArrowDownLeft, Wallet } from 'lucide-react';
 import dayjs from 'dayjs';
 
 export default function GroupPage() {
@@ -39,6 +41,14 @@ export default function GroupPage() {
     const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create');
     const [selectedGroup, setSelectedGroup] = useState<any>(null);
 
+    // Deposit Modal states
+    const [isDepositModalVisible, setIsDepositModalVisible] = useState(false);
+    const [depositGroupData, setDepositGroupData] = useState<any>(null);
+
+    const formatCurrency = (val: number) => {
+        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val || 0);
+    };
+
     const deleteMutation = useMutation({
         mutationFn: (id: string) => apiService.deleteGroup(token!, id),
         onSuccess: () => {
@@ -62,6 +72,15 @@ export default function GroupPage() {
     };
 
     const getActionMenu = (record: any): MenuProps['items'] => [
+        {
+            key: 'deposit',
+            icon: <ArrowDownLeft className="w-4 h-4 text-primary" />,
+            label: 'Nạp quỹ nhóm',
+            onClick: () => {
+                setDepositGroupData(record);
+                setIsDepositModalVisible(true);
+            }
+        },
         {
             key: 'view',
             icon: <EyeOutlined />,
@@ -111,6 +130,13 @@ export default function GroupPage() {
             dataIndex: 'code',
             title: 'Mã nhóm',
             render: (text) => <span className="font-mono text-sm">{text}</span>
+        },
+        {
+            key: 'balance',
+            title: 'Số dư quỹ',
+            dataIndex: 'balance',
+            align: 'right',
+            render: (balance) => <span className="font-mono font-semibold text-primary">{formatCurrency(balance)}</span>
         },
         {
             key: 'description',
@@ -315,13 +341,38 @@ export default function GroupPage() {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="flex-1 mb-3">
+                                        <div className="flex-1 mb-2">
                                             <h3 className="font-semibold text-foreground text-base mb-1 line-clamp-1" title={group.name}>{group.name}</h3>
                                             <p className="text-xs text-muted-foreground line-clamp-2">
                                                 {group.description || <span className="italic">Không có mô tả</span>}
                                             </p>
                                         </div>
-                                        <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
+
+                                        {/* Fund balance & quick deposit */}
+                                        <div className="bg-surface-container-low p-2 rounded-lg border border-outline-variant/30 mb-3 flex items-center justify-between">
+                                            <div>
+                                                <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
+                                                    Quỹ nhóm
+                                                </div>
+                                                <div className="font-mono text-xs font-bold text-primary">
+                                                    {formatCurrency(Number(group.balance) || 0)}
+                                                </div>
+                                            </div>
+                                            <Button
+                                                size="small"
+                                                icon={<ArrowDownLeft className="w-3.5 h-3.5" />}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setDepositGroupData(group);
+                                                    setIsDepositModalVisible(true);
+                                                }}
+                                                className="!bg-primary-container !text-on-primary-container text-xs rounded border-none active:scale-95 font-medium"
+                                            >
+                                                Nạp quỹ
+                                            </Button>
+                                        </div>
+
+                                        <div className="mt-auto flex items-center justify-between border-t border-border pt-2.5">
                                             <div className="flex -space-x-1.5">
                                                 {/* Dummy avatars for visual match */}
                                                 <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-medium border border-white">A</div>
@@ -366,6 +417,18 @@ export default function GroupPage() {
                 initialData={selectedGroup}
                 onClose={() => setIsModalVisible(false)}
             />
+
+            {/* Group Deposit Modal */}
+            {depositGroupData && (
+                <GroupDepositModal
+                    visible={isDepositModalVisible}
+                    group={depositGroupData}
+                    onClose={() => {
+                        setIsDepositModalVisible(false);
+                        setDepositGroupData(null);
+                    }}
+                />
+            )}
         </div>
     );
 }
