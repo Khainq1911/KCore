@@ -900,7 +900,7 @@ export const apiService = {
     return res.json();
   },
 
-  depositGoal: async (authToken: string, id: string, data: { amount: number; note?: string; date?: string }): Promise<any> => {
+  depositGoal: async (authToken: string, id: string, data: { account_id?: string; amount: number; note?: string; date?: string }): Promise<any> => {
     const res = await fetch(`${BASE_URL}/goals/${id}/deposit`, {
       method: 'POST',
       headers: {
@@ -918,7 +918,7 @@ export const apiService = {
     return res.json();
   },
 
-  withdrawGoal: async (authToken: string, id: string, data: { amount: number; note?: string; date?: string }): Promise<any> => {
+  withdrawGoal: async (authToken: string, id: string, data: { account_id?: string; amount: number; note?: string; date?: string }): Promise<any> => {
     const res = await fetch(`${BASE_URL}/goals/${id}/withdraw`, {
       method: 'POST',
       headers: {

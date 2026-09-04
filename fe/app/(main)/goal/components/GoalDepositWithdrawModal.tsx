@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import { Modal, Form, InputNumber, Input, DatePicker, Button, Progress, App, Space } from 'antd';
-import { ArrowDownLeft, ArrowUpRight, Coins, Calendar, FileText, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { Modal, Form, InputNumber, Input, DatePicker, Button, Progress, App, Select, Alert } from 'antd';
+import { ArrowDownLeft, ArrowUpRight, Wallet, Building2, Calendar, FileText } from 'lucide-react';
 import dayjs from 'dayjs';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 
@@ -28,20 +28,45 @@ export default function GoalDepositWithdrawModal({
     const { message } = App.useApp();
     const queryClient = useQueryClient();
     const [amountValue, setAmountValue] = useState<number>(0);
+    const [selectedAccountId, setSelectedAccountId] = useState<string>('');
 
     const isDeposit = type === 'deposit';
+
+    // Fetch user's active accounts to select source/destination account
+    const { data: accountsData, isLoading: isAccountsLoading } = useQuery({
+        queryKey: ['myAccountsForGoal'],
+        queryFn: () => apiService.getAllAccounts(token!, { limit: 100, is_active: true }),
+        enabled: !!token && visible,
+    });
+
+    const accountsList = useMemo(() => {
+        return (
+            accountsData?.items ||
+            accountsData?.data?.items ||
+            (Array.isArray(accountsData?.data) ? accountsData.data : (Array.isArray(accountsData) ? accountsData : []))
+        );
+    }, [accountsData]);
+
+    const selectedAccount = useMemo(() => {
+        return accountsList.find((acc: any) => acc.id === selectedAccountId);
+    }, [accountsList, selectedAccountId]);
 
     useEffect(() => {
         if (visible) {
             form.resetFields();
+            const defaultAccId = accountsList.length > 0 ? accountsList[0].id : undefined;
             form.setFieldsValue({
+                account_id: defaultAccId,
                 amount: 500000,
                 date: dayjs(),
-                note: isDeposit ? 'Tích lũy định kỳ' : 'Trích rút chi tiêu',
+                note: isDeposit ? `Tích lũy mục tiêu: ${goal?.name || ''}`.trim() : `Rút tiền từ mục tiêu: ${goal?.name || ''}`.trim(),
             });
             setAmountValue(500000);
+            if (defaultAccId) {
+                setSelectedAccountId(defaultAccId);
+            }
         }
-    }, [visible, isDeposit, form]);
+    }, [visible, isDeposit, accountsList, goal, form]);
 
     const formatCurrency = (val: number) => {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val);
@@ -50,7 +75,7 @@ export default function GoalDepositWithdrawModal({
     const currentAmount = Number(goal?.current_amount) || 0;
     const targetAmount = Number(goal?.target_amount) || 0;
 
-    // Projected new balance
+    // Projected new goal balance
     const projectedBalance = isDeposit
         ? currentAmount + (amountValue || 0)
         : Math.max(0, currentAmount - (amountValue || 0));
@@ -58,9 +83,13 @@ export default function GoalDepositWithdrawModal({
     const currentPercent = targetAmount > 0 ? Math.min(100, Math.round((currentAmount / targetAmount) * 100)) : 0;
     const projectedPercent = targetAmount > 0 ? Math.min(100, Math.round((projectedBalance / targetAmount) * 100)) : 0;
 
+    const accountBalance = selectedAccount ? Number(selectedAccount.current_balance) || 0 : 0;
+    const isInsufficientBalance = isDeposit && selectedAccount ? accountBalance < (amountValue || 0) : false;
+
     const mutation = useMutation({
         mutationFn: async (values: any) => {
             const payload = {
+                account_id: values.account_id,
                 amount: values.amount,
                 note: values.note || '',
                 date: values.date ? values.date.format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD'),
@@ -76,6 +105,10 @@ export default function GoalDepositWithdrawModal({
             message.success(isDeposit ? 'Nạp tiền vào mục tiêu thành công! 🎉' : 'Rút tiền từ mục tiêu thành công!');
             queryClient.invalidateQueries({ queryKey: ['goals'] });
             queryClient.invalidateQueries({ queryKey: ['goalTransactions', goal?.id] });
+            queryClient.invalidateQueries({ queryKey: ['accounts'] });
+            queryClient.invalidateQueries({ queryKey: ['myAccountsForGoal'] });
+            queryClient.invalidateQueries({ queryKey: ['personalTransactions'] });
+            queryClient.invalidateQueries({ queryKey: ['userTransactions'] });
             onClose();
         },
         onError: (err: any) => {
@@ -88,6 +121,10 @@ export default function GoalDepositWithdrawModal({
             const values = await form.validateFields();
             if (!isDeposit && values.amount > currentAmount) {
                 message.error('Số tiền rút không được lớn hơn số dư hiện tại của mục tiêu!');
+                return;
+            }
+            if (isDeposit && selectedAccount && values.amount > accountBalance) {
+                message.error('Số dư tài khoản trích tiền không đủ để nạp!');
                 return;
             }
             mutation.mutate(values);
@@ -114,7 +151,7 @@ export default function GoalDepositWithdrawModal({
                 </div>
             }
             onCancel={onClose}
-            width={520}
+            width={540}
             footer={
                 <div className="flex justify-end gap-2 pt-2 border-t border-border">
                     <Button onClick={onClose} className="rounded-lg">
@@ -123,6 +160,7 @@ export default function GoalDepositWithdrawModal({
                     <Button
                         type="primary"
                         loading={mutation.isPending}
+                        disabled={isDeposit && isInsufficientBalance}
                         onClick={handleSubmit}
                         className={`font-medium rounded-lg border-none active:scale-[.98] ${
                             isDeposit
@@ -173,6 +211,60 @@ export default function GoalDepositWithdrawModal({
             </div>
 
             <Form form={form} layout="vertical" className="pt-2">
+                {/* Account Selection */}
+                <Form.Item
+                    name="account_id"
+                    label={
+                        <span className="text-xs font-mono font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+                            <Wallet className="w-3.5 h-3.5" />
+                            {isDeposit ? 'Tài Khoản Trích Tiền' : 'Tài Khoản Nhận Tiền (Tùy chọn)'}
+                        </span>
+                    }
+                    rules={
+                        isDeposit
+                            ? [{ required: true, message: 'Vui lòng chọn tài khoản trích tiền' }]
+                            : []
+                    }
+                >
+                    <Select
+                        placeholder={isDeposit ? 'Chọn tài khoản nguồn' : 'Chọn tài khoản nhận tiền về (tùy chọn)'}
+                        allowClear={!isDeposit}
+                        loading={isAccountsLoading}
+                        onChange={(val) => setSelectedAccountId(val)}
+                        className="w-full"
+                        options={accountsList.map((acc: any) => ({
+                            value: acc.id,
+                            label: (
+                                <div className="flex items-center justify-between w-full py-0.5">
+                                    <div className="flex items-center gap-2">
+                                        <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
+                                        <span className="font-medium">{acc.account_name || acc.name}</span>
+                                        {(acc.account_number_mask || acc.account_number) && (
+                                            <span className="text-xs text-muted-foreground font-mono">
+                                                ({acc.account_number_mask || acc.account_number})
+                                            </span>
+                                        )}
+                                    </div>
+                                    <span className="font-mono text-xs font-semibold text-primary">
+                                        {formatCurrency(Number(acc.current_balance) || 0)}
+                                    </span>
+                                </div>
+                            ),
+                        }))}
+                    />
+                </Form.Item>
+
+                {/* Account Balance Alert if insufficient for deposit */}
+                {isDeposit && selectedAccount && isInsufficientBalance && (
+                    <Alert
+                        type="error"
+                        showIcon
+                        message="Số dư tài khoản không đủ"
+                        description={`Tài khoản "${selectedAccount.account_name || selectedAccount.name}" hiện chỉ có ${formatCurrency(accountBalance)}, không đủ để nạp ${formatCurrency(amountValue)}.`}
+                        className="mb-4 rounded"
+                    />
+                )}
+
                 <Form.Item
                     name="amount"
                     label={<span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Số Tiền {isDeposit ? 'Nạp' : 'Rút'} (VND)</span>}

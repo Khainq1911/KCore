@@ -229,7 +229,7 @@ func main() {
 
 	// Init Goal Module
 	goalRepo := goalPostgres.NewGoalRepository(db.DB)
-	gUC := goalUsecase.NewGoalUsecase(goalRepo, gmRepo)
+	gUC := goalUsecase.NewGoalUsecase(goalRepo, gmRepo, accRepo)
 	goalHttp.NewGoalHandler(apiV1, gUC)
 
 	r.GET("/ping", func(ctx *gin.Context) {
