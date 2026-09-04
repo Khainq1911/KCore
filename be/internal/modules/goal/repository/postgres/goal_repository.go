@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"personal-life/internal/models"
 	"personal-life/internal/modules/goal/domain"
 
@@ -102,7 +103,6 @@ func (r *goalRepository) SoftDelete(ctx context.Context, id uuid.UUID) error {
 }
 
 // AddFunds atomically updates current_amount and appends a GoalTransaction row.
-// Both writes must succeed or the whole operation rolls back.
 func (r *goalRepository) AddFunds(ctx context.Context, goal *models.Goal, gt *models.GoalTransaction) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		// Update current_amount on the goal
@@ -113,6 +113,78 @@ func (r *goalRepository) AddFunds(ctx context.Context, goal *models.Goal, gt *mo
 		}
 		// Persist the ledger row
 		return tx.Create(gt).Error
+	})
+}
+
+// DepositFunds atomically deducts from account balance, increments goal amount, and logs GoalTransaction & Transaction.
+func (r *goalRepository) DepositFunds(ctx context.Context, goal *models.Goal, gt *models.GoalTransaction, account *models.Account, tx *models.Transaction) error {
+	return r.db.WithContext(ctx).Transaction(func(dbTx *gorm.DB) error {
+		// 1. Deduct from account balance atomically with balance check
+		res := dbTx.Model(&models.Account{}).
+			Where("id = ? AND current_balance >= ?", account.ID, gt.Amount).
+			Update("current_balance", gorm.Expr("current_balance - ?", gt.Amount))
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return errors.New("insufficient account balance: deposit amount exceeds current balance")
+		}
+
+		// 2. Update goal current_amount and completed_at
+		if err := dbTx.Model(goal).
+			Select("CurrentAmount", "CompletedAt", "UpdatedAt").
+			Updates(goal).Error; err != nil {
+			return err
+		}
+
+		// 3. Create GoalTransaction ledger row
+		if err := dbTx.Create(gt).Error; err != nil {
+			return err
+		}
+
+		// 4. Create Transaction record
+		if tx != nil {
+			if err := dbTx.Create(tx).Error; err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
+}
+
+// WithdrawFunds atomically updates goal amount, optionally restores account balance, and logs GoalTransaction & Transaction.
+func (r *goalRepository) WithdrawFunds(ctx context.Context, goal *models.Goal, gt *models.GoalTransaction, account *models.Account, tx *models.Transaction) error {
+	return r.db.WithContext(ctx).Transaction(func(dbTx *gorm.DB) error {
+		// 1. If account is provided, add withdrawn amount to account balance
+		if account != nil {
+			if err := dbTx.Model(&models.Account{}).
+				Where("id = ?", account.ID).
+				Update("current_balance", gorm.Expr("current_balance + ?", gt.Amount)).Error; err != nil {
+				return err
+			}
+		}
+
+		// 2. Update goal current_amount
+		if err := dbTx.Model(goal).
+			Select("CurrentAmount", "CompletedAt", "UpdatedAt").
+			Updates(goal).Error; err != nil {
+			return err
+		}
+
+		// 3. Create GoalTransaction ledger row
+		if err := dbTx.Create(gt).Error; err != nil {
+			return err
+		}
+
+		// 4. Create Transaction record if provided
+		if tx != nil {
+			if err := dbTx.Create(tx).Error; err != nil {
+				return err
+			}
+		}
+
+		return nil
 	})
 }
 

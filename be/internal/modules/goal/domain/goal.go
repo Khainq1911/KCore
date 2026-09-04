@@ -90,9 +90,10 @@ type PaginatedGoalResponseDTO struct {
 // ─── Goal Transaction DTOs ───────────────────────────────────
 
 type GoalFundRequestDTO struct {
-	Amount int64  `json:"amount" binding:"required,min=1"`
-	Note   string `json:"note"`
-	Date   string `json:"date"` // YYYY-MM-DD, defaults to today
+	Amount    int64      `json:"amount" binding:"required,min=1"`
+	AccountID *uuid.UUID `json:"account_id"`
+	Note      string     `json:"note"`
+	Date      string     `json:"date"` // YYYY-MM-DD, defaults to today
 }
 
 type GoalTransactionResponseDTO struct {
@@ -128,6 +129,8 @@ type GoalRepository interface {
 	Update(ctx context.Context, goal *models.Goal) error
 	SoftDelete(ctx context.Context, id uuid.UUID) error
 	AddFunds(ctx context.Context, goal *models.Goal, gt *models.GoalTransaction) error
+	DepositFunds(ctx context.Context, goal *models.Goal, gt *models.GoalTransaction, account *models.Account, tx *models.Transaction) error
+	WithdrawFunds(ctx context.Context, goal *models.Goal, gt *models.GoalTransaction, account *models.Account, tx *models.Transaction) error
 	GetTransactions(ctx context.Context, goalID uuid.UUID, filter *GoalTransactionFilterDTO) ([]models.GoalTransaction, int64, error)
 }
 

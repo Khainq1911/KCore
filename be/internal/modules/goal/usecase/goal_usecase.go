@@ -3,7 +3,9 @@ package usecase
 import (
 	"context"
 	"errors"
+	"fmt"
 	"personal-life/internal/models"
+	accountDomain "personal-life/internal/modules/account/domain"
 	"personal-life/internal/modules/goal/domain"
 	"personal-life/internal/modules/goal/mapper"
 	groupMemberDomain "personal-life/internal/modules/group_member/domain"
@@ -15,12 +17,18 @@ import (
 type goalUsecase struct {
 	goalRepo        domain.GoalRepository
 	groupMemberRepo groupMemberDomain.GroupMemberRepository
+	accountRepo     accountDomain.AccountRepository
 }
 
-func NewGoalUsecase(goalRepo domain.GoalRepository, groupMemberRepo groupMemberDomain.GroupMemberRepository) domain.GoalUsecase {
+func NewGoalUsecase(
+	goalRepo domain.GoalRepository,
+	groupMemberRepo groupMemberDomain.GroupMemberRepository,
+	accountRepo accountDomain.AccountRepository,
+) domain.GoalUsecase {
 	return &goalUsecase{
 		goalRepo:        goalRepo,
 		groupMemberRepo: groupMemberRepo,
+		accountRepo:     accountRepo,
 	}
 }
 
@@ -149,14 +157,10 @@ func (u *goalUsecase) DeleteGoal(ctx context.Context, id uuid.UUID, currentUserI
 }
 
 func (u *goalUsecase) Deposit(ctx context.Context, id uuid.UUID, req *domain.GoalFundRequestDTO, currentUserID uuid.UUID) (*domain.GoalTransactionResponseDTO, error) {
-	return u.applyFunds(ctx, id, req, currentUserID, models.GoalTransactionTypeDeposit)
-}
+	if req.AccountID == nil || *req.AccountID == uuid.Nil {
+		return nil, errors.New("account_id is required for deposit")
+	}
 
-func (u *goalUsecase) Withdraw(ctx context.Context, id uuid.UUID, req *domain.GoalFundRequestDTO, currentUserID uuid.UUID) (*domain.GoalTransactionResponseDTO, error) {
-	return u.applyFunds(ctx, id, req, currentUserID, models.GoalTransactionTypeWithdraw)
-}
-
-func (u *goalUsecase) applyFunds(ctx context.Context, id uuid.UUID, req *domain.GoalFundRequestDTO, currentUserID uuid.UUID, txType models.GoalTransactionType) (*domain.GoalTransactionResponseDTO, error) {
 	goal, err := u.goalRepo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -165,17 +169,18 @@ func (u *goalUsecase) applyFunds(ctx context.Context, id uuid.UUID, req *domain.
 		return nil, err
 	}
 
-	if txType == models.GoalTransactionTypeWithdraw {
-		if goal.CurrentAmount < req.Amount {
-			return nil, errors.New("insufficient goal balance for withdrawal")
-		}
-		goal.CurrentAmount -= req.Amount
-	} else {
-		goal.CurrentAmount += req.Amount
-		if goal.CurrentAmount >= goal.TargetAmount {
-			now := time.Now()
-			goal.CompletedAt = &now
-		}
+	account, err := u.accountRepo.GetByID(ctx, *req.AccountID)
+	if err != nil || account == nil {
+		return nil, errors.New("account not found")
+	}
+	if account.UserID != currentUserID {
+		return nil, errors.New("selected account does not belong to you")
+	}
+	if !account.IsActive {
+		return nil, errors.New("selected account is not active")
+	}
+	if account.CurrentBalance < req.Amount {
+		return nil, errors.New("insufficient account balance: deposit amount exceeds current balance")
 	}
 
 	txDate := time.Now()
@@ -185,9 +190,16 @@ func (u *goalUsecase) applyFunds(ctx context.Context, id uuid.UUID, req *domain.
 		}
 	}
 
+	goal.CurrentAmount += req.Amount
+	if goal.CurrentAmount >= goal.TargetAmount && goal.CompletedAt == nil {
+		now := time.Now()
+		goal.CompletedAt = &now
+	}
+
 	gt := &models.GoalTransaction{
+		ID:              uuid.New(),
 		GoalID:          goal.ID,
-		Type:            txType,
+		Type:            models.GoalTransactionTypeDeposit,
 		Amount:          req.Amount,
 		BalanceAfter:    goal.CurrentAmount,
 		TransactionDate: txDate,
@@ -195,7 +207,114 @@ func (u *goalUsecase) applyFunds(ctx context.Context, id uuid.UUID, req *domain.
 		CreatedBy:       currentUserID,
 	}
 
-	if err := u.goalRepo.AddFunds(ctx, goal, gt); err != nil {
+	txName := fmt.Sprintf("Nạp mục tiêu: %s", goal.Name)
+	if req.Note != "" {
+		txName = req.Note
+	}
+
+	tx := &models.Transaction{
+		ID:              uuid.New(),
+		Name:            txName,
+		Code:            models.GenerateTransactionCode(),
+		OwnerType:       goal.OwnerType,
+		UserID:          goal.UserID,
+		GroupID:         goal.GroupID,
+		AccountID:       &account.ID,
+		Type:            models.TransactionTypeGoalDeposit,
+		Amount:          req.Amount,
+		Currency:        account.Currency,
+		TransactionDate: txDate,
+		Status:          models.TransactionStatusCompleted,
+		Description:     req.Note,
+		CreatedBy:       currentUserID,
+	}
+	if tx.Currency == "" {
+		tx.Currency = "VND"
+	}
+
+	if err := u.goalRepo.DepositFunds(ctx, goal, gt, account, tx); err != nil {
+		return nil, err
+	}
+
+	return mapper.ToGoalTransactionResponse(gt), nil
+}
+
+func (u *goalUsecase) Withdraw(ctx context.Context, id uuid.UUID, req *domain.GoalFundRequestDTO, currentUserID uuid.UUID) (*domain.GoalTransactionResponseDTO, error) {
+	goal, err := u.goalRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := u.assertAccess(ctx, goal, currentUserID); err != nil {
+		return nil, err
+	}
+
+	if goal.CurrentAmount < req.Amount {
+		return nil, errors.New("insufficient goal balance for withdrawal")
+	}
+
+	goal.CurrentAmount -= req.Amount
+
+	txDate := time.Now()
+	if req.Date != "" {
+		if t, err := time.Parse("2006-01-02", req.Date); err == nil {
+			txDate = t
+		}
+	}
+
+	gt := &models.GoalTransaction{
+		ID:              uuid.New(),
+		GoalID:          goal.ID,
+		Type:            models.GoalTransactionTypeWithdraw,
+		Amount:          req.Amount,
+		BalanceAfter:    goal.CurrentAmount,
+		TransactionDate: txDate,
+		Note:            req.Note,
+		CreatedBy:       currentUserID,
+	}
+
+	var account *models.Account
+	var tx *models.Transaction
+
+	if req.AccountID != nil && *req.AccountID != uuid.Nil {
+		acc, err := u.accountRepo.GetByID(ctx, *req.AccountID)
+		if err != nil || acc == nil {
+			return nil, errors.New("account not found")
+		}
+		if acc.UserID != currentUserID {
+			return nil, errors.New("selected account does not belong to you")
+		}
+		if !acc.IsActive {
+			return nil, errors.New("selected account is not active")
+		}
+		account = acc
+
+		txName := fmt.Sprintf("Rút tiền từ mục tiêu: %s", goal.Name)
+		if req.Note != "" {
+			txName = req.Note
+		}
+
+		tx = &models.Transaction{
+			ID:              uuid.New(),
+			Name:            txName,
+			Code:            models.GenerateTransactionCode(),
+			OwnerType:       goal.OwnerType,
+			UserID:          goal.UserID,
+			GroupID:         goal.GroupID,
+			AccountID:       &account.ID,
+			Type:            models.TransactionTypeIncome,
+			Amount:          req.Amount,
+			Currency:        account.Currency,
+			TransactionDate: txDate,
+			Status:          models.TransactionStatusCompleted,
+			Description:     req.Note,
+			CreatedBy:       currentUserID,
+		}
+		if tx.Currency == "" {
+			tx.Currency = "VND"
+		}
+	}
+
+	if err := u.goalRepo.WithdrawFunds(ctx, goal, gt, account, tx); err != nil {
 		return nil, err
 	}
 
