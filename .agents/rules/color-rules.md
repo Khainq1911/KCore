@@ -3,87 +3,78 @@ trigger: always_on
 ---
 
 
-# 🎨 Hệ Thống Giao Diện & Quy Tắc Sử Dụng (Lumina Theme)
+# 🎨 Hệ Thống Giao Diện & Quy Tắc Sử Dụng (Stitch Emerald Theme)
 
-Dựa trên nguyên tắc thiết kế **Modern Minimalism with a High-Energy edge**, hệ thống giao diện này được xây dựng cho ứng dụng tài chính, kết hợp sự nghiêm túc, chuyên nghiệp với năng lượng tích cực của sự phát triển tài sản. Phong cách "Tech-Forward" nhấn mạnh việc sử dụng không gian rộng rãi, typography chuẩn xác, và các trạng thái tương tác tinh tế.
+Dựa trên nguyên tắc thiết kế **Modern Fintech Minimalism with a High-Energy edge**, hệ thống giao diện này được xây dựng cho ứng dụng tài chính cá nhân và quản lý nhóm, kết hợp sự nghiêm túc, an tâm và chuyên nghiệp của tông màu xanh ngọc (Emerald Green `#16A34A`) trên nền Slate hiện đại (`#F8FAFC`).
 
 ---
 
 ## 1. Color Tokens (CSS Variables — globals.css)
 
-### Surface & Background (Tonal Layers)
+### Surface & Background (Tonal Layers - Slate)
 
 | CSS Variable | Giá trị | Mục đích |
 | :--- | :--- | :--- |
-| `--background` | `#F9F9FF` | **Level 0** — Nền chính app. Giảm chói so với trắng tinh. |
+| `--background` | `#F8FAFC` | **Level 0** — Nền chính app (Slate-50). Giảm chói so với trắng tinh. |
 | `--surface-container-lowest` | `#FFFFFF` | **Level 1** — Card, elevated container |
-| `--surface-container-low` | `#F0F3FF` | Sidebar accent, surface phụ |
-| `--surface-container` | `#E7EEFE` | Muted bg, chips |
-| `--surface-container-high` | `#E2E8F8` | Input background |
-| `--surface-container-highest` | `#DCE2F3` | Container dày nhất |
-| `--on-surface` | `#151C27` | Màu chữ chính (Deep Charcoal) |
-| `--on-surface-variant` | `#424939` | Chữ phụ / metadata |
-| `--surface-dim` | `#D3DAEA` | Divider, surface mờ |
-| `--outline` | `#737A67` | Viền khi focus |
-| `--outline-variant` | `#C2C9B4` | Viền mềm, divider |
+| `--surface-container-low` | `#F0FDF4` | Tab container active, surface phụ nhẹ |
+| `--surface-container` | `#F1F5F9` | Muted bg, chips, container xám nhẹ |
+| `--surface-container-high` | `#E2E8F0` | Input border, elevated surface |
+| `--surface-container-highest` | `#F8FAFC` | Input background |
+| `--on-surface` | `#0F172A` | Màu chữ chính (Slate-900) |
+| `--on-surface-variant` | `#475569` | Chữ phụ / metadata (Slate-600) |
+| `--surface-dim` | `#F1F5F9` | Divider, surface mờ |
+| `--outline` | `#CBD5E1` | Viền khi focus / hover |
+| `--outline-variant` | `#E2E8F0` | Viền mềm chuẩn (Slate-200), divider |
 
-### Primary Colors
+### Primary Colors (Brand Emerald)
 
-> ⚠️ **QUAN TRỌNG:**
-> - `--primary` = `#3E6A00` (Deep Lime) → dùng cho **text links, brand accents**
-> - `--primary-container` = `#8BC34A` (Brand Lime) → dùng cho **tất cả CTA buttons, highlights, focus ring**
-> - **KHÔNG** dùng `bg-primary` cho nút bấm vì nó là màu tối `#3E6A00`
-> - **LUÔN** dùng `bg-primary-container` hoặc `bg-accent` cho Brand Lime `#8BC34A`
+> 💡 **QUY TẮC SỬ DỤNG:**
+> - `--primary` = `#16A34A` (Brand Emerald-600) → dùng cho **nút CTA chính, text links, brand accents, biểu tượng ₫**
+> - `--primary-container` = `#16A34A` → dùng cho **CTA buttons, highlights**
+> - `--on-primary` / `--on-primary-container` = `#FFFFFF` (Text trắng tương phản cao trên nút bấm)
+> - `--ring` = `#22C55E` (Brand-500) → focus ring & pulse indicator
 
 | CSS Variable | Giá trị | Mục đích |
 | :--- | :--- | :--- |
-| `--primary` | `#3E6A00` | Deep Lime — text links, brand authority |
-| `--on-primary` | `#FFFFFF` | Text trên primary surface |
-| `--primary-container` | `#8BC34A` | **Brand Lime — CTA buttons, highlights** |
-| `--on-primary-container` | `#2D4E00` | Text trên Brand Lime |
-| `--inverse-primary` | `#9ED75B` | Lime trên nền tối |
-| `--primary-fixed` | `#B9F474` | Lime nhạt — decoration, chart fill |
-| `--primary-fixed-dim` | `#9ED75B` | Mid-light lime |
+| `--primary` | `#16A34A` | Brand Emerald — CTA buttons, text links, brand authority |
+| `--on-primary` | `#FFFFFF` | Text trắng trên primary surface |
+| `--primary-container` | `#16A34A` | **Brand Emerald — CTA buttons, highlights** |
+| `--on-primary-container` | `#FFFFFF` | Text trắng trên Brand Emerald Button |
+| `--primary-hover` | `#15803D` | Hover state của nút bấm chính |
+| `--inverse-primary` | `#22C55E` | Emerald sáng trên nền tối / Pulse dot |
+| `--primary-fixed` | `#DCFCE7` | Emerald nhạt — badge, chip |
+| `--primary-fixed-dim` | `#BBF7D0` | Mid-light emerald |
 
 ### Secondary, Tertiary, Error
 
 | CSS Variable | Giá trị | Mục đích |
 | :--- | :--- | :--- |
-| `--secondary` | `#5D5E61` | Neutral charcoal — text phụ, icon |
-| `--secondary-container` | `#E2E2E5` | Chip / tag background |
-| `--on-secondary-container` | `#636467` | Text trong secondary container |
-| `--tertiary` | `#5B5F5C` | Accent thứ ba |
-| `--tertiary-container` | `#B0B4AF` | Tertiary chip background |
-| `--error` | `#BA1A1A` | Lỗi — cần chú ý ngay |
+| `--secondary` | `#64748B` | Slate neutral — text phụ, icon |
+| `--secondary-container` | `#F1F5F9` | Chip / tag background |
+| `--on-secondary-container` | `#334155` | Text trong secondary container |
+| `--tertiary` | `#0EA5E9` | Sky blue accent |
+| `--tertiary-container` | `#E0F2FE` | Blue chip container |
+| `--error` | `#E11D48` | Lỗi / Xóa (Rose-600) |
 | `--on-error` | `#FFFFFF` | Text trên error |
-| `--error-container` | `#FFDAD6` | Error background nhẹ |
+| `--error-container` | `#FFF1F2` | Error background nhẹ |
 
 ### Shadcn / Tailwind Aliases
 
 | Alias | Maps to | Giá trị thực |
 | :--- | :--- | :--- |
-| `--foreground` | `--on-surface` | `#151C27` |
+| `--foreground` | `--on-surface` | `#0F172A` |
 | `--card` | `--surface-container-lowest` | `#FFFFFF` |
-| `--card-foreground` | `--on-surface` | `#151C27` |
+| `--card-foreground` | `--on-surface` | `#0F172A` |
 | `--popover` | `--surface-container-lowest` | `#FFFFFF` |
-| `--muted` | `--surface-container` | `#E7EEFE` |
-| `--muted-foreground` | `--on-surface-variant` | `#424939` |
-| `--accent` | `--primary-container` | `#8BC34A` (Brand Lime) |
-| `--accent-foreground` | `--on-primary-container` | `#2D4E00` |
-| `--destructive` | `--error` | `#BA1A1A` |
-| `--border` | `--outline-variant` | `#C2C9B4` |
-| `--input` | `--surface-container-highest` | `#DCE2F3` |
-| `--ring` | `--primary-container` | `#8BC34A` (Brand Lime focus ring) |
-
-### Utility / Legacy
-
-| CSS Variable | Giá trị | Mục đích |
-| :--- | :--- | :--- |
-| `--success` | `#4CAF50` | Chỉ số tích cực, tăng trưởng |
-| `--warning` | `#FFB74D` | Cảnh báo, pending |
-| `--expense` | → `--error` | Dữ liệu chi tiêu âm |
-| `--line` | → `--outline-variant` | Legacy divider alias |
-| `--text` / `--ink` | → `--on-surface` | Legacy text alias |
+| `--muted` | `--surface-container` | `#F1F5F9` |
+| `--muted-foreground` | `--on-surface-variant` | `#64748B` |
+| `--accent` | `--primary-container` | `#16A34A` (Brand Emerald) |
+| `--accent-foreground` | `--on-primary-container` | `#FFFFFF` |
+| `--destructive` | `--error` | `#E11D48` |
+| `--border` | `--outline-variant` | `#E2E8F0` |
+| `--input` | `--surface-container-highest` | `#F8FAFC` |
+| `--ring` | `--ring` | `#22C55E` |
 
 ---
 
@@ -91,16 +82,15 @@ Dựa trên nguyên tắc thiết kế **Modern Minimalism with a High-Energy ed
 
 | Muốn gì | Class Tailwind | Màu thực |
 | :--- | :--- | :--- |
-| App background | `bg-background` | `#F9F9FF` |
+| App background | `bg-background` | `#F8FAFC` |
 | Card / white surface | `bg-card` hoặc `bg-surface-container-lowest` | `#FFFFFF` |
-| **CTA button bg (Brand Lime)** | `bg-primary-container` hoặc `bg-accent` | `#8BC34A` |
-| Brand Lime text | `text-primary-container` hoặc `text-accent` | `#8BC34A` |
-| Deep lime text / link | `text-primary` | `#3E6A00` |
-| Chữ chính | `text-foreground` hoặc `text-on-surface` | `#151C27` |
-| Chữ phụ / metadata | `text-muted-foreground` hoặc `text-on-surface-variant` | `#424939` |
-| Viền nhẹ | `border-border` hoặc `border-outline-variant` | `#C2C9B4` |
-| Focus ring | `ring-ring` | `#8BC34A` |
-| Error | `bg-destructive` / `text-destructive` | `#BA1A1A` |
+| **CTA button bg (Brand Emerald)** | `bg-primary-container` hoặc `bg-primary` | `#16A34A` |
+| Brand Emerald text / icon | `text-primary` hoặc `text-emerald-600` | `#16A34A` |
+| Chữ chính | `text-foreground` hoặc `text-on-surface` | `#0F172A` |
+| Chữ phụ / metadata | `text-muted-foreground` hoặc `text-on-surface-variant` | `#475569` |
+| Viền nhẹ tiêu chuẩn | `border-border` hoặc `border-outline-variant` | `#E2E8F0` |
+| Focus ring | `ring-ring` | `#22C55E` |
+| Error / Destructive | `bg-destructive` / `text-destructive` | `#E11D48` |
 
 ---
 
@@ -108,9 +98,9 @@ Dựa trên nguyên tắc thiết kế **Modern Minimalism with a High-Energy ed
 
 | Level | Surface | Shadow | Dùng cho |
 | :--- | :--- | :--- | :--- |
-| **0 — Background** | `#F9F9FF` | Không | Nền app |
+| **0 — Background** | `#F8FAFC` | Không | Nền app |
 | **1 — Cards** | `#FFFFFF` | 12% opacity, 16px blur | Cards, metric groups |
-| **2 — Modals** | `#FFFFFF` | 18% opacity, 32px blur + 1px border `#E5E7EB` | Modal, Dropdown, Popover |
+| **2 — Modals** | `#FFFFFF` | 18% opacity, 32px blur + 1px border `#E2E8F0` | Modal, Dropdown, Popover |
 
 > [!TIP]
 > **Quy tắc khoảng trắng:** Tránh lạm dụng đường kẻ chia cắt (dividers). Thay vào đó, dùng white space để tách biệt các nhóm dữ liệu.
@@ -121,10 +111,10 @@ Dựa trên nguyên tắc thiết kế **Modern Minimalism with a High-Energy ed
 
 | Component | Background | Text | Ghi chú |
 | :--- | :--- | :--- | :--- |
-| **Primary Button** | `bg-primary-container` = `#8BC34A` | `text-on-primary-container` = `#2D4E00` | CTA chính. Không dùng cho mảng nền lớn. |
-| **Secondary Button** | Transparent + viền `#8BC34A` 1.5px | Tùy ngữ cảnh | Hành động thứ cấp |
-| **Ghost Button** | Transparent | `text-on-surface-variant` → hover: `text-accent` | Nút ẩn |
-| **Destructive** | `bg-destructive` = `#BA1A1A` | `text-on-error` = `#FFFFFF` | Xóa / hủy |
+| **Primary Button** | `bg-primary-container` = `#16A34A` | `text-on-primary` = `#FFFFFF` | CTA chính. Không dùng cho mảng nền lớn. |
+| **Secondary Button** | Transparent + viền `#CBD5E1` | `text-foreground` | Hành động thứ cấp |
+| **Ghost Button** | Transparent | `text-muted-foreground` → hover: `text-primary` | Nút ẩn |
+| **Destructive** | `bg-destructive` = `#E11D48` | `text-on-error` = `#FFFFFF` | Xóa / hủy |
 
 *Lưu ý tương tác:*
 - **Không** dùng `box-shadow` trên buttons

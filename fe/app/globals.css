@@ -4,90 +4,78 @@
 
 :root {
     /* ============================================================
-     * Lumina Design System — Color Tokens
-     * Brand: Modern Minimalism with High-Energy edge
-     * Primary action: Brand Lime (#8BC34A via primary-container)
+     * Lumina Design System — Color Tokens (Stitch Emerald Edition)
+     * Brand: Modern Fintech Minimalism with High-Energy edge
+     * Primary action: Brand Emerald Green (#16A34A)
      * ============================================================ */
 
-    /* Surface & Background hierarchy (Tonal Layers) */
-    /* bg-background: Level 0 — Nền chính app. Giảm chói so với trắng tinh. */
-    --background: #F9F9FF;
-    --surface: #F9F9FF;
-    --surface-dim: #D3DAEA;
-    --surface-bright: #F9F9FF;
-    /* bg-surface-container-lowest / bg-card: Level 1 — Card, elevated container */
+    /* Surface & Background hierarchy (Tonal Layers - Slate) */
+    /* bg-background: Level 0 — Nền chính app (#F8FAFC). Giảm chói, êm mắt. */
+    --background: #F8FAFC;
+    --surface: #F8FAFC;
+    --surface-dim: #F1F5F9;
+    --surface-bright: #FFFFFF;
+    /* bg-surface-container-lowest / bg-card: Level 1 — Card, elevated container (#FFFFFF) */
     --surface-container-lowest: #FFFFFF;
-    /* bg-surface-container-low: Sidebar accent, surface phụ */
-    --surface-container-low: #F0F3FF;
-    /* bg-surface-container / bg-muted: Muted bg, chips */
-    --surface-container: #E7EEFE;
-    --surface-container-high: #E2E8F8;
+    /* bg-surface-container-low: Accent nhẹ, tab container (#F0FDF4) */
+    --surface-container-low: #F0FDF4;
+    /* bg-surface-container / bg-muted: Muted bg, chips (#F1F5F9) */
+    --surface-container: #F1F5F9;
+    --surface-container-high: #E2E8F0;
     /* bg-surface-container-highest / bg-input: Input background */
-    --surface-container-highest: #DCE2F3;
-    /* text-on-surface / text-foreground: Màu chữ chính (Deep Charcoal) */
-    --on-surface: #151C27;
-    /* text-on-surface-variant / text-muted-foreground: Chữ phụ / metadata */
-    --on-surface-variant: #424939;
-    --inverse-surface: #2A313D;
-    --inverse-on-surface: #EBF1FF;
+    --surface-container-highest: #F8FAFC;
+    /* text-on-surface / text-foreground: Màu chữ chính (Slate-900: #0F172A) */
+    --on-surface: #0F172A;
+    /* text-on-surface-variant / text-muted-foreground: Chữ phụ / metadata (Slate-600: #475569) */
+    --on-surface-variant: #475569;
+    --inverse-surface: #1E293B;
+    --inverse-on-surface: #F8FAFC;
 
-    /* Outline */
-    /* border-outline: Viền khi focus */
-    --outline: #737A67;
-    /* border-outline-variant / border-border: Viền mềm, divider */
-    --outline-variant: #C2C9B4;
+    /* Outline & Borders */
+    /* border-outline: Viền khi focus / hover (#CBD5E1) */
+    --outline: #CBD5E1;
+    /* border-outline-variant / border-border: Viền mềm tiêu chuẩn (#E2E8F0) */
+    --outline-variant: #E2E8F0;
 
-    /* Primary — deep lime (brand authority) */
-    /* ⚠️ QUAN TRỌNG: text-primary dùng cho text links, brand authority. KHÔNG dùng bg-primary cho nút bấm vì màu này rất tối */
-    --primary: #3E6A00;
-    /* text-on-primary / text-primary-foreground: Text trên nền primary surface */
+    /* Primary — Emerald Green (#16A34A) */
+    --primary: #16A34A;
     --on-primary: #FFFFFF;
-    /* bg-primary-container / bg-accent: Brand Lime — TẤT CẢ CTA buttons, highlights, focus ring */
-    --primary-container: #8BC34A;
-    /* text-on-primary-container / text-accent-foreground: Text nằm trên nền Brand Lime (nút bấm) */
-    --on-primary-container: #2D4E00;
-    /* bg-inverse-primary: Lime trên nền tối */
-    --inverse-primary: #9ED75B;
-    --surface-tint: #3E6A00;
-    /* bg-primary-fixed: Lime nhạt — decoration, chart fill */
-    --primary-fixed: #B9F474;
-    --primary-fixed-dim: #9ED75B;
-    --on-primary-fixed: #0F2000;
-    --on-primary-fixed-variant: #2E4F00;
+    --primary-container: #16A34A;
+    --on-primary-container: #FFFFFF;
+    --primary-hover: #15803D;
+    --primary-active: #166534;
+    --inverse-primary: #22C55E;
+    --surface-tint: #16A34A;
+    --primary-fixed: #DCFCE7;
+    --primary-fixed-dim: #BBF7D0;
+    --on-primary-fixed: #166534;
+    --on-primary-fixed-variant: #15803D;
 
-    /* Secondary — neutral charcoal */
-    /* text-secondary: Neutral charcoal — text phụ, icon */
-    --secondary: #5D5E61;
+    /* Secondary — Slate neutral */
+    --secondary: #64748B;
     --on-secondary: #FFFFFF;
-    /* bg-secondary-container: Chip / tag background */
-    --secondary-container: #E2E2E5;
-    /* text-on-secondary-container: Text trong secondary container */
-    --on-secondary-container: #636467;
-    --secondary-fixed: #E2E2E5;
-    --secondary-fixed-dim: #C6C6C9;
-    --on-secondary-fixed: #1A1C1E;
-    --on-secondary-fixed-variant: #454749;
+    --secondary-container: #F1F5F9;
+    --on-secondary-container: #334155;
+    --secondary-fixed: #E2E8F0;
+    --secondary-fixed-dim: #CBD5E1;
+    --on-secondary-fixed: #0F172A;
+    --on-secondary-fixed-variant: #475569;
 
-    /* Tertiary */
-    /* text-tertiary: Accent thứ ba */
-    --tertiary: #5B5F5C;
+    /* Tertiary / Accents */
+    --tertiary: #0EA5E9;
     --on-tertiary: #FFFFFF;
-    /* bg-tertiary-container: Tertiary chip background */
-    --tertiary-container: #B0B4AF;
-    --on-tertiary-container: #424643;
-    --tertiary-fixed: #E0E3DF;
-    --tertiary-fixed-dim: #C4C7C3;
-    --on-tertiary-fixed: #191C1A;
-    --on-tertiary-fixed-variant: #444844;
+    --tertiary-container: #E0F2FE;
+    --on-tertiary-container: #0369A1;
+    --tertiary-fixed: #E0F2FE;
+    --tertiary-fixed-dim: #BAE6FD;
+    --on-tertiary-fixed: #0C4A6E;
+    --on-tertiary-fixed-variant: #0284C7;
 
-    /* Error */
-    /* bg-error / bg-destructive: Lỗi — cần chú ý ngay */
-    --error: #BA1A1A;
-    /* text-on-error / text-destructive-foreground: Text trên nền error */
+    /* Error & Destructive */
+    --error: #E11D48;
     --on-error: #FFFFFF;
-    /* bg-error-container: Error background nhẹ */
-    --error-container: #FFDAD6;
-    --on-error-container: #93000A;
+    --error-container: #FFF1F2;
+    --on-error-container: #9F1239;
 
     /* ---- Shadcn / Tailwind compatibility aliases ---- */
     --foreground: var(--on-surface);
@@ -100,61 +88,48 @@
     --muted: var(--surface-container);
     --muted-foreground: var(--on-surface-variant);
     --accent: var(--primary-container);
-    /* Brand Lime */
     --accent-foreground: var(--on-primary-container);
     --destructive: var(--error);
     --destructive-foreground: var(--on-error);
     --border: var(--outline-variant);
     --input: var(--surface-container-highest);
-    --ring: var(--primary-container);
-    /* Brand Lime focus ring */
+    --ring: #22C55E;
 
-    /* ---- Legacy tokens (keep for landing page components) ---- */
-    --surface-variant: #DCE2F3;
+    /* ---- Legacy tokens ---- */
+    --surface-variant: #F1F5F9;
     --container: var(--surface-container);
     --container-low: var(--surface-container-low);
     --text: var(--on-surface);
     --ink: var(--on-surface);
     --line: var(--outline-variant);
-    --success: #4CAF50;
-    --warning: #FFB74D;
+    --success: #16A34A;
+    --warning: #F59E0B;
     --expense: var(--error);
 
     /* ---- Chart colors ---- */
-    --chart-1: #8BC34A;
-    /* Brand Lime */
-    --chart-2: #9ED75B;
-    /* inverse-primary */
-    --chart-3: #B9F474;
-    /* primary-fixed */
-    --chart-4: #FFB74D;
-    /* warning */
-    --chart-5: #BA1A1A;
-    /* error */
+    --chart-1: #16A34A;
+    --chart-2: #22C55E;
+    --chart-3: #86EFAC;
+    --chart-4: #F59E0B;
+    --chart-5: #E11D48;
 
-    /* ---- Radius scale (Lumina spec) ---- */
+    /* ---- Radius scale ---- */
     --radius-sm: 0.25rem;
-    /* 4px  */
     --radius: 0.5rem;
-    /* 8px  — buttons, inputs */
     --radius-md: 0.75rem;
-    /* 12px */
     --radius-lg: 1rem;
-    /* 16px — cards, containers */
     --radius-xl: 1.5rem;
-    /* 24px — chips, tags */
     --radius-full: 9999px;
 
-    /* ---- Sidebar (Lumina-aligned) ---- */
+    /* ---- Sidebar ---- */
     --sidebar: var(--surface-container-lowest);
     --sidebar-foreground: var(--on-surface);
     --sidebar-primary: var(--primary-container);
-    /* Brand Lime */
     --sidebar-primary-foreground: var(--on-primary-container);
     --sidebar-accent: var(--surface-container-low);
     --sidebar-accent-foreground: var(--on-surface);
     --sidebar-border: var(--outline-variant);
-    --sidebar-ring: var(--primary-container);
+    --sidebar-ring: var(--ring);
 }
 
 * {
@@ -181,9 +156,49 @@ button {
     cursor: pointer;
 }
 
-
 a {
     text-decoration: none;
+}
+
+/* ── Global Button Transitions & Unified Hover System ── */
+button,
+.ant-btn {
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:active:not(:disabled),
+.ant-btn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+/* Primary buttons hover */
+.ant-btn-primary:not(:disabled):hover,
+.bg-primary:not(:disabled):hover,
+.bg-primary-container:not(:disabled):hover {
+    background-color: var(--primary-hover, #15803D) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25) !important;
+}
+
+/* Secondary / Default outline buttons hover */
+.ant-btn-default:not(.ant-btn-dangerous):not(:disabled):hover {
+    border-color: var(--primary, #16A34A) !important;
+    color: var(--primary, #16A34A) !important;
+    background-color: var(--surface-container-low, #F0FDF4) !important;
+}
+
+/* Danger / Destructive buttons hover */
+.ant-btn-dangerous:not(:disabled):hover,
+.bg-destructive:not(:disabled):hover {
+    background-color: #BE123C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.2) !important;
+}
+
+/* Text / Ghost buttons hover */
+.ant-btn-text:not(:disabled):hover {
+    background-color: var(--surface-container-low, #F0FDF4) !important;
+    color: var(--primary, #16A34A) !important;
 }
 
 /* ── Antd Menu: override selected & hover colors (static CSS to avoid CSS-in-JS delay) ── */
