@@ -52,8 +52,8 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
 
         return {
           key: item.name,
-          icon: Icon ? createElement(Icon, { className: `w-5 h-5 ${isParentActive ? '!text-primary-container' : ''}` }) : undefined,
-          label: <span className={isParentActive ? "!text-primary-container" : ""}>{item.name}</span>,
+          icon: Icon ? createElement(Icon, { className: `w-5 h-5 ${isParentActive ? '!text-primary font-semibold' : ''}` }) : undefined,
+          label: <span className={isParentActive ? "!text-primary font-semibold" : ""}>{item.name}</span>,
           children: item.child.map(child => ({
             key: child.path,
             label: <Link href={child.path}>{child.name}</Link>,
@@ -78,10 +78,10 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
 
   const sidebarContent = (isMobile: boolean) => (
     <>
-      <div className="h-20 flex items-center justify-center px-4 border-b border-outline-variant/30">
-        <div className="font-semibold text-lg tracking-tight flex items-center justify-center overflow-hidden w-full">
-          <span className="flex items-center justify-center w-6 h-6 text-[10px] rounded-md bg-gradient-to-br from-secondary to-primary shadow-sm mr-2 text-primary-foreground flex-shrink-0">K</span>
-          {(!collapsed || isMobile) && <span className="truncate">Digital Life</span>}
+      <div className="h-20 flex items-center justify-center px-4 border-b border-slate-200/70">
+        <div className="font-bold text-lg tracking-tight flex items-center justify-center overflow-hidden w-full text-slate-900">
+          <span className="flex items-center justify-center w-7 h-7 text-xs font-extrabold rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-xs mr-2.5 text-white flex-shrink-0">K</span>
+          {(!collapsed || isMobile) && <span className="truncate font-bold">Digital Life</span>}
         </div>
       </div>
 
@@ -91,13 +91,14 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
             theme={{
               components: {
                 Menu: {
-                  itemSelectedBg: '#8BC34A',         // Brand Lime background
-                  itemSelectedColor: '#FFFFFF',       // white text on Brand Lime
-                  itemColor: '#424939',               // on-surface-variant
-                  itemHoverColor: '#151C27',          // on-surface
-                  itemHoverBg: '#F0F3FF',             // surface-container-low
+                  itemSelectedBg: '#16A34A',         // Brand Emerald (#16A34A)
+                  itemSelectedColor: '#FFFFFF',      // Text trắng trên nền Emerald
+                  itemColor: '#475569',              // Slate-600
+                  itemHoverColor: '#0F172A',         // Slate-900
+                  itemHoverBg: '#F0FDF4',            // Emerald-50
                   subMenuItemBg: 'transparent',
-                  itemActiveBg: '#8BC34A',
+                  itemActiveBg: '#15803D',
+                  itemBorderRadius: 8,
                 },
               },
             }}
@@ -118,10 +119,10 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
           </ConfigProvider>
         </div>
 
-        <div className="p-4 border-t border-outline-variant/30">
+        <div className="p-4 border-t border-slate-200/70">
           <button
             onClick={logout}
-            className="flex items-center justify-center w-full gap-2 text-slate-500 hover:bg-destructive/10 hover:text-destructive h-10 rounded-lg transition-colors font-medium"
+            className="flex items-center justify-center w-full gap-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600 h-10 rounded-xl transition-colors font-medium active:scale-95"
           >
             <LogOut className="w-5 h-5" />
             {(!collapsed || isMobile) && <span>Đăng xuất</span>}
@@ -140,7 +141,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
         onCollapse={(value) => setCollapsed(value)}
         width={260}
         theme="light"
-        className="hidden md:block border-r border-outline-variant/30 !bg-surface-container-lowest"
+        className="hidden md:block border-r border-slate-200/80 !bg-white shadow-xs"
       >
         {sidebarContent(false)}
       </Sider>
