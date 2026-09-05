@@ -31,10 +31,10 @@ export default function AccountSettingsPage() {
         {/* Form */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
-            { label: 'HỌ', placeholder: 'Nguyễn' },
-            { label: 'TÊN', placeholder: 'Quốc Khải' },
-            { label: 'EMAIL', placeholder: 'khai@example.com' },
-            { label: 'SỐ ĐIỆN THOẠI', placeholder: '0901 234 567' },
+            { label: 'HỌ' },
+            { label: 'TÊN' },
+            { label: 'EMAIL' },
+            { label: 'SỐ ĐIỆN THOẠI' },
           ].map((f) => (
             <div key={f.label} className="flex flex-col gap-1">
               <label className="font-mono text-xs font-medium text-on-surface-variant uppercase tracking-wide">
@@ -42,8 +42,6 @@ export default function AccountSettingsPage() {
               </label>
               <input
                 className="bg-surface-container-highest border-[1.5px] border-transparent focus:border-primary-container rounded-lg px-3 py-2.5 font-mono text-sm outline-none transition-colors text-on-surface"
-                placeholder={f.placeholder}
-                defaultValue={f.placeholder}
               />
             </div>
           ))}

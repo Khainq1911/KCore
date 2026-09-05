@@ -175,7 +175,6 @@ export default function UserPage() {
                             Họ và tên
                         </label>
                         <Input
-                            placeholder="Tìm kiếm theo tên..."
                             type="text"
                             value={searchName}
                             onChange={e => setSearchName(e.target.value)}
@@ -188,7 +187,6 @@ export default function UserPage() {
                             Email
                         </label>
                         <Input
-                            placeholder="Tìm kiếm theo email..."
                             type="text"
                             value={searchEmail}
                             onChange={e => setSearchEmail(e.target.value)}
@@ -201,7 +199,6 @@ export default function UserPage() {
                             Số điện thoại
                         </label>
                         <Input
-                            placeholder="Tìm kiếm theo SĐT..."
                             type="text"
                             value={searchPhone}
                             onChange={e => setSearchPhone(e.target.value)}
@@ -214,7 +211,6 @@ export default function UserPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={searchStatus}
                             onChange={value => setSearchStatus(value)}
                             options={[

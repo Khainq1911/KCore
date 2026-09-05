@@ -267,7 +267,6 @@ export default function PersonalTransactionsPage() {
                             Tên hoặc mã giao dịch
                         </label>
                         <Input
-                            placeholder="Tìm kiếm giao dịch..."
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -280,7 +279,6 @@ export default function PersonalTransactionsPage() {
                             Loại giao dịch
                         </label>
                         <Select
-                            placeholder="Chọn loại"
                             value={typeFilter}
                             onChange={(value) => setTypeFilter(value)}
                             options={[
@@ -301,7 +299,6 @@ export default function PersonalTransactionsPage() {
                             Danh mục
                         </label>
                         <Select
-                            placeholder="Chọn danh mục"
                             value={categoryFilter}
                             onChange={(value) => setCategoryFilter(value)}
                             options={[
@@ -319,7 +316,6 @@ export default function PersonalTransactionsPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={statusFilter}
                             onChange={(value) => setStatusFilter(value)}
                             options={[

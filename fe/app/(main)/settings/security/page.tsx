@@ -18,9 +18,9 @@ export default function SecuritySettingsPage() {
           <h2 className="text-sm font-semibold text-on-surface">Đổi mật khẩu</h2>
         </div>
         {[
-          { label: 'MẬT KHẨU HIỆN TẠI', placeholder: '••••••••' },
-          { label: 'MẬT KHẨU MỚI', placeholder: '••••••••' },
-          { label: 'XÁC NHẬN MẬT KHẨU MỚI', placeholder: '••••••••' },
+          { label: 'MẬT KHẨU HIỆN TẠI' },
+          { label: 'MẬT KHẨU MỚI' },
+          { label: 'XÁC NHẬN MẬT KHẨU MỚI' },
         ].map((f) => (
           <div key={f.label} className="flex flex-col gap-1">
             <label className="font-mono text-xs font-medium text-on-surface-variant uppercase tracking-wide">
@@ -29,7 +29,6 @@ export default function SecuritySettingsPage() {
             <input
               type="password"
               className="bg-surface-container-highest border-[1.5px] border-transparent focus:border-primary-container rounded-lg px-3 py-2.5 font-mono text-sm outline-none transition-colors text-on-surface"
-              placeholder={f.placeholder}
             />
           </div>
         ))}

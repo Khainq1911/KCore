@@ -16,7 +16,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 import SearchFilterCard from '@/components/common/SearchFilterCard';
-import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App, Avatar, Segmented, Card, Empty, Pagination } from 'antd';
+import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App, Avatar, Segmented, Card, Empty, Pagination,Image } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import AccountModal, { ACCOUNT_TYPES } from './components/AccountModal';
@@ -167,13 +167,14 @@ export default function AccountPage() {
                 title: 'Tên tài khoản',
                 render: (_, record) => (
                     <div className="flex items-center gap-2.5">
-                        <Avatar
-                            src={record.institution?.logo_url}
-                            size={28}
-                            className="bg-surface-container border border-border/70 text-primary font-bold text-xs flex-shrink-0"
-                        >
-                            {record.institution?.short_name ? record.institution.short_name.slice(0, 2).toUpperCase() : <Wallet className="w-3.5 h-3.5" />}
-                        </Avatar>
+                        <div className='h-8'>
+                            <Image
+                                preview={false}
+                                src={record.institution.logo_url}
+                                alt={record.name}
+                                className="!h-8 !w-8 object-contain rounded-full border border-border/70 bg-surface-container p-1 flex items-center justify-center"
+                            />
+                        </div>
                         <div>
                             <span className="font-medium text-foreground">{record.account_name}</span>
                             {record.institution && (
@@ -260,7 +261,6 @@ export default function AccountPage() {
                             Tên hoặc số tài khoản
                         </label>
                         <Input
-                            placeholder="Tìm kiếm tài khoản..."
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -273,7 +273,6 @@ export default function AccountPage() {
                             Ngân hàng / Tổ chức
                         </label>
                         <Select
-                            placeholder="Chọn ngân hàng"
                             value={institutionFilter}
                             onChange={(value) => setInstitutionFilter(value)}
                             showSearch
@@ -293,7 +292,6 @@ export default function AccountPage() {
                             Loại tài khoản
                         </label>
                         <Select
-                            placeholder="Chọn loại tài khoản"
                             value={typeFilter}
                             onChange={(value) => setTypeFilter(value)}
                             options={[
@@ -311,7 +309,6 @@ export default function AccountPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={statusFilter}
                             onChange={(value) => setStatusFilter(value)}
                             options={[
@@ -401,13 +398,14 @@ export default function AccountPage() {
                                         <div>
                                             <div className="flex items-start justify-between gap-2 mb-2">
                                                 <div className="flex items-center gap-2">
-                                                    <Avatar
-                                                        src={item.institution?.logo_url}
-                                                        size={36}
-                                                        className="bg-surface-container border border-border/70 text-primary font-bold text-xs flex-shrink-0"
-                                                    >
-                                                        {item.institution?.short_name ? item.institution.short_name.slice(0, 2).toUpperCase() : <Wallet className="w-4 h-4" />}
-                                                    </Avatar>
+                                                    <div className='h-8'>
+                                                        <Image
+                                                            preview={false}
+                                                            src={item.institution?.logo_url}
+                                                            alt={item.name}
+                                                            className="!h-8 !w-8 object-contain rounded-full border border-border/70 bg-surface-container p-1 flex items-center justify-center"
+                                                        />
+                                                    </div>
                                                     <div>
                                                         <h3 className="font-semibold text-foreground text-sm m-0 line-clamp-1">
                                                             {item.account_name}

@@ -191,7 +191,6 @@ export default function CategoriesTab({ groupId }: CategoriesTabProps) {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                     <Input
-                        placeholder="Tìm kiếm danh mục..."
                         prefix={<SearchOutlined className="text-muted-foreground" />}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -200,7 +199,6 @@ export default function CategoriesTab({ groupId }: CategoriesTabProps) {
                     />
 
                     <Select
-                        placeholder="Trạng thái"
                         value={statusFilter || undefined}
                         onChange={(val) => {
                             setStatusFilter(val || '');

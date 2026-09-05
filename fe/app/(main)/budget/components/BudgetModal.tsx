@@ -351,7 +351,6 @@ export default function BudgetModal({
                         rules={[{ required: true, message: 'Vui lòng chọn nhóm áp dụng ngân sách' }]}
                     >
                         <Select
-                            placeholder="Chọn nhóm áp dụng"
                             disabled={mode !== 'create'}
                             onChange={(val) => {
                                 setSelectedGroupId(val);
@@ -375,7 +374,6 @@ export default function BudgetModal({
                         ]}
                     >
                         <Input
-                            placeholder="VD: BG_FOOD_2026, BG_TEAM_Q3"
                             disabled={mode === 'edit' || isView}
                             className="font-mono uppercase"
                             onChange={(e) => {
@@ -389,7 +387,7 @@ export default function BudgetModal({
                         name="name"
                         rules={[{ required: true, message: 'Vui lòng nhập tên ngân sách' }]}
                     >
-                        <Input placeholder="VD: Chi tiêu ăn uống tháng 8" />
+                        <Input />
                     </Form.Item>
                 </div>
 
@@ -405,9 +403,8 @@ export default function BudgetModal({
                         <InputNumber
                             className="w-full font-mono text-base"
                             style={{ width: '100%' }}
-                            placeholder="0"
-                            formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                            parser={(value) => Number(value?.replace(/\$\s?|(,*)/g, '')) as any}
+                            formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                            parser={(value) => Number(value?.replace(/\$\s?|(\.*)/g, '')) as any}
                             suffix="₫"
                         />
                     </Form.Item>
@@ -418,7 +415,6 @@ export default function BudgetModal({
                         rules={[{ required: true, message: 'Vui lòng chọn chu kỳ' }]}
                     >
                         <Select
-                            placeholder="Chọn chu kỳ"
                             onChange={handlePeriodChange}
                             options={[
                                 { label: 'Hàng tuần (Weekly)', value: 'weekly' },
@@ -439,7 +435,6 @@ export default function BudgetModal({
                     <RangePicker
                         format="DD/MM/YYYY"
                         className="w-full"
-                        placeholder={['Ngày bắt đầu', 'Ngày kết thúc']}
                     />
                 </Form.Item>
 
@@ -472,7 +467,6 @@ export default function BudgetModal({
                         >
                             <Select
                                 mode="multiple"
-                                placeholder={isCategoriesLoading ? 'Đang tải danh mục...' : 'Chọn một hoặc nhiều danh mục'}
                                 loading={isCategoriesLoading}
                                 allowClear
                                 options={categoriesList.map((cat: any) => ({
@@ -544,7 +538,7 @@ export default function BudgetModal({
                 </div>
 
                 <Form.Item name="description" label="Mô tả / Ghi chú">
-                    <Input.TextArea rows={3} placeholder="Ghi chú chi tiết về mục tiêu ngân sách này..." />
+                    <Input.TextArea rows={3} />
                 </Form.Item>
             </Form>
         </Modal>

@@ -117,7 +117,7 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
                                     label="Họ và tên"
                                     rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}
                                 >
-                                    <Input placeholder="Nhập họ và tên" />
+                                    <Input />
                                 </Form.Item>
 
                                 <Form.Item
@@ -128,14 +128,14 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
                                         { type: 'email', message: 'Email không hợp lệ' }
                                     ]}
                                 >
-                                    <Input placeholder="Nhập email" />
+                                    <Input />
                                 </Form.Item>
 
                                 <Form.Item
                                     name="phone"
                                     label="Số điện thoại"
                                 >
-                                    <Input placeholder="Nhập số điện thoại" />
+                                    <Input />
                                 </Form.Item>
 
                                 {mode === 'create' ? (
@@ -144,7 +144,7 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
                                         label="Mật khẩu"
                                         rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}
                                     >
-                                        <Input.Password placeholder="Nhập mật khẩu" />
+                                        <Input.Password />
                                     </Form.Item>
                                 ) : !isView ? (
                                     <Form.Item
@@ -152,7 +152,7 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
                                         label="Mật khẩu mới"
                                         extra="Để trống nếu không muốn thay đổi mật khẩu"
                                     >
-                                        <Input.Password placeholder="Nhập mật khẩu mới (tùy chọn)" />
+                                        <Input.Password />
                                     </Form.Item>
                                 ) : null}
 

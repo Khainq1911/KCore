@@ -158,7 +158,6 @@ export default function InstitutionModal({ visible, mode, initialData, onClose }
                             Chọn ngân hàng mẫu (Tự động điền)
                         </label>
                         <Select
-                            placeholder="Chọn ngân hàng / ví điện tử phổ biến..."
                             onChange={handleSelectPreset}
                             allowClear
                             className="w-full"
@@ -184,42 +183,42 @@ export default function InstitutionModal({ visible, mode, initialData, onClose }
                         label="Tên tổ chức / Ngân hàng"
                         rules={[{ required: true, message: 'Vui lòng nhập tên tổ chức' }]}
                     >
-                        <Input placeholder="VD: Ngân hàng TMCP Ngoại thương Việt Nam" />
+                        <Input />
                     </Form.Item>
 
                     <Form.Item
                         name="short_name"
                         label="Tên viết tắt"
                     >
-                        <Input placeholder="VD: Vietcombank, Momo" />
+                        <Input />
                     </Form.Item>
 
                     <Form.Item
                         name="bank_code"
                         label="Mã ngân hàng (Bank Code)"
                     >
-                        <Input placeholder="VD: VCB, TCB, MB" className="font-mono uppercase" />
+                        <Input className="font-mono uppercase" />
                     </Form.Item>
 
                     <Form.Item
                         name="country"
                         label="Quốc gia"
                     >
-                        <Input placeholder="VD: VN" className="font-mono uppercase" />
+                        <Input className="font-mono uppercase" />
                     </Form.Item>
 
                     <Form.Item
                         name="logo_url"
                         label="URL Logo"
                     >
-                        <Input placeholder="https://domain.com/logo.png" className="font-mono text-xs" />
+                        <Input className="font-mono text-xs" />
                     </Form.Item>
 
                     <Form.Item
                         name="website"
                         label="Website"
                     >
-                        <Input placeholder="https://vietcombank.com.vn" className="font-mono text-xs" />
+                        <Input className="font-mono text-xs" />
                     </Form.Item>
                 </div>
 

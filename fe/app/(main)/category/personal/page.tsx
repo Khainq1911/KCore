@@ -191,7 +191,6 @@ export default function PersonalCategoriesPage() {
                             Tên hoặc mã danh mục
                         </label>
                         <Input
-                            placeholder="Tìm kiếm danh mục..."
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -204,7 +203,6 @@ export default function PersonalCategoriesPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={statusFilter}
                             onChange={(value) => setStatusFilter(value)}
                             options={[

@@ -352,7 +352,6 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-surface-container-low p-4 rounded-xl border border-border">
                 <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                     <Input
-                        placeholder="Tìm kiếm ngân sách nhóm..."
                         prefix={<SearchOutlined className="text-muted-foreground" />}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -361,7 +360,6 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
                     />
 
                     <Select
-                        placeholder="Chu kỳ"
                         value={periodFilter || undefined}
                         onChange={(val) => {
                             setPeriodFilter(val || '');
@@ -379,7 +377,6 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
                     />
 
                     <Select
-                        placeholder="Phạm vi"
                         value={scopeFilter || undefined}
                         onChange={(val) => {
                             setScopeFilter(val || '');
@@ -394,7 +391,6 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
                     />
 
                     <Select
-                        placeholder="Trạng thái"
                         value={statusFilter || undefined}
                         onChange={(val) => {
                             setStatusFilter(val || '');

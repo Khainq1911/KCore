@@ -137,7 +137,6 @@ export default function MyInvitationsPage() {
                             Tên nhóm
                         </label>
                         <Input.Search
-                            placeholder="Tìm kiếm theo tên nhóm..."
                             allowClear
                             value={searchText}
                             onChange={(e) => setSearchText(e.target.value)}
@@ -153,7 +152,6 @@ export default function MyInvitationsPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             allowClear
                             value={statusFilter || undefined}
                             onChange={(value) => {

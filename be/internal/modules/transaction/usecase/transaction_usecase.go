@@ -71,26 +71,6 @@ func (u *transactionUsecase) CreateTransaction(ctx context.Context, req *domain.
 		}
 	}
 
-	// Category type must match transaction type if category is provided
-	if category != nil {
-		switch req.Type {
-		case models.TransactionTypeIncome, models.TransactionTypeRefund:
-			if category.Type != models.TransactionTypeIncome {
-				return nil, errors.New("category type must be income for this transaction type")
-			}
-		case models.TransactionTypeExpense, models.TransactionTypeTransfer, models.TransactionTypeGroupDeposit, models.TransactionTypeGoalDeposit:
-			if category.Type != models.TransactionTypeExpense {
-				return nil, errors.New("category type must be expense for this transaction type")
-			}
-		case models.TransactionTypeAdjustment:
-			// compatible with any category
-		default:
-			if category.Type != req.Type {
-				return nil, errors.New("category type does not match transaction type")
-			}
-		}
-	}
-
 	// Validate account (required)
 	if req.AccountID == uuid.Nil {
 		return nil, errors.New("account is required for transaction")
@@ -231,14 +211,6 @@ func (u *transactionUsecase) UpdateTransaction(ctx context.Context, id uuid.UUID
 				if newCategory.OwnerType != models.OwnerTypeUser || (newCategory.UserID != nil && *newCategory.UserID != currentUserID && newCategory.CreatedBy != currentUserID) {
 					return nil, errors.New("selected category does not belong to your personal account")
 				}
-			}
-			// Category type must match transaction type
-			effectiveType := tx.Type
-			if req.Type != "" {
-				effectiveType = req.Type
-			}
-			if newCategory.Type != effectiveType {
-				return nil, errors.New("category type does not match transaction type")
 			}
 			tx.CategoryID = req.CategoryID
 			tx.Category = newCategory

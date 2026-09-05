@@ -221,7 +221,6 @@ export default function GroupPage() {
                             Tên nhóm
                         </label>
                         <Input
-                            placeholder="Tìm kiếm theo tên..."
                             type="text"
                             value={searchName}
                             onChange={e => setSearchName(e.target.value)}
@@ -234,7 +233,6 @@ export default function GroupPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={searchStatus}
                             onChange={value => setSearchStatus(value)}
                             options={[

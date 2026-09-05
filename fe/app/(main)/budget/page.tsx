@@ -328,7 +328,6 @@ export default function BudgetPage() {
                             Tên hoặc mã ngân sách
                         </label>
                         <Input
-                            placeholder="Tìm kiếm ngân sách..."
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -342,7 +341,6 @@ export default function BudgetPage() {
                             Chu kỳ
                         </label>
                         <Select
-                            placeholder="Chọn chu kỳ"
                             value={periodFilter}
                             onChange={(value) => setPeriodFilter(value)}
                             options={[
@@ -362,7 +360,6 @@ export default function BudgetPage() {
                             Phạm vi
                         </label>
                         <Select
-                            placeholder="Chọn phạm vi"
                             value={scopeFilter}
                             onChange={(value) => setScopeFilter(value)}
                             options={[
@@ -379,7 +376,6 @@ export default function BudgetPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={statusFilter}
                             onChange={(value) => setStatusFilter(value)}
                             options={[
