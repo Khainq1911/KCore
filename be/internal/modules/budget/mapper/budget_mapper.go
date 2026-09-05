@@ -99,6 +99,13 @@ func ToBudgetResponse(budget *models.Budget) *domain.BudgetResponseDTO {
 		})
 	}
 
+	creatorName := ""
+	if budget.Creator.Name != "" {
+		creatorName = budget.Creator.Name
+	} else if budget.Creator.Email != "" {
+		creatorName = budget.Creator.Email
+	}
+
 	return &domain.BudgetResponseDTO{
 		ID:             budget.ID,
 		Code:           budget.Code,
@@ -120,6 +127,7 @@ func ToBudgetResponse(budget *models.Budget) *domain.BudgetResponseDTO {
 		AlertThreshold: budget.AlertThreshold,
 		Categories:     categories,
 		CreatedBy:      budget.CreatedBy,
+		CreatorName:    creatorName,
 		CreatedAt:      budget.CreatedAt,
 		UpdatedAt:      budget.UpdatedAt,
 	}
