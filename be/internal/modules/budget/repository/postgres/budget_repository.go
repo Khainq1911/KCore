@@ -56,7 +56,10 @@ func (r *budgetRepository) GetAll(ctx context.Context, filter *domain.BudgetFilt
 	var budgets []models.Budget
 	var total int64
 
-	query := r.db.WithContext(ctx).Model(&models.Budget{}).Preload("Categories").Where("deleted_at IS NULL")
+	query := r.db.WithContext(ctx).Model(&models.Budget{}).
+		Preload("Categories").
+		Preload("Creator").
+		Where("deleted_at IS NULL")
 
 	userGroupsSubquery := r.db.Model(&models.GroupMember{}).
 		Select("group_id").

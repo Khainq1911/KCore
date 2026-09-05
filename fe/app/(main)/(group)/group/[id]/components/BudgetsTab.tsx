@@ -4,19 +4,23 @@ import React, { useState, useMemo } from 'react';
 import { Table, Button, Input, Select, Tag, Tooltip, App, Modal, Switch, Dropdown } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
-import {
-    PlusOutlined,
-    SearchOutlined,
-    EditOutlined,
-    DeleteOutlined,
-    MoreOutlined,
-    EyeOutlined,
-    UndoOutlined,
-    WalletOutlined,
-} from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { PiggyBank, AlertCircle } from 'lucide-react';
+import { 
+    Lightbulb, 
+    ArrowRight, 
+    Search, 
+    SlidersHorizontal, 
+    Plus, 
+    Pencil, 
+    Trash2, 
+    ChevronLeft, 
+    ChevronRight,
+    Eye,
+    Wallet,
+    MoreHorizontal,
+    PiggyBank
+} from 'lucide-react';
 
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
@@ -45,6 +49,7 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create');
     const [selectedBudget, setSelectedBudget] = useState<any>(null);
+    const [isGuideOpen, setIsGuideOpen] = useState(false);
 
     // Budget transactions modal states
     const [isTransactionsModalVisible, setIsTransactionsModalVisible] = useState(false);
@@ -123,24 +128,24 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
     const getPeriodLabel = (type: string) => {
         switch (type) {
             case 'weekly':
-                return <Tag color="blue">Hàng tuần</Tag>;
+                return <span className="bg-blue-50 text-blue-600 font-medium text-xs px-2 py-0.5 rounded-md whitespace-nowrap">Hàng tuần</span>;
             case 'monthly':
-                return <Tag color="cyan">Hàng tháng</Tag>;
+                return <span className="bg-cyan-50 text-cyan-600 font-medium text-xs px-2 py-0.5 rounded-md whitespace-nowrap">Hàng tháng</span>;
             case 'quarterly':
-                return <Tag color="purple">Hàng quý</Tag>;
+                return <span className="bg-purple-50 text-purple-600 font-medium text-xs px-2 py-0.5 rounded-md whitespace-nowrap">Hàng quý</span>;
             case 'yearly':
-                return <Tag color="gold">Hàng năm</Tag>;
+                return <span className="bg-amber-50 text-amber-600 font-medium text-xs px-2 py-0.5 rounded-md whitespace-nowrap">Hàng năm</span>;
             case 'custom':
-                return <Tag color="default">Tùy chỉnh</Tag>;
+                return <span className="bg-slate-100 text-slate-600 font-medium text-xs px-2 py-0.5 rounded-md whitespace-nowrap">Tùy chỉnh</span>;
             default:
-                return <Tag>{type}</Tag>;
+                return <span className="bg-slate-100 text-slate-600 font-medium text-xs px-2 py-0.5 rounded-md whitespace-nowrap">{type}</span>;
         }
     };
 
     const getActionMenu = (record: any): MenuProps['items'] => [
         {
             key: 'transactions',
-            icon: <WalletOutlined className="text-primary" />,
+            icon: <Wallet className="w-4 h-4 text-primary" />,
             label: <span className="font-semibold text-primary">Xem giao dịch</span>,
             onClick: () => {
                 setSelectedBudgetForTransactions(record);
@@ -149,7 +154,7 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
         },
         {
             key: 'view',
-            icon: <EyeOutlined />,
+            icon: <Eye className="w-4 h-4 text-slate-500" />,
             label: 'Xem chi tiết',
             onClick: () => {
                 setSelectedBudget(record);
@@ -159,7 +164,7 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
         },
         {
             key: 'edit',
-            icon: <EditOutlined />,
+            icon: <Pencil className="w-4 h-4 text-slate-500" />,
             label: 'Chỉnh sửa',
             onClick: () => {
                 setSelectedBudget(record);
@@ -172,7 +177,7 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
         },
         {
             key: 'delete',
-            icon: <DeleteOutlined />,
+            icon: <Trash2 className="w-4 h-4" />,
             label: 'Xóa ngân sách',
             danger: true,
             disabled: !isOwnerOrAdmin,
@@ -184,38 +189,42 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
         {
             title: 'STT',
             key: 'stt',
-            render: (_: any, __: any, index: number) => (page - 1) * limit + index + 1,
+            render: (_: any, __: any, index: number) => (
+                <span className="text-slate-600 font-medium text-xs md:text-sm">
+                    {(page - 1) * limit + index + 1}
+                </span>
+            ),
             width: 60,
             align: 'center' as const,
         },
         {
-            title: 'Mã ngân sách',
+            title: 'MÃ NGÂN SÁCH',
             dataIndex: 'code',
             key: 'code',
             width: 140,
             render: (code: string) => (
-                <span className="font-mono text-xs font-semibold bg-surface-container px-2 py-1 rounded text-on-surface">
+                <span className="font-mono text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-md inline-block">
                     {code}
                 </span>
             ),
         },
         {
-            title: 'Tên ngân sách',
+            title: 'TÊN NGÂN SÁCH',
             dataIndex: 'name',
             key: 'name',
             render: (_: any, record: any) => (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                     {record.icon ? (
                         <span className="text-lg">{record.icon}</span>
                     ) : (
-                        <div className="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-primary text-xs">
-                            <PiggyBank className="w-3.5 h-3.5" />
+                        <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                            <PiggyBank className="w-4 h-4" />
                         </div>
                     )}
                     <div>
-                        <div className="font-semibold text-foreground">{record.name}</div>
+                        <div className="font-bold text-slate-900 text-sm">{record.name}</div>
                         {record.description && (
-                            <div className="text-xs text-muted-foreground line-clamp-1 max-w-[200px]">
+                            <div className="text-xs text-slate-400 line-clamp-1 max-w-[200px]">
                                 {record.description}
                             </div>
                         )}
@@ -224,13 +233,13 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
             ),
         },
         {
-            title: 'Chu kỳ & Hiệu lực',
+            title: 'CHU KỲ & HIỆU LỰC',
             key: 'period',
             width: 170,
             render: (_: any, record: any) => (
                 <div className="flex flex-col gap-1">
                     <div>{getPeriodLabel(record.period_type)}</div>
-                    <span className="text-[11px] font-mono text-muted-foreground">
+                    <span className="text-[11px] font-mono text-slate-400">
                         {record.start_date ? dayjs(record.start_date).format('DD/MM/YY') : '—'} -{' '}
                         {record.end_date ? dayjs(record.end_date).format('DD/MM/YY') : '—'}
                     </span>
@@ -238,14 +247,14 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
             ),
         },
         {
-            title: 'Phạm vi',
+            title: 'PHẠM VI',
             key: 'scope',
             render: (_: any, record: any) => {
                 if (record.scope_type === 'all') {
                     return <Tag color="processing">Toàn bộ chi tiêu nhóm</Tag>;
                 }
                 const cats = record.categories || [];
-                if (cats.length === 0) return <span className="text-muted-foreground text-xs">—</span>;
+                if (cats.length === 0) return <span className="text-slate-400 text-xs">—</span>;
                 return (
                     <div className="flex flex-wrap gap-1 max-w-[200px]">
                         {cats.slice(0, 2).map((c: any) => (
@@ -263,35 +272,19 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
             },
         },
         {
-            title: 'Hạn mức',
+            title: 'HẠN MỨC',
             dataIndex: 'amount_limit',
             key: 'amount_limit',
             align: 'right' as const,
             width: 150,
             render: (amount: number) => (
-                <span className="font-mono font-bold text-foreground text-sm">
+                <span className="font-mono font-bold text-slate-900 text-sm">
                     {formatCurrency(amount)}
                 </span>
             ),
         },
         {
-            title: 'Cảnh báo',
-            key: 'alert',
-            align: 'center' as const,
-            width: 120,
-            render: (_: any, record: any) => {
-                if (!record.alert_enabled) {
-                    return <Tag color="default">Tắt</Tag>;
-                }
-                return (
-                    <Tag color="warning" className="font-mono">
-                        ≥ {record.alert_threshold || 80}%
-                    </Tag>
-                );
-            },
-        },
-        {
-            title: 'Trạng thái',
+            title: 'TRẠNG THÁI',
             dataIndex: 'status',
             key: 'status',
             align: 'center' as const,
@@ -299,26 +292,48 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
             render: (status: string) => <Switch checked={status === 'active'} disabled size="small" />,
         },
         {
-            title: '',
+            title: 'NGƯỜI TẠO',
+            key: 'creator',
+            render: (_: any, record: any) => {
+                const creatorName = record.creator_name || '—';
+                return (
+                    <span className="font-semibold text-slate-800 text-xs md:text-sm">
+                        {creatorName}
+                    </span>
+                );
+            },
+        },
+        {
+            title: 'NGÀY TẠO',
+            dataIndex: 'created_at',
+            key: 'created_at',
+            render: (date: string) => (
+                <span className="text-xs text-slate-500 font-mono">
+                    {date ? dayjs(date).format('DD/MM/YYYY HH:mm') : '—'}
+                </span>
+            ),
+        },
+        {
+            title: 'THAO TÁC',
             key: 'action',
             width: 90,
             align: 'center' as const,
             render: (_: any, record: any) => (
                 <div className="flex items-center justify-center gap-1">
-                    <Tooltip title="Xem các giao dịch của quỹ này">
+                    <Tooltip title="Xem giao dịch">
                         <Button
                             type="text"
                             size="small"
-                            icon={<WalletOutlined className="text-primary" />}
+                            icon={<Wallet className="w-4 h-4 text-emerald-600" />}
                             onClick={() => {
                                 setSelectedBudgetForTransactions(record);
                                 setIsTransactionsModalVisible(true);
                             }}
-                            className="hover:bg-primary-container/20 rounded-lg"
+                            className="!p-1.5 !w-8 !h-8 text-slate-400 hover:!text-emerald-600 hover:!bg-emerald-50 !rounded-lg"
                         />
                     </Tooltip>
                     <Dropdown menu={{ items: getActionMenu(record) }} trigger={['click']} placement="bottomRight">
-                        <Button type="text" size="small" icon={<MoreOutlined />} />
+                        <Button type="text" size="small" icon={<MoreHorizontal className="w-4 h-4 text-slate-500" />} className="!p-1.5 !w-8 !h-8 !rounded-lg" />
                     </Dropdown>
                 </div>
             ),
@@ -330,44 +345,72 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
         : budgetData?.data?.items || budgetData?.items || budgetData?.data?.data || [];
     const totalCount = budgetData?.data?.total || budgetData?.total || rawList.length || 0;
 
-    const handleReset = () => {
-        setSearch('');
-        setPeriodFilter('');
-        setScopeFilter('');
-        setStatusFilter('');
-        setPage(1);
-    };
+    // Pagination calculations
+    const fromCount = totalCount === 0 ? 0 : (page - 1) * limit + 1;
+    const toCount = Math.min(page * limit, totalCount);
+    const totalPages = Math.ceil(totalCount / limit) || 1;
 
     return (
-        <div className="flex flex-col gap-4">
-            {/* Header Hint Notice */}
-            <div className="bg-surface-container-low border border-outline-variant/40 rounded-xl p-3 text-xs text-on-surface-variant flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-primary shrink-0" />
-                <span>
-                    💡 <strong>Quy tắc ngân sách nhóm:</strong> Mọi thành viên trong nhóm đều có thể tạo và cập nhật ngân sách. Chỉ <strong>Trưởng nhóm</strong> hoặc <strong>Quản trị viên</strong> mới có quyền xóa ngân sách.
-                </span>
+        <div className="space-y-4">
+            {/* Top Green Banner */}
+            <div className="rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7] p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xs">
+                <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-full bg-emerald-100/90 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <Lightbulb className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div>
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                            <h3 className="font-bold text-slate-900 text-sm md:text-base">
+                                Quy tắc ngân sách nhóm
+                            </h3>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200/80">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                                Phân quyền thành viên
+                            </span>
+                        </div>
+                        <p className="text-xs md:text-sm text-slate-600 mt-1 leading-relaxed">
+                            Mọi thành viên đều có thể tạo và theo dõi ngân sách nhóm. Riêng thao tác <strong>xóa</strong> yêu cầu quyền <strong>Trưởng nhóm</strong> hoặc <strong>Quản trị viên</strong>. Ngân sách giúp kiểm soát chi tiêu theo chu kỳ và định mức.
+                        </p>
+                    </div>
+                </div>
+                <Button
+                    type="link"
+                    onClick={() => setIsGuideOpen(true)}
+                    className="!p-0 !h-auto text-xs md:text-sm font-semibold !text-emerald-700 hover:!text-emerald-800 hover:underline whitespace-nowrap self-start md:self-center cursor-pointer flex items-center gap-1"
+                >
+                    Xem tài liệu hướng dẫn
+                    <ArrowRight className="w-4 h-4 ml-0.5" />
+                </Button>
             </div>
 
-            {/* Header controls & filters */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-surface-container-low p-4 rounded-xl border border-border">
-                <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            {/* Header controls & Filter Toolbar */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3 flex-1">
+                    {/* Search input with ⌘K */}
                     <Input
-                        prefix={<SearchOutlined className="text-muted-foreground" />}
+                        prefix={<Search className="w-4 h-4 text-slate-400 mr-1" />}
+                        suffix={
+                            <span className="text-[11px] font-mono font-medium text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded pointer-events-none">
+                                ⌘K
+                            </span>
+                        }
+                        placeholder="Tìm kiếm theo mã, tên ngân sách..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         allowClear
-                        className="w-full sm:w-60"
+                        className="flex-1 min-w-[220px] max-w-sm !h-10"
                     />
 
+                    {/* Period Filter */}
                     <Select
-                        value={periodFilter || undefined}
+                        value={periodFilter}
                         onChange={(val) => {
-                            setPeriodFilter(val || '');
+                            setPeriodFilter(val);
                             setPage(1);
                         }}
-                        allowClear
-                        className="w-full sm:w-36"
+                        className="w-36"
                         options={[
+                            { value: '', label: 'Tất cả chu kỳ' },
                             { value: 'weekly', label: 'Hàng tuần' },
                             { value: 'monthly', label: 'Hàng tháng' },
                             { value: 'quarterly', label: 'Hàng quý' },
@@ -376,73 +419,142 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
                         ]}
                     />
 
+                    {/* Scope Filter */}
                     <Select
-                        value={scopeFilter || undefined}
+                        value={scopeFilter}
                         onChange={(val) => {
-                            setScopeFilter(val || '');
+                            setScopeFilter(val);
                             setPage(1);
                         }}
-                        allowClear
-                        className="w-full sm:w-36"
+                        className="w-36"
                         options={[
-                            { value: 'all', label: 'Toàn bộ' },
+                            { value: '', label: 'Tất cả phạm vi' },
+                            { value: 'all', label: 'Toàn bộ chi tiêu' },
                             { value: 'categories', label: 'Danh mục' },
                         ]}
                     />
 
+                    {/* Status Filter */}
                     <Select
-                        value={statusFilter || undefined}
+                        value={statusFilter}
                         onChange={(val) => {
-                            setStatusFilter(val || '');
+                            setStatusFilter(val);
                             setPage(1);
                         }}
-                        allowClear
-                        className="w-full sm:w-32"
+                        className="w-36"
                         options={[
+                            { value: '', label: 'Tất cả trạng thái' },
                             { value: 'active', label: 'Hoạt động' },
                             { value: 'inactive', label: 'Tạm ngưng' },
                         ]}
                     />
-
-                    <Button onClick={handleReset} icon={<UndoOutlined className="w-4 h-4" />}>
-                        Làm mới
-                    </Button>
                 </div>
 
-                <Button
-                    type="primary"
-                    icon={<PlusOutlined />}
-                    onClick={() => {
-                        setSelectedBudget(null);
-                        setModalMode('create');
-                        setIsModalOpen(true);
-                    }}
-                    className="bg-primary-container text-on-primary-container font-semibold"
-                >
-                    Thêm ngân sách nhóm
-                </Button>
+                <div className="flex items-center gap-2.5 justify-end">
+                    <Button
+                        onClick={() => {
+                            setStatusFilter('');
+                            setPeriodFilter('');
+                            setScopeFilter('');
+                            setSearch('');
+                        }}
+                        icon={<SlidersHorizontal className="w-4 h-4" />}
+                        className="!p-2.5 !w-10 !h-10 border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
+                        title="Đặt lại bộ lọc"
+                    />
+
+                    <Button
+                        type="primary"
+                        icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
+                        onClick={() => {
+                            setSelectedBudget(null);
+                            setModalMode('create');
+                            setIsModalOpen(true);
+                        }}
+                        className="!bg-primary-container hover:!bg-primary-hover !text-on-primary-container font-semibold px-4 !h-10 text-sm flex items-center gap-2 shadow-xs active:scale-[.98] transition-all whitespace-nowrap cursor-pointer border-none"
+                    >
+                        <span>Thêm ngân sách</span>
+                    </Button>
+                </div>
             </div>
 
-            {/* Table list */}
-            <Table
-                columns={columns}
-                dataSource={rawList}
-                rowKey="id"
-                loading={isLoading || isFetching}
-                pagination={{
-                    current: page,
-                    pageSize: limit,
-                    total: totalCount,
-                    showSizeChanger: true,
-                    pageSizeOptions: ['10', '20', '50'],
-                    onChange: (p, l) => {
-                        setPage(p);
-                        setLimit(l);
-                    },
-                    showTotal: (total, range) => `Hiển thị ${range[0]}-${range[1]} / tổng số ${total} ngân sách`,
-                }}
-                className="border border-border rounded-xl overflow-hidden"
-            />
+            {/* Table Container */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">               
+                    <Table
+                        columns={columns}
+                        dataSource={rawList}
+                        rowKey="id"
+                        scroll={{x: 'max-content'}}
+                        loading={isLoading || isFetching}
+                        pagination={false}
+                        className="custom-budget-table"
+                    />
+
+                {/* Custom Footer / Pagination */}
+                <div className="p-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+                    <div>
+                        Hiển thị <strong className="text-slate-800 font-semibold">{fromCount} - {toCount}</strong> trong tổng số <strong className="text-slate-800 font-semibold">{totalCount}</strong> ngân sách
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
+                            <span>Hiển thị:</span>
+                            <Select
+                                value={limit}
+                                onChange={(l) => {
+                                    setLimit(l);
+                                    setPage(1);
+                                }}
+                                size="small"
+                                className="w-28"
+                                options={[
+                                    { label: '5 / trang', value: 5 },
+                                    { label: '10 / trang', value: 10 },
+                                    { label: '20 / trang', value: 20 },
+                                    { label: '50 / trang', value: 50 },
+                                ]}
+                            />
+                        </div>
+
+                        {/* Page Numbers */}
+                        <div className="flex items-center gap-1">
+                            <Button
+                                size="small"
+                                icon={<ChevronLeft className="w-4 h-4" />}
+                                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                disabled={page <= 1}
+                                className="!w-8 !h-8 !rounded-lg border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors !p-0"
+                            />
+
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).slice(
+                                Math.max(0, page - 3),
+                                Math.min(totalPages, page + 2)
+                            ).map((pageNum) => (
+                                <Button
+                                    key={pageNum}
+                                    size="small"
+                                    onClick={() => setPage(pageNum)}
+                                    className={`!w-8 !h-8 !rounded-lg text-xs font-semibold transition-colors !p-0 ${
+                                        page === pageNum
+                                            ? '!bg-emerald-50 !text-emerald-600 !border-emerald-500'
+                                            : 'border-transparent text-slate-600 hover:bg-slate-100'
+                                    }`}
+                                >
+                                    {pageNum}
+                                </Button>
+                            ))}
+
+                            <Button
+                                size="small"
+                                icon={<ChevronRight className="w-4 h-4" />}
+                                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                                disabled={page >= totalPages}
+                                className="!w-8 !h-8 !rounded-lg border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors !p-0"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             {/* Modal */}
             <BudgetModal
@@ -470,6 +582,41 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
                     setSelectedBudgetForTransactions(null);
                 }}
             />
+
+            {/* Documentation / Guide Modal */}
+            <Modal
+                title={
+                    <div className="flex items-center gap-2 text-slate-900 font-bold">
+                        <Lightbulb className="w-5 h-5 text-emerald-600" />
+                        <span>Hướng dẫn & Quy tắc ngân sách nhóm</span>
+                    </div>
+                }
+                open={isGuideOpen}
+                onCancel={() => setIsGuideOpen(false)}
+                footer={null}
+                centered
+            >
+                <div className="space-y-3 pt-2 text-sm text-slate-600 leading-relaxed">
+                    <div className="p-3 bg-emerald-50/70 border border-emerald-100 rounded-xl">
+                        <h4 className="font-semibold text-emerald-900 mb-1">1. Quản lý hạn mức</h4>
+                        <p className="text-xs text-emerald-800">
+                            Ngân sách giúp thiết lập trần chi tiêu cho toàn bộ nhóm hoặc theo từng danh mục cụ thể trong một chu kỳ xác định (tuần, tháng, quý, năm).
+                        </p>
+                    </div>
+                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <h4 className="font-semibold text-slate-900 mb-1">2. Cảnh báo vượt mức</h4>
+                        <p className="text-xs text-slate-600">
+                            Hệ thống sẽ gửi cảnh báo tự động khi tổng chi tiêu nhóm chạm ngưỡng phần trăm định trước (mặc định 80%).
+                        </p>
+                    </div>
+                    <div className="p-3 bg-rose-50/70 border border-rose-100 rounded-xl">
+                        <h4 className="font-semibold text-rose-900 mb-1">3. Thao tác xóa</h4>
+                        <p className="text-xs text-rose-800">
+                            Chỉ <strong>Trưởng nhóm</strong> hoặc <strong>Quản trị viên</strong> mới có quyền xóa ngân sách để đảm bảo tính ổn định trong kế hoạch tài chính nhóm.
+                        </p>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 }

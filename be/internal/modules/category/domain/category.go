@@ -42,6 +42,7 @@ type CategoryResponseDTO struct {
 	Status      models.Status    `json:"status"`
 	Description string           `json:"description"`
 	CreatedBy   uuid.UUID        `json:"created_by"`
+	CreatorName string           `json:"creator_name,omitempty"`
 	CreatedAt   time.Time        `json:"created_at"`
 	UpdatedAt   time.Time        `json:"updated_at"`
 }

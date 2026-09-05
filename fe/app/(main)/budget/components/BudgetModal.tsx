@@ -45,6 +45,7 @@ export default function BudgetModal({
     const [selectedGroupId, setSelectedGroupId] = useState<string | undefined>(groupId);
     const [scopeType, setScopeType] = useState<'all' | 'categories'>('all');
     const [alertEnabled, setAlertEnabled] = useState<boolean>(true);
+    const alertThreshold = Form.useWatch('alert_threshold', form);
 
     // Sync state when props or initialData change
     useEffect(() => {
@@ -272,7 +273,7 @@ export default function BudgetModal({
             width={680}
             styles={{
                 body: {
-                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '600px',
                     overflowY: 'auto',
                 }
             }}
@@ -498,7 +499,11 @@ export default function BudgetModal({
 
                     {alertEnabled && (
                         <Form.Item
-                            label="Ngưỡng kích hoạt cảnh báo (%)"
+                            label={
+                                <span>
+                                    Ngưỡng kích hoạt cảnh báo: <strong className="text-primary font-mono">{alertThreshold ?? 80}%</strong>
+                                </span>
+                            }
                             name="alert_threshold"
                             rules={[
                                 { required: true, message: 'Vui lòng chọn ngưỡng cảnh báo' },
@@ -506,21 +511,11 @@ export default function BudgetModal({
                             ]}
                             className="!mb-0"
                         >
-                            <div className="flex items-center gap-4">
-                                <Slider
-                                    min={1}
-                                    max={100}
-                                    className="flex-1"
-                                    marks={{ 50: '50%', 80: '80%', 100: '100%' }}
-                                />
-                                <InputNumber
-                                    min={1}
-                                    max={100}
-                                    formatter={(value) => `${value}%`}
-                                    parser={(value) => Number(value?.replace('%', '')) as any}
-                                    className="w-24 font-mono"
-                                />
-                            </div>
+                            <Slider
+                                min={1}
+                                max={100}
+                                marks={{ 50: '50%', 80: '80%', 100: '100%' }}
+                            />
                         </Form.Item>
                     )}
                 </div>

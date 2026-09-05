@@ -75,6 +75,7 @@ func (r *transactionRepository) GetByID(ctx context.Context, id uuid.UUID) (*mod
 		Preload("Category").
 		Preload("Account").
 		Preload("Card").
+		Preload("Creator").
 		Where("id = ? AND deleted_at IS NULL", id).
 		First(&tx).Error
 	if err != nil {
@@ -89,6 +90,7 @@ func (r *transactionRepository) GetAll(ctx context.Context, filter *domain.Trans
 
 	query := r.db.WithContext(ctx).Model(&models.Transaction{}).
 		Preload("Category").
+		Preload("Creator").
 		Where("deleted_at IS NULL")
 
 	userGroupsSubquery := r.db.Model(&models.GroupMember{}).

@@ -23,7 +23,7 @@ func (r *categoryRepository) Create(ctx context.Context, category *models.Catego
 
 func (r *categoryRepository) GetByID(ctx context.Context, id uuid.UUID) (*models.Category, error) {
 	var category models.Category
-	err := r.db.WithContext(ctx).Where("id = ?", id).First(&category).Error
+	err := r.db.WithContext(ctx).Preload("Creator").Where("id = ?", id).First(&category).Error
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +34,7 @@ func (r *categoryRepository) GetAll(ctx context.Context, filter *domain.Category
 	var categories []models.Category
 	var total int64
 
-	query := r.db.WithContext(ctx).Model(&models.Category{}).Where("deleted_at IS NULL")
+	query := r.db.WithContext(ctx).Model(&models.Category{}).Preload("Creator").Where("deleted_at IS NULL")
 
 	userGroupsSubquery := r.db.Model(&models.GroupMember{}).
 		Select("group_id").

@@ -43,6 +43,13 @@ func ToTransactionResponse(tx *models.Transaction) *domain.TransactionResponseDT
 		}
 	}
 
+	creatorName := ""
+	if tx.Creator.Name != "" {
+		creatorName = tx.Creator.Name
+	} else if tx.Creator.Email != "" {
+		creatorName = tx.Creator.Email
+	}
+
 	return &domain.TransactionResponseDTO{
 		ID:              tx.ID,
 		Status:          tx.Status,
@@ -61,6 +68,7 @@ func ToTransactionResponse(tx *models.Transaction) *domain.TransactionResponseDT
 		Currency:        tx.Currency,
 		TransactionDate: formatDate(tx.TransactionDate),
 		CreatedBy:       tx.CreatedBy,
+		CreatorName:     creatorName,
 		CreatedAt:       tx.CreatedAt,
 		UpdatedAt:       tx.UpdatedAt,
 	}

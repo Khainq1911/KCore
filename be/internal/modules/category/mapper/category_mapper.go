@@ -8,8 +8,11 @@ import (
 )
 
 func ToCategoryResponse(category *models.Category) *domain.CategoryResponseDTO {
-	if category == nil {
-		return nil
+	creatorName := ""
+	if category.Creator.Name != "" {
+		creatorName = category.Creator.Name
+	} else if category.Creator.Email != "" {
+		creatorName = category.Creator.Email
 	}
 	return &domain.CategoryResponseDTO{
 		ID:          category.ID,
@@ -21,6 +24,7 @@ func ToCategoryResponse(category *models.Category) *domain.CategoryResponseDTO {
 		Status:      category.Status,
 		Description: category.Description,
 		CreatedBy:   category.CreatedBy,
+		CreatorName: creatorName,
 		CreatedAt:   category.CreatedAt,
 		UpdatedAt:   category.UpdatedAt,
 	}

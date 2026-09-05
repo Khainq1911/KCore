@@ -284,7 +284,7 @@ export default function GroupDetailPage() {
                                         SỐ DƯ QUỸ NHÓM
                                     </div>
                                     <div className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight flex items-baseline gap-1 mt-0.5 font-mono">
-                                        <span>{Number(group?.balance || 12500000).toLocaleString('vi-VN')}</span>
+                                        <span>{Number(group?.balance || 0).toLocaleString('vi-VN')}</span>
                                         <span className="text-emerald-600 text-lg sm:text-xl font-bold underline underline-offset-4 decoration-2">₫</span>
                                     </div>
                                     <span className="text-[10px] sm:text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-1">

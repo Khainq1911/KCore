@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from 'react';
-import { Modal, Form, InputNumber, Input, DatePicker, Select, App, Alert } from 'antd';
+import { Modal, Form, InputNumber, Input, DatePicker, Select, App, Alert, Button } from 'antd';
 import { ArrowDownLeft, Wallet, Building2, Calendar, FileText, CheckCircle2, ShieldAlert } from 'lucide-react';
 import dayjs from 'dayjs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -55,18 +55,28 @@ export default function GroupDepositModal({
         if (visible) {
             form.resetFields();
             const defaultAccId = accountsList.length > 0 ? accountsList[0].id : undefined;
+            const defaultAmount = 500000;
             form.setFieldsValue({
                 account_id: defaultAccId,
-                amount: 500000,
+                amount: defaultAmount,
                 date: dayjs(),
                 note: `Nạp quỹ nhóm ${group?.name || ''}`.trim(),
             });
-            setAmountValue(500000);
+            setAmountValue(defaultAmount);
             if (defaultAccId) {
                 setSelectedAccountId(defaultAccId);
             }
         }
-    }, [visible, accountsList, group, form]);
+    }, [visible]);
+
+    // Set default account when accounts finish loading if not selected yet
+    useEffect(() => {
+        if (visible && accountsList.length > 0 && !selectedAccountId) {
+            const firstAccId = accountsList[0].id;
+            form.setFieldValue('account_id', firstAccId);
+            setSelectedAccountId(firstAccId);
+        }
+    }, [visible, accountsList, selectedAccountId, form]);
 
     const formatCurrency = (val: number) => {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val || 0);
@@ -127,7 +137,7 @@ export default function GroupDepositModal({
             onCancel={onClose}
             width={580}
             centered
-            className="stitch-modal rounded-3xl overflow-hidden"
+            className="stitch-modal"
             styles={{
                 body: {
                     maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
@@ -135,30 +145,27 @@ export default function GroupDepositModal({
                 }
             }}
             footer={
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 px-1">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm transition-all focus:outline-none active:scale-95"
-                    >
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                    <Button onClick={onClose}>
                         Hủy bỏ
-                    </button>
-                    <button
-                        type="button"
+                    </Button>
+                    <Button
+                        type="primary"
+                        loading={depositMutation.isPending}
                         disabled={depositMutation.isPending || isInsufficientBalance}
                         onClick={handleSubmit}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm shadow-md shadow-primary/25 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                        icon={<ArrowDownLeft className="w-4 h-4 rotate-45 inline-block" />}
+                        className="!bg-primary-container !text-white font-medium"
                     >
-                        <ArrowDownLeft className="w-4 h-4 rotate-45" />
-                        <span>{depositMutation.isPending ? 'Đang xử lý...' : 'Xác nhận nạp quỹ'}</span>
-                    </button>
+                        Xác nhận nạp quỹ
+                    </Button>
                 </div>
             }
         >
             {/* Modal Header */}
             <div className="flex items-start justify-between pb-4 mb-4 border-b border-slate-100">
                 <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-xs border border-emerald-100">
+                    <div className="w-12 h-12 bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-xs border border-emerald-100">
                         <ArrowDownLeft className="w-6 h-6 rotate-45 stroke-current" />
                     </div>
                     <div>
@@ -172,7 +179,7 @@ export default function GroupDepositModal({
 
             <div className="space-y-4 max-h-[70vh] overflow-y-auto px-0.5">
                 {/* Current Group Balance Card */}
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200/70">
                     <div className="flex items-center gap-2">
                         <Wallet className="w-4 h-4 text-emerald-600" />
                         <span className="text-xs sm:text-sm font-medium text-slate-600">
@@ -185,55 +192,88 @@ export default function GroupDepositModal({
                     </div>
                 </div>
 
-                <Form form={form} layout="vertical" className="space-y-3">
+                <Form
+                    form={form}
+                    layout="vertical"
+                    className="space-y-3"
+                    initialValues={{ amount: 500000, date: dayjs() }}
+                >
                     {/* Amount Field */}
-                    <div className="space-y-1.5">
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 font-mono">
-                            Số tiền nạp (VNĐ) <span className="text-rose-500">*</span>
-                        </label>
-                        <div className="relative rounded-2xl shadow-xs">
-                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                <span className="text-xl font-bold text-slate-400">₫</span>
-                            </div>
-                            <InputNumber
-                                value={amountValue}
-                                min={1000}
-                                className="w-full !pl-8 !pr-14 !py-1 text-2xl font-extrabold text-slate-900 bg-white border border-slate-200 !rounded-2xl font-mono focus:border-primary"
-                                formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-                                parser={(val) => val?.replace(/\$\s?|(\.*)/g, '') as any}
-                                onChange={(val) => {
-                                    const num = Number(val) || 0;
-                                    setAmountValue(num);
-                                    form.setFieldValue('amount', num);
-                                }}
-                            />
-                            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
-                                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono">
-                                    VND
+                    <div>
+                        <Form.Item
+                            name="amount"
+                            label={
+                                <span className="text-xs font-bold uppercase tracking-wider text-slate-600 font-mono flex items-center justify-between w-full">
+                                    <span>
+                                        Số tiền nạp (VNĐ) <span className="text-rose-500">*</span>
+                                    </span>
                                 </span>
-                            </div>
-                        </div>
+                            }
+                            dependencies={['account_id']}
+                            rules={[
+                                { required: true, message: 'Vui lòng nhập số tiền nạp' },
+                                { type: 'number', min: 1000, message: 'Số tiền nạp tối thiểu là 1.000 ₫' },
+                                ({ getFieldValue }) => ({
+                                    validator(_, value) {
+                                        if (!value) return Promise.resolve();
+                                        if (Number(value) <= 0) {
+                                            return Promise.reject(new Error('Số tiền nạp phải lớn hơn 0'));
+                                        }
+                                        const accountId = getFieldValue('account_id');
+                                        if (accountId) {
+                                            const acc = accountsList.find((a: any) => a.id === accountId);
+                                            if (acc && Number(value) > (Number(acc.current_balance) || 0)) {
+                                                const formattedBalance = formatCurrency(Number(acc.current_balance) || 0);
+                                                return Promise.reject(new Error(`Số tiền nạp vượt quá số dư tài khoản trích tiền (${formattedBalance})`));
+                                            }
+                                        }
+                                        return Promise.resolve();
+                                    },
+                                }),
+                            ]}
+                            className="!mb-2"
+                        >
+                            <InputNumber<number>
+                                min={1000}
+                                step={50000}
+                                size="large"
+                                style={{ width: '100%' }}
+                                className="w-full font-mono text-xl font-bold py-1 focus:border-primary"
+                                formatter={(val) => (val !== undefined && val !== null ? `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '')}
+                                parser={(val) => (val ? Number(val.replace(/\D/g, '')) : ('' as any))}
+                                onChange={(val) => {
+                                    setAmountValue(Number(val) || 0);
+                                }}
+                                suffix={
+                                    <span className="text-xs font-semibold px-2 py-0.5 bg-emerald-50 text-emerald-700 font-mono">
+                                        VND
+                                    </span>
+                                }
+                            />
+                        </Form.Item>
 
                         {/* Quick Amount Buttons */}
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5 pb-2">
                             {QUICK_AMOUNTS.map((amt) => {
                                 const isSelected = amountValue === amt;
                                 return (
-                                    <button
+                                    <Button
                                         key={amt}
-                                        type="button"
+                                        size="small"
+                                        type={isSelected ? 'primary' : 'default'}
                                         onClick={() => {
                                             form.setFieldValue('amount', amt);
                                             setAmountValue(amt);
+                                            form.validateFields(['amount']);
                                         }}
-                                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold font-mono transition-all active:scale-95 ${
+                                        className={
                                             isSelected
-                                                ? 'border border-primary bg-emerald-50 text-primary font-bold shadow-xs'
-                                                : 'border border-slate-200 bg-white hover:border-emerald-200 hover:bg-emerald-50/50 hover:text-primary text-slate-600'
-                                        }`}
+                                                ? '!bg-primary-container !text-white font-mono font-semibold'
+                                                : 'font-mono text-slate-600'
+                                        }
                                     >
-                                        +{amt.toLocaleString('vi-VN')} ₫
-                                    </button>
+                                        {amt.toLocaleString('vi-VN')} ₫
+                                    </Button>
                                 );
                             })}
                         </div>
@@ -253,15 +293,18 @@ export default function GroupDepositModal({
                     >
                         <Select
                             loading={isAccountsLoading}
-                            onChange={(val) => setSelectedAccountId(val)}
-                            className="w-full !rounded-xl"
+                            onChange={(val) => {
+                                setSelectedAccountId(val);
+                                form.validateFields(['amount']);
+                            }}
+                            className="w-full"
                             size="large"
                             options={accountsList.map((acc: any) => ({
                                 value: acc.id,
                                 label: (
                                     <div className="flex items-center justify-between w-full py-0.5">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-medium text-slate-800">{acc.name}</span>
+                                            <span className="font-medium text-slate-800">{acc.account_name}</span>
                                             {acc.account_number && (
                                                 <span className="text-xs text-slate-400 font-mono">
                                                     ({acc.account_number})
@@ -285,7 +328,7 @@ export default function GroupDepositModal({
                             icon={<ShieldAlert className="w-4 h-4 text-rose-500" />}
                             message="Số dư tài khoản trích tiền không đủ"
                             description={`Tài khoản "${selectedAccount.name}" hiện chỉ còn ${formatCurrency(accountBalance)}, không đủ để nạp ${formatCurrency(amountValue)}.`}
-                            className="!rounded-xl border-rose-200 bg-rose-50/70"
+                            className="border-rose-200 bg-rose-50/70"
                         />
                     )}
 
@@ -302,7 +345,7 @@ export default function GroupDepositModal({
                         className="!mb-2"
                     >
                         <DatePicker
-                            className="w-full !rounded-xl"
+                            className="w-full"
                             format="DD/MM/YYYY"
                             allowClear={false}
                             size="large"
@@ -320,15 +363,16 @@ export default function GroupDepositModal({
                         }
                         className="!mb-2"
                     >
-                        <Input
-                            className="!rounded-xl text-sm"
+                        <Input.TextArea
+                            className="text-sm"
                             size="large"
+                            rows={3}
                         />
                     </Form.Item>
                 </Form>
 
                 {/* Payment Breakdown Card matching Stitch */}
-                <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 space-y-2">
+                <div className="p-4 bg-slate-50/80 border border-slate-200/60 space-y-2">
                     <div className="flex justify-between text-xs text-slate-500">
                         <span>Số tiền nạp</span>
                         <span className="font-semibold text-slate-800 font-mono">
