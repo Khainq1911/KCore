@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Select, App } from 'antd';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { apiService } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -11,6 +12,7 @@ interface InviteMemberModalProps {
 }
 
 export default function InviteMemberModal({ open, onClose, groupId }: InviteMemberModalProps) {
+    const isMobile = useIsMobile();
     const { token } = useAuth();
     const { message } = App.useApp();
     const queryClient = useQueryClient();
@@ -75,6 +77,12 @@ export default function InviteMemberModal({ open, onClose, groupId }: InviteMemb
             confirmLoading={inviteMutation.isPending}
             okText="Gửi lời mời"
             cancelText="Hủy"
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
         >
             <div className="flex flex-col gap-2 py-4">
                 <label className="font-mono text-xs font-medium text-on-surface-variant uppercase tracking-wide">

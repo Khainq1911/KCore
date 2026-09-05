@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Select, App } from 'antd';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { apiService } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -12,6 +13,7 @@ interface ChangeRoleModalProps {
 }
 
 export default function ChangeRoleModal({ open, onClose, member, groupId }: ChangeRoleModalProps) {
+    const isMobile = useIsMobile();
     const { token } = useAuth();
     const { message } = App.useApp();
     const queryClient = useQueryClient();
@@ -57,6 +59,12 @@ export default function ChangeRoleModal({ open, onClose, member, groupId }: Chan
             confirmLoading={changeRoleMutation.isPending}
             okText="Lưu thay đổi"
             cancelText="Hủy"
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
         >
             <div className="flex flex-col gap-2 py-4">
                 <label className="font-mono text-xs font-medium text-on-surface-variant uppercase tracking-wide">

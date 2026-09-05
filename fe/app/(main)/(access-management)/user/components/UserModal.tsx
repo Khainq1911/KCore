@@ -3,6 +3,7 @@ import { Modal, Form, Input, Switch, Button, App, Tabs } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 import UserRoleAssign from './UserRoleAssign';
 
 interface UserModalProps {
@@ -13,6 +14,7 @@ interface UserModalProps {
 }
 
 export default function UserModal({ visible, mode, initialData, onClose }: UserModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const queryClient = useQueryClient();
@@ -29,6 +31,7 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
                     email: initialData.email,
                     phone: initialData.phone,
                     status: initialData.status,
+                    password: '',
                 });
             }
         }
@@ -63,9 +66,9 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
             if (mode === 'create') {
                 createMutation.mutate(values);
             } else if (mode === 'edit') {
-                // Ignore password if it is somehow submitted in edit mode
                 const { password, ...updateValues } = values;
-                updateMutation.mutate(updateValues);
+                const payload = password ? { ...updateValues, password } : updateValues;
+                updateMutation.mutate(payload);
             }
         });
     };
@@ -84,6 +87,12 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
             title={getTitle()}
             open={visible}
             onCancel={onClose}
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
             footer={
                 isView ? [
                     <Button key="close" onClick={onClose}>Đóng</Button>
@@ -129,7 +138,7 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
                                     <Input placeholder="Nhập số điện thoại" />
                                 </Form.Item>
 
-                                {mode === 'create' && (
+                                {mode === 'create' ? (
                                     <Form.Item
                                         name="password"
                                         label="Mật khẩu"
@@ -137,7 +146,15 @@ export default function UserModal({ visible, mode, initialData, onClose }: UserM
                                     >
                                         <Input.Password placeholder="Nhập mật khẩu" />
                                     </Form.Item>
-                                )}
+                                ) : !isView ? (
+                                    <Form.Item
+                                        name="password"
+                                        label="Mật khẩu mới"
+                                        extra="Để trống nếu không muốn thay đổi mật khẩu"
+                                    >
+                                        <Input.Password placeholder="Nhập mật khẩu mới (tùy chọn)" />
+                                    </Form.Item>
+                                ) : null}
 
                                 <Form.Item
                                     name="status"

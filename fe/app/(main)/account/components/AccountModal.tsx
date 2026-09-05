@@ -3,6 +3,7 @@ import { Modal, Form, Input, InputNumber, Switch, Button, App, Select } from 'an
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface AccountModalProps {
     visible: boolean;
@@ -20,6 +21,7 @@ export const ACCOUNT_TYPES = [
 ];
 
 export default function AccountModal({ visible, mode, initialData, onClose }: AccountModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const queryClient = useQueryClient();
@@ -137,6 +139,12 @@ export default function AccountModal({ visible, mode, initialData, onClose }: Ac
             }
             centered
             width={640}
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
         >
             <Form
                 form={form}

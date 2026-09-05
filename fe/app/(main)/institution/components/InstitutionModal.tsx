@@ -3,6 +3,7 @@ import { Modal, Form, Input, Switch, Button, App, Select, Avatar } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface InstitutionModalProps {
     visible: boolean;
@@ -25,6 +26,7 @@ const POPULAR_VN_BANKS = [
 ];
 
 export default function InstitutionModal({ visible, mode, initialData, onClose }: InstitutionModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const queryClient = useQueryClient();
@@ -137,6 +139,12 @@ export default function InstitutionModal({ visible, mode, initialData, onClose }
             }
             centered
             width={640}
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
         >
             <Form
                 form={form}

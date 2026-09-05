@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface GroupDepositModalProps {
     visible: boolean;
@@ -23,6 +24,7 @@ export default function GroupDepositModal({
     onClose,
     onSuccess,
 }: GroupDepositModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const { message } = App.useApp();
@@ -126,6 +128,12 @@ export default function GroupDepositModal({
             width={580}
             centered
             className="stitch-modal rounded-3xl overflow-hidden"
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
             footer={
                 <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 px-1">
                     <button

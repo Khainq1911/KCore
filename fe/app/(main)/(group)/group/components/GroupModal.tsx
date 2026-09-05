@@ -3,6 +3,7 @@ import { Modal, Form, Input, Select, Button, App } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface GroupModalProps {
     visible: boolean;
@@ -12,6 +13,7 @@ interface GroupModalProps {
 }
 
 export default function GroupModal({ visible, mode, initialData, onClose }: GroupModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const { message } = App.useApp();
@@ -81,6 +83,12 @@ export default function GroupModal({ visible, mode, initialData, onClose }: Grou
             cancelText="Hủy"
             cancelButtonProps={{ style: { display: mode === 'view' ? 'none' : 'inline-block' } }}
             width={600}
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
         >
             <Form
                 form={form}
