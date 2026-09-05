@@ -17,36 +17,33 @@ var ModulePermissions = []models.Permission{
 }
 
 type CreateCategoryRequestDTO struct {
-	OwnerType   models.OwnerType       `json:"owner_type"`
-	UserID      *uuid.UUID             `json:"user_id,omitempty"`
-	GroupID     *uuid.UUID             `json:"group_id,omitempty"`
-	Type        models.TransactionType `json:"type" binding:"required"`
-	Name        string                 `json:"name" binding:"required"`
-	Code        string                 `json:"code" binding:"required"`
-	Status      models.Status          `json:"status"`
-	Description string                 `json:"description"`
+	OwnerType   models.OwnerType `json:"owner_type"`
+	UserID      *uuid.UUID       `json:"user_id,omitempty"`
+	GroupID     *uuid.UUID       `json:"group_id,omitempty"`
+	Name        string           `json:"name" binding:"required"`
+	Code        string           `json:"code" binding:"required"`
+	Status      models.Status    `json:"status"`
+	Description string           `json:"description"`
 }
 
 type UpdateCategoryRequestDTO struct {
-	Type        *models.TransactionType `json:"type"`
-	Name        string                  `json:"name"`
-	Status      models.Status           `json:"status"`
-	Description string                  `json:"description"`
+	Name        string        `json:"name"`
+	Status      models.Status `json:"status"`
+	Description string        `json:"description"`
 }
 
 type CategoryResponseDTO struct {
-	ID          uuid.UUID              `json:"id"`
-	OwnerType   models.OwnerType       `json:"owner_type"`
-	UserID      *uuid.UUID             `json:"user_id,omitempty"`
-	GroupID     *uuid.UUID             `json:"group_id,omitempty"`
-	Type        models.TransactionType `json:"type"`
-	Name        string                 `json:"name"`
-	Code        string                 `json:"code"`
-	Status      models.Status          `json:"status"`
-	Description string                 `json:"description"`
-	CreatedBy   uuid.UUID              `json:"created_by"`
-	CreatedAt   time.Time              `json:"created_at"`
-	UpdatedAt   time.Time              `json:"updated_at"`
+	ID          uuid.UUID        `json:"id"`
+	OwnerType   models.OwnerType `json:"owner_type"`
+	UserID      *uuid.UUID       `json:"user_id,omitempty"`
+	GroupID     *uuid.UUID       `json:"group_id,omitempty"`
+	Name        string           `json:"name"`
+	Code        string           `json:"code"`
+	Status      models.Status    `json:"status"`
+	Description string           `json:"description"`
+	CreatedBy   uuid.UUID        `json:"created_by"`
+	CreatedAt   time.Time        `json:"created_at"`
+	UpdatedAt   time.Time        `json:"updated_at"`
 }
 
 type CategoryFilterDTO struct {

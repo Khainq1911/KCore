@@ -182,7 +182,6 @@ export default function CardModal({ visible, mode, initialData, onClose }: CardM
                         rules={[{ required: true, message: 'Vui lòng chọn tài khoản' }]}
                     >
                         <Select
-                            placeholder="Chọn tài khoản liên kết..."
                             showSearch
                             optionFilterProp="label"
                             options={accounts.map((a: any) => ({
@@ -197,7 +196,7 @@ export default function CardModal({ visible, mode, initialData, onClose }: CardM
                         label="Tên in trên thẻ"
                         rules={[{ required: true, message: 'Vui lòng nhập tên thẻ' }]}
                     >
-                        <Input placeholder="VD: VCB VISA SIGNATURE" className="font-mono uppercase" />
+                        <Input className="font-mono uppercase" />
                     </Form.Item>
 
                     <Form.Item
@@ -220,7 +219,7 @@ export default function CardModal({ visible, mode, initialData, onClose }: CardM
                         name="last_4_digits"
                         label="4 số cuối thẻ"
                     >
-                        <Input placeholder="8888" maxLength={4} className="font-mono" />
+                        <Input maxLength={4} className="font-mono" />
                     </Form.Item>
 
                     <div className="grid grid-cols-2 gap-2">
@@ -228,13 +227,13 @@ export default function CardModal({ visible, mode, initialData, onClose }: CardM
                             name="expiry_month"
                             label="Tháng hết hạn"
                         >
-                            <InputNumber min={1} max={12} placeholder="MM (1-12)" className="w-full font-mono" />
+                            <InputNumber min={1} max={12} className="w-full font-mono" />
                         </Form.Item>
                         <Form.Item
                             name="expiry_year"
                             label="Năm hết hạn"
                         >
-                            <InputNumber min={2024} max={2040} placeholder="YYYY (2028)" className="w-full font-mono" />
+                            <InputNumber min={2024} max={2040} className="w-full font-mono" />
                         </Form.Item>
                     </div>
 
@@ -248,8 +247,8 @@ export default function CardModal({ visible, mode, initialData, onClose }: CardM
                                     className="w-full font-mono"
                                     min={0}
                                     step={1000000}
-                                    formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                                    parser={(value) => value?.replace(/\$\s?|(,*)/g, '') as any}
+                                    formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                                    parser={(value) => value?.replace(/\$\s?|(\.*)/g, '') as any}
                                     suffix="₫"
                                 />
                             </Form.Item>
@@ -259,13 +258,13 @@ export default function CardModal({ visible, mode, initialData, onClose }: CardM
                                     name="statement_date"
                                     label="Ngày sao kê"
                                 >
-                                    <InputNumber min={1} max={31} placeholder="Ngày (1-31)" className="w-full font-mono" />
+                                    <InputNumber min={1} max={31} className="w-full font-mono" />
                                 </Form.Item>
                                 <Form.Item
                                     name="payment_due_date"
                                     label="Hạn thanh toán"
                                 >
-                                    <InputNumber min={1} max={31} placeholder="Ngày (1-31)" className="w-full font-mono" />
+                                    <InputNumber min={1} max={31} className="w-full font-mono" />
                                 </Form.Item>
                             </div>
                         </>

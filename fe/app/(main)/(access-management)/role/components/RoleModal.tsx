@@ -148,7 +148,7 @@ export default function RoleModal({ visible, mode, initialData, onClose }: RoleM
                             { pattern: /^[A-Z_]+$/, message: 'Mã chỉ chứa chữ in hoa và dấu gạch dưới' }
                         ]}
                     >
-                        <Input placeholder="VD: ADMIN, MANAGER" disabled={mode === 'edit'} />
+                        <Input disabled={mode === 'edit'} />
                     </Form.Item>
 
                     <Form.Item
@@ -156,7 +156,7 @@ export default function RoleModal({ visible, mode, initialData, onClose }: RoleM
                         label="Tên vai trò"
                         rules={[{ required: true, message: 'Vui lòng nhập tên vai trò' }]}
                     >
-                        <Input placeholder="Nhập tên vai trò" />
+                        <Input />
                     </Form.Item>
 
                     <Form.Item

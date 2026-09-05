@@ -16,7 +16,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 import SearchFilterCard from '@/components/common/SearchFilterCard';
-import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App, Avatar, Segmented, Card, Empty, Pagination } from 'antd';
+import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App, Avatar, Segmented, Card, Empty, Pagination, Image } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import InstitutionModal from './components/InstitutionModal';
@@ -146,14 +146,15 @@ export default function InstitutionPage() {
                 title: 'Logo',
                 width: 70,
                 align: 'center',
-                render: (_, record) => (
-                    <Avatar
-                        src={record.logo_url}
-                        size={32}
-                        className="bg-surface-container border border-border/70 font-bold text-primary text-xs"
-                    >
-                        {record.short_name ? record.short_name.slice(0, 2).toUpperCase() : <Building2 className="w-4 h-4" />}
-                    </Avatar>
+                render: (_, record: any) => (
+                    <div className='h-8'>
+                        <Image
+                            preview={false}
+                            src={record.logo_url}
+                            alt={record.name}
+                            className="!h-8 !w-8 object-contain rounded-full border border-border/70 bg-surface-container p-1 flex items-center justify-center"
+                        />
+                    </div>
                 ),
             },
             {
@@ -255,7 +256,6 @@ export default function InstitutionPage() {
                             Tên hoặc mã ngân hàng
                         </label>
                         <Input
-                            placeholder="Tìm kiếm ngân hàng..."
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -268,7 +268,6 @@ export default function InstitutionPage() {
                             Quốc gia
                         </label>
                         <Select
-                            placeholder="Chọn quốc gia"
                             value={countryFilter}
                             onChange={(value) => setCountryFilter(value)}
                             options={[
@@ -284,7 +283,6 @@ export default function InstitutionPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={statusFilter}
                             onChange={(value) => setStatusFilter(value)}
                             options={[
@@ -337,7 +335,7 @@ export default function InstitutionPage() {
                         bordered
                         size="middle"
                         locale={{ emptyText: 'Không tìm thấy tổ chức tài chính nào.' }}
-                        scroll={{ x: 'max-content', y: 'calc(65vh - 220px)' }}
+                        scroll={{ x: 'max-content' }}
                         pagination={{
                             current: page,
                             pageSize: limit,
@@ -373,13 +371,14 @@ export default function InstitutionPage() {
                                     >
                                         <div>
                                             <div className="flex items-start justify-between gap-2 mb-2">
-                                                <Avatar
-                                                    src={item.logo_url}
-                                                    size={40}
-                                                    className="bg-white border border-border/70 shadow-sm flex-shrink-0 flex items-center justify-center font-bold text-primary"
-                                                >
-                                                    {item.short_name ? item.short_name.slice(0, 2).toUpperCase() : <Building2 className="w-5 h-5" />}
-                                                </Avatar>
+                                                <div className='h-8'>
+                                                    <Image
+                                                        preview={false}
+                                                        src={item.logo_url}
+                                                        alt={item.name}
+                                                        className="!h-8 !w-8 object-contain rounded-full border border-border/70 bg-surface-container p-1 flex items-center justify-center"
+                                                    />
+                                                </div>
                                                 <Dropdown menu={{ items: getActionMenu(item) }} trigger={['click']} placement="bottomRight">
                                                     <Button type="text" size="small" icon={<MoreOutlined />} className="text-muted-foreground" />
                                                 </Dropdown>

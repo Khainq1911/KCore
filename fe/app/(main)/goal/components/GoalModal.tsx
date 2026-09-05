@@ -125,11 +125,12 @@ export default function GoalModal({ visible, mode, initialData, onClose }: GoalM
                 </div>
             }
             onCancel={onClose}
-            width={680}
+            width={640}
             styles={{
                 body: {
                     maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
                     overflowY: 'auto',
+                    overflowX: 'hidden',
                 }
             }}
             footer={
@@ -152,44 +153,45 @@ export default function GoalModal({ visible, mode, initialData, onClose }: GoalM
         >
             <Form form={form} layout="vertical" disabled={isView} className="pt-3">
                 <Row gutter={16}>
-                    <Col span={14}>
+                    <Col xs={24} sm={12}>
                         <Form.Item
                             name="name"
                             label={<span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Tên Mục Tiêu</span>}
                             rules={[{ required: true, message: 'Vui lòng nhập tên mục tiêu' }]}
                         >
-                            <Input placeholder="Ví dụ: Mua laptop mới, Quỹ du lịch Nhật Bản..." className="rounded-lg py-2" />
+                            <Input className="rounded-lg py-2" />
                         </Form.Item>
                     </Col>
-                    <Col span={10}>
+                    <Col xs={24} sm={12}>
                         <Form.Item
                             name="code"
                             label={<span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Mã Mục Tiêu</span>}
                             rules={[{ required: true, message: 'Vui lòng nhập mã mục tiêu' }]}
                         >
-                            <Input placeholder="GOAL_01" className="font-mono rounded-lg py-2 uppercase" disabled={isEdit} />
+                            <Input className="font-mono rounded-lg py-2 uppercase" disabled={isEdit || isView} />
                         </Form.Item>
                     </Col>
                 </Row>
 
                 <Row gutter={16}>
-                    <Col span={14}>
+                    <Col xs={24} sm={12}>
                         <Form.Item
                             name="target_amount"
-                            label={<span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Số Tiền Mục Tiêu (VND)</span>}
+                            label={<span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Số Tiền Mục Tiêu (₫)</span>}
                             rules={[{ required: true, message: 'Vui lòng nhập số tiền mục tiêu' }]}
                         >
                             <InputNumber<number>
+                                style={{ width: '100%' }}
                                 min={1000}
                                 step={100000}
-                                formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                                parser={(value) => (value ? Number(value.replace(/\$\s?|(,*)/g, '')) : 0)}
-                                placeholder="50,000,000"
+                                formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                                parser={(value) => (value ? Number(value.replace(/\$\s?|(\.*)/g, '')) : 0)}
+                                suffix="₫"
                                 className="w-full font-mono text-base font-semibold rounded-lg py-1"
                             />
                         </Form.Item>
                     </Col>
-                    <Col span={10}>
+                    <Col xs={24} sm={12}>
                         <Form.Item
                             name="status"
                             label={<span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Trạng Thái</span>}
@@ -250,17 +252,13 @@ export default function GoalModal({ visible, mode, initialData, onClose }: GoalM
                     </div>
                 )}
 
-                <Row gutter={16}>
-                    <Col span={24}>
-                        <Form.Item
-                            name="dates"
-                            label={<span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Thời Gian Thực Hiện (Từ ngày - Đến ngày)</span>}
-                            rules={[{ required: true, message: 'Vui lòng chọn khoảng thời gian' }]}
-                        >
-                            <DatePicker.RangePicker className="w-full rounded-lg py-2" format="YYYY-MM-DD" />
-                        </Form.Item>
-                    </Col>
-                </Row>
+                <Form.Item
+                    name="dates"
+                    label={<span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Thời Gian Thực Hiện (Từ ngày - Đến ngày)</span>}
+                    rules={[{ required: true, message: 'Vui lòng chọn khoảng thời gian' }]}
+                >
+                    <DatePicker.RangePicker className="w-full rounded-lg py-2" format="YYYY-MM-DD" />
+                </Form.Item>
 
                 <Form.Item
                     name="description"
@@ -268,7 +266,6 @@ export default function GoalModal({ visible, mode, initialData, onClose }: GoalM
                 >
                     <Input.TextArea
                         rows={3}
-                        placeholder="Ghi chú chi tiết về mục tiêu tài chính, lý do và cách bạn sẽ thực hiện..."
                         className="rounded-lg"
                     />
                 </Form.Item>

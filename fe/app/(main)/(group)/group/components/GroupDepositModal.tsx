@@ -199,14 +199,13 @@ export default function GroupDepositModal({
                                 value={amountValue}
                                 min={1000}
                                 className="w-full !pl-8 !pr-14 !py-1 text-2xl font-extrabold text-slate-900 bg-white border border-slate-200 !rounded-2xl font-mono focus:border-primary"
-                                formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                                parser={(val) => val?.replace(/\$\s?|(,*)/g, '') as any}
+                                formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                                parser={(val) => val?.replace(/\$\s?|(\.*)/g, '') as any}
                                 onChange={(val) => {
                                     const num = Number(val) || 0;
                                     setAmountValue(num);
                                     form.setFieldValue('amount', num);
                                 }}
-                                placeholder="0"
                             />
                             <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
                                 <span className="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono">
@@ -233,7 +232,7 @@ export default function GroupDepositModal({
                                                 : 'border border-slate-200 bg-white hover:border-emerald-200 hover:bg-emerald-50/50 hover:text-primary text-slate-600'
                                         }`}
                                     >
-                                        +{amt.toLocaleString('vi-VN')}đ
+                                        +{amt.toLocaleString('vi-VN')} ₫
                                     </button>
                                 );
                             })}
@@ -253,7 +252,6 @@ export default function GroupDepositModal({
                         className="!mb-2"
                     >
                         <Select
-                            placeholder="Chọn tài khoản nguồn"
                             loading={isAccountsLoading}
                             onChange={(val) => setSelectedAccountId(val)}
                             className="w-full !rounded-xl"
@@ -323,7 +321,6 @@ export default function GroupDepositModal({
                         className="!mb-2"
                     >
                         <Input
-                            placeholder="Ví dụ: Đóng quỹ sinh hoạt gia đình..."
                             className="!rounded-xl text-sm"
                             size="large"
                         />

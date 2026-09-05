@@ -27,12 +27,12 @@ export default function FinanceReportsPage() {
                 <div
                   className="flex-1 bg-primary-container/80 rounded-t-md transition-all duration-700"
                   style={{ height: `${(incomeData[i] / maxVal) * 100}%` }}
-                  title={`Thu nhập: ${incomeData[i].toLocaleString('vi-VN')}đ`}
+                  title={`Thu nhập: ${incomeData[i].toLocaleString('vi-VN')} ₫`}
                 />
                 <div
                   className="flex-1 bg-red-300/80 rounded-t-md transition-all duration-700"
                   style={{ height: `${(expenseData[i] / maxVal) * 100}%` }}
-                  title={`Chi tiêu: ${expenseData[i].toLocaleString('vi-VN')}đ`}
+                  title={`Chi tiêu: ${expenseData[i].toLocaleString('vi-VN')} ₫`}
                 />
               </div>
               <span className="text-xs text-on-surface-variant">{m}</span>

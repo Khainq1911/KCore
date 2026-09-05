@@ -90,7 +90,6 @@ export default function InviteMemberModal({ open, onClose, groupId }: InviteMemb
                 </label>
                 <Select
                     showSearch
-                    placeholder="Nhập tên hoặc email..."
                     loading={isSearching}
                     onSearch={(value) => setSearchTerm(value)}
                     filterOption={false}

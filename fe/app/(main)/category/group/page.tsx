@@ -201,7 +201,6 @@ export default function GroupCategoriesPage() {
             {/* Filter Card */}
             <div className="bg-card p-4 rounded-xl shadow-sm border border-border flex flex-wrap items-center gap-3">
                 <Select
-                    placeholder="Chọn nhóm"
                     value={selectedGroupId || undefined}
                     onChange={(val) => {
                         setSelectedGroupId(val || '');
@@ -219,7 +218,6 @@ export default function GroupCategoriesPage() {
                 />
 
                 <Input
-                    placeholder="Tìm kiếm danh mục..."
                     prefix={<SearchOutlined className="text-muted-foreground" />}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -228,7 +226,6 @@ export default function GroupCategoriesPage() {
                 />
 
                 <Select
-                    placeholder="Trạng thái"
                     value={statusFilter || undefined}
                     onChange={(val) => {
                         setStatusFilter(val || '');

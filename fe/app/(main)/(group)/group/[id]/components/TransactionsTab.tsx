@@ -271,7 +271,6 @@ export default function TransactionsTab({ groupId, onOpenDeposit }: Transactions
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-surface-container-low p-4 rounded border border-border">
                 <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                     <Input
-                        placeholder="Tìm kiếm giao dịch..."
                         prefix={<SearchOutlined className="text-muted-foreground" />}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -280,7 +279,6 @@ export default function TransactionsTab({ groupId, onOpenDeposit }: Transactions
                     />
 
                     <Select
-                        placeholder="Loại giao dịch"
                         value={typeFilter || undefined}
                         onChange={(val) => {
                             setTypeFilter(val || '');
@@ -300,7 +298,6 @@ export default function TransactionsTab({ groupId, onOpenDeposit }: Transactions
                     />
 
                     <Select
-                        placeholder="Danh mục"
                         value={categoryFilter || undefined}
                         onChange={(val) => {
                             setCategoryFilter(val || '');
@@ -315,7 +312,6 @@ export default function TransactionsTab({ groupId, onOpenDeposit }: Transactions
                     />
 
                     <Select
-                        placeholder="Trạng thái"
                         value={statusFilter || undefined}
                         onChange={(val) => {
                             setStatusFilter(val || '');

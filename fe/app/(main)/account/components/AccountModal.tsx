@@ -158,7 +158,7 @@ export default function AccountModal({ visible, mode, initialData, onClose }: Ac
                         label="Tên tài khoản"
                         rules={[{ required: true, message: 'Vui lòng nhập tên tài khoản' }]}
                     >
-                        <Input placeholder="VD: Tài khoản chính VCB, Ví MoMo" />
+                        <Input />
                     </Form.Item>
 
                     <Form.Item
@@ -174,7 +174,6 @@ export default function AccountModal({ visible, mode, initialData, onClose }: Ac
                         label="Ngân hàng / Tổ chức"
                     >
                         <Select
-                            placeholder="Chọn ngân hàng liên kết (tùy chọn)"
                             allowClear
                             showSearch
                             optionFilterProp="label"
@@ -189,7 +188,7 @@ export default function AccountModal({ visible, mode, initialData, onClose }: Ac
                         name="account_number_mask"
                         label="Số tài khoản / Mã ẩn"
                     >
-                        <Input placeholder="VD: •••• 1234 hoặc 0123456789" className="font-mono" />
+                        <Input className="font-mono" />
                     </Form.Item>
 
                     <Form.Item
@@ -202,8 +201,8 @@ export default function AccountModal({ visible, mode, initialData, onClose }: Ac
                             style={{ width: '100%' }}
                             min={0}
                             step={50000}
-                            formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                            parser={(value) => value?.replace(/\$\s?|(,*)/g, '') as any}
+                            formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                            parser={(value) => value?.replace(/\$\s?|(\.*)/g, '') as any}
                             suffix="₫"
                         />
                     </Form.Item>

@@ -223,7 +223,6 @@ export default function TransactionModal({
                         rules={[{ required: true, message: 'Vui lòng chọn nhóm' }]}
                     >
                         <Select
-                            placeholder="Chọn nhóm áp dụng"
                             disabled={mode !== 'create'}
                             onChange={(val) => {
                                 setSelectedGroupId(val);
@@ -244,7 +243,6 @@ export default function TransactionModal({
                         tooltip={mode === 'create' ? 'Mã giao dịch sẽ được hệ thống tự động tạo' : undefined}
                     >
                         <Input
-                            placeholder={mode === 'create' ? 'Hệ thống tự động tạo mã' : 'Mã giao dịch'}
                             disabled={true}
                             className="font-mono uppercase"
                         />
@@ -255,7 +253,7 @@ export default function TransactionModal({
                         name="name"
                         rules={[{ required: true, message: 'Vui lòng nhập tên giao dịch' }]}
                     >
-                        <Input placeholder="VD: Ăn trưa, Tiền lương..." />
+                        <Input />
                     </Form.Item>
                 </div>
 
@@ -266,7 +264,6 @@ export default function TransactionModal({
                         rules={[{ required: true, message: 'Vui lòng chọn loại giao dịch' }]}
                     >
                         <Select
-                            placeholder="Chọn loại"
                             onChange={() => {
                                 form.validateFields(['amount']);
                             }}
@@ -287,7 +284,6 @@ export default function TransactionModal({
                         name="category_id"
                     >
                         <Select
-                            placeholder={isCategoriesLoading ? 'Đang tải danh mục...' : 'Chọn danh mục (tùy chọn)'}
                             allowClear
                             loading={isCategoriesLoading}
                             options={categoriesList.map((cat: any) => ({
@@ -327,9 +323,8 @@ export default function TransactionModal({
                         <InputNumber
                             className="w-full font-mono"
                             style={{ width: '100%' }}
-                            placeholder="0"
-                            formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                            parser={(value) => Number(value?.replace(/\$\s?|(,*)/g, '')) as any}
+                            formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                            parser={(value) => Number(value?.replace(/\$\s?|(\.*)/g, '')) as any}
                             suffix="₫"
                         />
                     </Form.Item>
@@ -341,7 +336,6 @@ export default function TransactionModal({
                         tooltip="Số dư tài khoản sẽ tự động được cập nhật tương ứng khi tạo giao dịch"
                     >
                         <Select
-                            placeholder={isAccountsLoading ? 'Đang tải tài khoản...' : 'Chọn tài khoản thanh toán'}
                             loading={isAccountsLoading}
                             onChange={() => {
                                 form.validateFields(['amount']);
@@ -360,7 +354,6 @@ export default function TransactionModal({
                     rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}
                 >
                     <Select
-                        placeholder="Chọn trạng thái"
                         options={[
                             { label: 'Hoàn thành (Completed)', value: 'completed' },
                             { label: 'Chờ xử lý (Pending)', value: 'pending' },
@@ -371,7 +364,7 @@ export default function TransactionModal({
                 </Form.Item>
 
                 <Form.Item name="description" label="Mô tả">
-                    <Input.TextArea rows={3} placeholder="Mô tả chi tiết về giao dịch nếu có..." />
+                    <Input.TextArea rows={3} />
                 </Form.Item>
             </Form>
         </Modal>

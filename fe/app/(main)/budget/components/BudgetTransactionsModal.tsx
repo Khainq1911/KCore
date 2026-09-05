@@ -421,7 +421,6 @@ export default function BudgetTransactionsModal({
                 <div className="p-3.5 rounded-xl bg-surface-container-low border border-border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 flex-1">
                         <Input
-                            placeholder="Tìm kiếm giao dịch..."
                             prefix={<SearchOutlined className="text-muted-foreground mr-1" />}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -431,7 +430,6 @@ export default function BudgetTransactionsModal({
                         />
 
                         <Select
-                            placeholder="Loại giao dịch"
                             value={typeFilter || undefined}
                             onChange={(val) => {
                                 setTypeFilter(val || '');
@@ -449,7 +447,6 @@ export default function BudgetTransactionsModal({
 
                         {budgetInfo.categories && budgetInfo.categories.length > 0 && (
                             <Select
-                                placeholder="Danh mục"
                                 value={categoryFilter || undefined}
                                 onChange={(val) => {
                                     setCategoryFilter(val || '');
@@ -469,7 +466,6 @@ export default function BudgetTransactionsModal({
                         )}
 
                         <RangePicker
-                            placeholder={['Từ ngày', 'Đến ngày']}
                             value={dateRange}
                             onChange={(dates) => {
                                 setDateRange(dates as any);

@@ -157,7 +157,7 @@ export default function CategoryModal({
                         label={<span className="font-medium text-xs text-on-surface-variant uppercase tracking-wider">Tên danh mục</span>}
                         rules={[{ required: true, message: 'Vui lòng nhập tên danh mục' }]}
                     >
-                        <Input placeholder="Ví dụ: Ăn uống, Tiền nhà..." className="rounded-lg py-1.5" />
+                        <Input className="rounded-lg py-1.5" />
                     </Form.Item>
 
                     <Form.Item
@@ -170,7 +170,6 @@ export default function CategoryModal({
                         rules={[{ required: true, message: 'Vui lòng nhập mã danh mục' }]}
                     >
                         <Input 
-                            placeholder="Ví dụ: FOOD, RENT..." 
                             className="font-mono rounded-lg py-1.5 uppercase" 
                             disabled={isEdit || isView} 
                         />
@@ -183,7 +182,6 @@ export default function CategoryModal({
                     rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}
                 >
                     <Select
-                        placeholder="Chọn trạng thái"
                         className="w-full"
                         options={[
                             { label: 'Hoạt động', value: 'active' },
@@ -196,7 +194,7 @@ export default function CategoryModal({
                     name="description"
                     label={<span className="font-medium text-xs text-on-surface-variant uppercase tracking-wider">Mô tả</span>}
                 >
-                    <Input.TextArea rows={3} placeholder="Mô tả chi tiết về danh mục..." className="rounded-lg" />
+                    <Input.TextArea rows={3} className="rounded-lg" />
                 </Form.Item>
             </Form>
         </Modal>

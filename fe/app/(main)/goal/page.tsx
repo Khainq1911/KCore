@@ -343,7 +343,6 @@ export default function GoalPage() {
                             Tên hoặc mã mục tiêu
                         </label>
                         <Input
-                            placeholder="Tìm kiếm mục tiêu..."
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -356,7 +355,6 @@ export default function GoalPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={statusFilter}
                             onChange={(value) => setStatusFilter(value)}
                             options={[
@@ -457,9 +455,16 @@ export default function GoalPage() {
                                                             {item.icon || '🎯'}
                                                         </span>
                                                         <div>
-                                                            <h3 className="font-semibold text-foreground text-sm m-0 line-clamp-1">
+                                                            <div className='flex gap-2 items-center'>
+                                                                <h3 className="font-semibold text-foreground text-sm m-0 line-clamp-1">
                                                                 {item.name}
                                                             </h3>
+                                                                {item.status === 'active' ? (
+                                                                    <Tag color="success" className="!m-0 text-[10px]">Hoạt động</Tag>
+                                                                ) : (
+                                                                    <Tag color="default" className="!m-0 text-[10px]">Khóa</Tag>
+                                                                )}
+                                                            </div>
                                                             <span className="font-mono text-[11px] text-muted-foreground">
                                                                 {item.code}
                                                             </span>
@@ -516,11 +521,7 @@ export default function GoalPage() {
                                                         Lịch sử
                                                     </Button>
                                                 </div>
-                                                {item.status === 'active' ? (
-                                                    <Tag color="success" className="!m-0 text-[10px]">Hoạt động</Tag>
-                                                ) : (
-                                                    <Tag color="default" className="!m-0 text-[10px]">Khóa</Tag>
-                                                )}
+                                                
                                             </div>
                                         </Card>
                                     );

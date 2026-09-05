@@ -235,7 +235,6 @@ export default function GoalDepositWithdrawModal({
                     }
                 >
                     <Select
-                        placeholder={isDeposit ? 'Chọn tài khoản nguồn' : 'Chọn tài khoản nhận tiền về (tùy chọn)'}
                         allowClear={!isDeposit}
                         loading={isAccountsLoading}
                         onChange={(val) => setSelectedAccountId(val)}
@@ -294,10 +293,10 @@ export default function GoalDepositWithdrawModal({
                     <InputNumber<number>
                         min={1000}
                         step={50000}
-                        formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                        parser={(value) => (value ? Number(value.replace(/\$\s?|(,*)/g, '')) : 0)}
+                        formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                        parser={(value) => (value ? Number(value.replace(/\$\s?|(\.*)/g, '')) : 0)}
                         onChange={(val) => setAmountValue(Number(val) || 0)}
-                        placeholder="500,000"
+                        suffix="₫"
                         className="w-full font-mono text-lg font-bold rounded-lg py-1.5"
                     />
                 </Form.Item>
@@ -343,7 +342,7 @@ export default function GoalDepositWithdrawModal({
                     name="note"
                     label={<span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Ghi Chú / Nguồn Tiền</span>}
                 >
-                    <Input placeholder="Ví dụ: Trích lương tháng này, thưởng dự án..." className="rounded-lg py-2" />
+                    <Input className="rounded-lg py-2" />
                 </Form.Item>
             </Form>
         </Modal>

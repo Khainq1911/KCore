@@ -302,7 +302,6 @@ export default function CardPage() {
                             Tên thẻ hoặc 4 số cuối
                         </label>
                         <Input
-                            placeholder="Tìm kiếm thẻ..."
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -315,7 +314,6 @@ export default function CardPage() {
                             Tài khoản liên kết
                         </label>
                         <Select
-                            placeholder="Chọn tài khoản"
                             value={accountFilter}
                             onChange={(value) => setAccountFilter(value)}
                             showSearch
@@ -335,7 +333,6 @@ export default function CardPage() {
                             Loại thẻ
                         </label>
                         <Select
-                            placeholder="Chọn loại thẻ"
                             value={typeFilter}
                             onChange={(value) => setTypeFilter(value)}
                             options={[
@@ -353,7 +350,6 @@ export default function CardPage() {
                             Mạng thanh toán
                         </label>
                         <Select
-                            placeholder="Chọn mạng thẻ"
                             value={networkFilter}
                             onChange={(value) => setNetworkFilter(value)}
                             options={[
@@ -371,7 +367,6 @@ export default function CardPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={statusFilter}
                             onChange={(value) => setStatusFilter(value)}
                             options={[

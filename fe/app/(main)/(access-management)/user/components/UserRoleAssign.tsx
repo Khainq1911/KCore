@@ -65,7 +65,6 @@ export default function UserRoleAssign({ userId, isView }: UserRoleAssignProps) 
                 </label>
                 <Select
                     mode="multiple"
-                    placeholder="Chọn vai trò"
                     loading={isLoading}
                     options={roleOptions}
                     value={selectedRoleIds}

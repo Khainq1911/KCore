@@ -101,7 +101,7 @@ export default function GroupModal({ visible, mode, initialData, onClose }: Grou
                     label="Tên nhóm"
                     rules={[{ required: true, message: 'Vui lòng nhập tên nhóm!' }]}
                 >
-                    <Input placeholder="Nhập tên nhóm" className="bg-input" />
+                    <Input className="bg-input" />
                 </Form.Item>
 
                 <Form.Item
@@ -110,14 +110,14 @@ export default function GroupModal({ visible, mode, initialData, onClose }: Grou
                     rules={[{ required: true, message: 'Vui lòng nhập mã nhóm!' }]}
                     normalize={(value) => (value || '').toUpperCase()}
                 >
-                    <Input placeholder="Nhập mã nhóm" className="bg-input" />
+                    <Input className="bg-input" />
                 </Form.Item>
 
                 <Form.Item
                     name="description"
                     label="Mô tả"
                 >
-                    <Input.TextArea placeholder="Nhập mô tả" className="bg-input" rows={3} />
+                    <Input.TextArea className="bg-input" rows={3} />
                 </Form.Item>
 
                 <Form.Item
@@ -127,7 +127,6 @@ export default function GroupModal({ visible, mode, initialData, onClose }: Grou
                     rules={[{ required: true, message: 'Vui lòng chọn trạng thái!' }]}
                 >
                     <Select
-                        placeholder="Chọn trạng thái"
                         options={[
                             { value: 'active', label: 'Hoạt động' },
                             { value: 'inactive', label: 'Khóa' },

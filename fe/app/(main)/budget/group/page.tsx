@@ -372,7 +372,6 @@ export default function GroupBudgetsPage() {
             {/* Filter Card */}
             <div className="bg-card p-4 rounded-xl shadow-sm border border-border flex flex-wrap items-center gap-3">
                 <Select
-                    placeholder="Chọn nhóm"
                     value={selectedGroupId || undefined}
                     onChange={(val) => {
                         setSelectedGroupId(val || '');
@@ -390,7 +389,6 @@ export default function GroupBudgetsPage() {
                 />
 
                 <Input
-                    placeholder="Tìm kiếm ngân sách nhóm..."
                     prefix={<SearchOutlined className="text-muted-foreground" />}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -399,7 +397,6 @@ export default function GroupBudgetsPage() {
                 />
 
                 <Select
-                    placeholder="Chu kỳ"
                     value={periodFilter || undefined}
                     onChange={(val) => {
                         setPeriodFilter(val || '');
@@ -418,7 +415,6 @@ export default function GroupBudgetsPage() {
                 />
 
                 <Select
-                    placeholder="Phạm vi"
                     value={scopeFilter || undefined}
                     onChange={(val) => {
                         setScopeFilter(val || '');
@@ -434,7 +430,6 @@ export default function GroupBudgetsPage() {
                 />
 
                 <Select
-                    placeholder="Trạng thái"
                     value={statusFilter || undefined}
                     onChange={(val) => {
                         setStatusFilter(val || '');

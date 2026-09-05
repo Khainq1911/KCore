@@ -66,7 +66,6 @@ export default function TasksPage() {
           <Search className="w-4 h-4 text-on-surface-variant flex-shrink-0" />
           <input
             type="text"
-            placeholder="Tìm kiếm nhiệm vụ..."
             className="bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant outline-none w-full"
           />
         </div>

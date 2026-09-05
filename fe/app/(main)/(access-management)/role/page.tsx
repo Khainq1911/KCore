@@ -153,7 +153,6 @@ export default function RolePage() {
                             Tên vai trò
                         </label>
                         <Input
-                            placeholder="Tìm kiếm theo tên..."
                             type="text"
                             value={searchName}
                             onChange={e => setSearchName(e.target.value)}
@@ -166,7 +165,6 @@ export default function RolePage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={searchStatus}
                             onChange={value => setSearchStatus(value)}
                             options={[

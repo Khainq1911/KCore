@@ -139,7 +139,6 @@ export default function CategoryModal({ visible, mode, initialData, onClose }: C
                         ]}
                     >
                         <Input
-                            placeholder="VD: FOOD, SHOPPING"
                             disabled={mode === 'edit' || isView}
                             className="font-mono uppercase"
                             onChange={(e) => {
@@ -153,7 +152,7 @@ export default function CategoryModal({ visible, mode, initialData, onClose }: C
                         label="Tên danh mục"
                         rules={[{ required: true, message: 'Vui lòng nhập tên danh mục' }]}
                     >
-                        <Input placeholder="VD: Ăn uống, Mua sắm" />
+                        <Input />
                     </Form.Item>
                 </div>
 
@@ -168,7 +167,7 @@ export default function CategoryModal({ visible, mode, initialData, onClose }: C
                 </Form.Item>
 
                 <Form.Item name="description" label="Mô tả">
-                    <Input.TextArea rows={3} placeholder="Mô tả chi tiết về danh mục..." />
+                    <Input.TextArea rows={3} />
                 </Form.Item>
             </Form>
         </Modal>

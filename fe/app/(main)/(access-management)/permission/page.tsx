@@ -109,7 +109,6 @@ export default function PermissionPage() {
                             Tên quyền
                         </label>
                         <Input
-                            placeholder="Tìm kiếm quyền..."
                             type="text"
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
@@ -122,7 +121,6 @@ export default function PermissionPage() {
                             Trạng thái
                         </label>
                         <Select
-                            placeholder="Chọn trạng thái"
                             value={searchStatus}
                             onChange={value => setSearchStatus(value)}
                             options={[
