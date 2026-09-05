@@ -130,6 +130,13 @@ func (u *userUsecase) UpdateUser(ctx context.Context, id uuid.UUID, req *domain.
 	if req.Email != "" {
 		user.Email = req.Email
 	}
+	if req.Password != "" {
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+		if err != nil {
+			return nil, errors.New("failed to hash password")
+		}
+		user.Password = string(hashedPassword)
+	}
 	if req.Status != "" {
 		user.Status = req.Status
 	}

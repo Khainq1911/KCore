@@ -6,6 +6,7 @@ import { WalletOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { apiService } from '@/lib/api';
 
 const { RangePicker } = DatePicker;
@@ -33,6 +34,7 @@ export default function BudgetModal({
     onSuccess,
     onViewTransactions,
 }: BudgetModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const queryClient = useQueryClient();
@@ -268,6 +270,12 @@ export default function BudgetModal({
             onCancel={onClose}
             centered
             width={680}
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
             footer={
                 isView
                     ? [

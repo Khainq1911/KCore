@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Form, Input, Select, InputNumber, Switch, Button, App } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { apiService } from '@/lib/api';
 
 interface TransactionModalProps {
@@ -25,6 +26,7 @@ export default function TransactionModal({
     onClose,
     onSuccess,
 }: TransactionModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const queryClient = useQueryClient();
@@ -179,6 +181,12 @@ export default function TransactionModal({
             onCancel={onClose}
             centered
             width={600}
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
             footer={
                 isView
                     ? [

@@ -3,6 +3,7 @@ import { Modal, Form, Input, InputNumber, Switch, Button, App, Select } from 'an
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface CardModalProps {
     visible: boolean;
@@ -26,6 +27,7 @@ export const CARD_NETWORKS = [
 ];
 
 export default function CardModal({ visible, mode, initialData, onClose }: CardModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const queryClient = useQueryClient();
@@ -160,6 +162,12 @@ export default function CardModal({ visible, mode, initialData, onClose }: CardM
             }
             centered
             width={640}
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
         >
             <Form
                 form={form}

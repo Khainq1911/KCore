@@ -4,6 +4,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface RoleModalProps {
     visible: boolean;
@@ -13,6 +14,7 @@ interface RoleModalProps {
 }
 
 export default function RoleModal({ visible, mode, initialData, onClose }: RoleModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const queryClient = useQueryClient();
@@ -201,7 +203,13 @@ export default function RoleModal({ visible, mode, initialData, onClose }: RoleM
                     {mode === 'create' ? 'Tạo mới' : 'Cập nhật'}
                 </Button>
             ]}
-            styles={{ body: { paddingTop: 8 } }}
+            styles={{
+                body: {
+                    paddingTop: 8,
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
         >
             <Tabs defaultActiveKey="info" items={items} />
         </Modal>

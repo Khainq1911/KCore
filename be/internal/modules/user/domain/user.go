@@ -17,10 +17,11 @@ type CreateUserRequestDTO struct {
 }
 
 type UpdateUserRequestDTO struct {
-	Name   string `json:"name"`
-	Phone  string `json:"phone"`
-	Email  string `json:"email"`
-	Status string `json:"status"`
+	Name     string `json:"name"`
+	Phone    string `json:"phone"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	Status   string `json:"status"`
 }
 
 type AssignUserRolesRequestDTO struct {

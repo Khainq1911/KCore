@@ -16,6 +16,7 @@ import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface GoalTransactionsModalProps {
     visible: boolean;
@@ -32,6 +33,7 @@ export default function GoalTransactionsModal({
     onOpenDeposit,
     onOpenWithdraw,
 }: GoalTransactionsModalProps) {
+    const isMobile = useIsMobile();
     const { token } = useAuth();
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(10);
@@ -168,6 +170,12 @@ export default function GoalTransactionsModal({
             }
             onCancel={onClose}
             width={840}
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
             footer={
                 <div className="flex items-center justify-between pt-2 border-t border-border">
                     <div className="flex items-center gap-2">

@@ -5,6 +5,7 @@ import { Modal, Form, Input, Select, Button, App } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface CategoryModalProps {
     visible: boolean;
@@ -25,6 +26,7 @@ export default function CategoryModal({
     groupId,
     onSuccess
 }: CategoryModalProps) {
+    const isMobile = useIsMobile();
     const [form] = Form.useForm();
     const { token } = useAuth();
     const { message } = App.useApp();
@@ -136,6 +138,12 @@ export default function CategoryModal({
             destroyOnHidden
             centered
             width={520}
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
         >
             <Form
                 form={form}

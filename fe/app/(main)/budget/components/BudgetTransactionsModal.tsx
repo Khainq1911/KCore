@@ -33,6 +33,7 @@ import { PiggyBank, ArrowDownRight, ArrowUpRight, TrendingUp, AlertTriangle } fr
 
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const { RangePicker } = DatePicker;
 
@@ -49,6 +50,7 @@ export default function BudgetTransactionsModal({
     onClose,
     onAddTransaction,
 }: BudgetTransactionsModalProps) {
+    const isMobile = useIsMobile();
     const { token } = useAuth();
 
     // Filters
@@ -270,6 +272,12 @@ export default function BudgetTransactionsModal({
             footer={null}
             centered
             className="budget-transactions-modal"
+            styles={{
+                body: {
+                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    overflowY: 'auto',
+                }
+            }}
             title={
                 <div className="flex items-center gap-3 pb-3 border-b border-border">
                     <div className="w-10 h-10 rounded-xl bg-primary-container/25 flex items-center justify-center text-primary text-xl">
