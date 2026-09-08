@@ -1,0 +1,26 @@
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: personal_life_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      # Values are read from the root .env file (or the shell environment).
+      # The defaults keep local startup working when .env is not present.
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - app_network
+
+
+volumes:
+  minio_data:
+
+networks:
+  app_network:
+    driver: bridge
