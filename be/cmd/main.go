@@ -78,6 +78,10 @@ import (
 	goalPostgres "personal-life/internal/modules/goal/repository/postgres"
 	goalUsecase "personal-life/internal/modules/goal/usecase"
 
+	uploadDomain "personal-life/internal/modules/upload/domain"
+	uploadHttp "personal-life/internal/modules/upload/delivery/http"
+	"personal-life/internal/shared/minio"
+
 	"personal-life/internal/shared/casbin"
 	"personal-life/internal/shared/middleware"
 
@@ -86,7 +90,15 @@ import (
 )
 
 func main() {
-	if err := godotenv.Load(); err != nil {
+	// Load local dotenv files when running outside Docker. In containers,
+	// environment variables injected by Compose take precedence.
+	loadedEnv := false
+	for _, envPath := range []string{".env", "be/.env"} {
+		if err := godotenv.Load(envPath); err == nil {
+			loadedEnv = true
+		}
+	}
+	if !loadedEnv {
 		log.Println("No .env file found, relying on environment variables")
 	}
 
@@ -115,6 +127,13 @@ func main() {
 	allPermissions = append(allPermissions, accountDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, cardDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, goalDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, uploadDomain.ModulePermissions...)
+
+	// Init MinIO Service
+	minioSvc, err := minio.NewMinioService()
+	if err != nil {
+		log.Printf("⚠️ MinIO initialization failed: %v", err)
+	}
 
 	enforcer, err := casbin.SetupCasbin(db.DB, "config/casbin_model.conf")
 	if err != nil {
@@ -231,6 +250,11 @@ func main() {
 	goalRepo := goalPostgres.NewGoalRepository(db.DB)
 	gUC := goalUsecase.NewGoalUsecase(goalRepo, gmRepo, accRepo)
 	goalHttp.NewGoalHandler(apiV1, gUC)
+
+	// Init Upload Module (MinIO)
+	if minioSvc != nil {
+		uploadHttp.NewUploadHandler(apiV1, minioSvc)
+	}
 
 	r.GET("/ping", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{
