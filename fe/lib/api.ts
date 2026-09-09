@@ -1246,6 +1246,59 @@ export const apiService = {
     return res.json();
   },
 
+  getDocumentTypes: async (authToken: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/document-types?page=1&limit=100`, { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) throw new Error('Failed to fetch document types');
+    return res.json();
+  },
+
+  createDocumentType: async (authToken: string, data: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/document-types`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` }, body: JSON.stringify(data) });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to create document type'); }
+    return res.json();
+  },
+
+  updateDocumentType: async (authToken: string, id: string, data: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/document-types/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` }, body: JSON.stringify(data) });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to update document type'); }
+    return res.json();
+  },
+
+  deleteDocumentType: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/document-types/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to delete document type'); }
+    return res.json();
+  },
+
+  getDocuments: async (authToken: string, params: { page?: number; limit?: number; search?: string; status?: string; document_type_id?: string } = {}): Promise<any> => {
+    const query = new URLSearchParams();
+    query.set('page', String(params.page || 1)); query.set('limit', String(params.limit || 10));
+    if (params.search) query.set('search', params.search);
+    if (params.status) query.set('status', params.status);
+    if (params.document_type_id) query.set('document_type_id', params.document_type_id);
+    const res = await fetch(`${BASE_URL}/documents?${query}`, { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) { const data = await res.json().catch(() => ({})); throw new Error(data.message || data.error || 'Failed to fetch documents'); }
+    return res.json();
+  },
+
+  createDocument: async (authToken: string, data: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/documents`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` }, body: JSON.stringify(data) });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to create document'); }
+    return res.json();
+  },
+
+  updateDocument: async (authToken: string, id: string, data: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/documents/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` }, body: JSON.stringify(data) });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to update document'); }
+    return res.json();
+  },
+
+  deleteDocument: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/documents/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to delete document'); }
+    return res.json();
+  },
+
   deleteCard: async (authToken: string, id: string): Promise<any> => {
     const res = await fetch(`${BASE_URL}/cards/${id}`, {
       method: 'DELETE',
@@ -1262,5 +1315,3 @@ export const apiService = {
     return res.json();
   }
 };
-
-
