@@ -19,7 +19,7 @@ func NewTransactionRepository(db *gorm.DB) domain.TransactionRepository {
 	return &transactionRepository{db: db}
 }
 
-func (r *transactionRepository) Create(ctx context.Context, tx *models.Transaction) error {
+func (r *transactionRepository) Create(ctx context.Context, tx *models.Transaction, documents []models.Document) error {
 	return r.db.WithContext(ctx).Transaction(func(dbTx *gorm.DB) error {
 		if tx.AccountID == nil || *tx.AccountID == uuid.Nil {
 			return errors.New("account_id is required")
@@ -64,6 +64,11 @@ func (r *transactionRepository) Create(ctx context.Context, tx *models.Transacti
 		if err := dbTx.Create(tx).Error; err != nil {
 			return err
 		}
+		if len(documents) > 0 {
+			if err := dbTx.Create(&documents).Error; err != nil {
+				return err
+			}
+		}
 
 		return nil
 	})
@@ -76,12 +81,47 @@ func (r *transactionRepository) GetByID(ctx context.Context, id uuid.UUID) (*mod
 		Preload("Account").
 		Preload("Card").
 		Preload("Creator").
+		Preload("Documents").
 		Where("id = ? AND deleted_at IS NULL", id).
 		First(&tx).Error
 	if err != nil {
 		return nil, err
 	}
 	return &tx, nil
+}
+
+func (r *transactionRepository) ListDocuments(ctx context.Context, transactionID uuid.UUID) ([]models.Document, error) {
+	var documents []models.Document
+	err := r.db.WithContext(ctx).Where("owner_id = ?", transactionID).Find(&documents).Error
+	return documents, err
+}
+
+func (r *transactionRepository) CreateDocuments(ctx context.Context, documents []models.Document) error {
+	if len(documents) == 0 {
+		return nil
+	}
+	return r.db.WithContext(ctx).Create(&documents).Error
+}
+
+func (r *transactionRepository) DeleteDocuments(ctx context.Context, transactionID uuid.UUID, keepIDs []uuid.UUID) ([]models.Document, error) {
+	existing, err := r.ListDocuments(ctx, transactionID)
+	if err != nil {
+		return nil, err
+	}
+	keep := make(map[uuid.UUID]bool, len(keepIDs))
+	for _, id := range keepIDs {
+		keep[id] = true
+	}
+	removed := make([]models.Document, 0)
+	for _, document := range existing {
+		if !keep[document.ID] {
+			removed = append(removed, document)
+			if err := r.db.WithContext(ctx).Delete(&models.Document{}, "id = ?", document.ID).Error; err != nil {
+				return nil, err
+			}
+		}
+	}
+	return removed, nil
 }
 
 func (r *transactionRepository) GetAll(ctx context.Context, filter *domain.TransactionFilterDTO, currentUserID uuid.UUID) ([]models.Transaction, int64, error) {
@@ -91,6 +131,7 @@ func (r *transactionRepository) GetAll(ctx context.Context, filter *domain.Trans
 	query := r.db.WithContext(ctx).Model(&models.Transaction{}).
 		Preload("Category").
 		Preload("Creator").
+		Preload("Documents").
 		Where("deleted_at IS NULL")
 
 	userGroupsSubquery := r.db.Model(&models.GroupMember{}).

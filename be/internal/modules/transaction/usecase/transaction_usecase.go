@@ -3,12 +3,14 @@ package usecase
 import (
 	"context"
 	"errors"
+	"time"
 	"personal-life/internal/models"
 	accountDomain "personal-life/internal/modules/account/domain"
 	categoryDomain "personal-life/internal/modules/category/domain"
 	groupMemberDomain "personal-life/internal/modules/group_member/domain"
 	"personal-life/internal/modules/transaction/domain"
 	"personal-life/internal/modules/transaction/mapper"
+	"personal-life/internal/shared/minio"
 
 	"github.com/google/uuid"
 )
@@ -18,6 +20,7 @@ type transactionUsecase struct {
 	categoryRepo    categoryDomain.CategoryRepository
 	groupMemberRepo groupMemberDomain.GroupMemberRepository
 	accountRepo     accountDomain.AccountRepository
+	minioService    *minio.MinioService
 }
 
 func NewTransactionUsecase(
@@ -25,12 +28,14 @@ func NewTransactionUsecase(
 	categoryRepo categoryDomain.CategoryRepository,
 	groupMemberRepo groupMemberDomain.GroupMemberRepository,
 	accountRepo accountDomain.AccountRepository,
+	minioService *minio.MinioService,
 ) domain.TransactionUsecase {
 	return &transactionUsecase{
 		txRepo:          txRepo,
 		categoryRepo:    categoryRepo,
 		groupMemberRepo: groupMemberRepo,
 		accountRepo:     accountRepo,
+		minioService:    minioService,
 	}
 }
 
@@ -103,13 +108,55 @@ func (u *transactionUsecase) CreateTransaction(ctx context.Context, req *domain.
 	}
 
 	tx := mapper.ToTransaction(req, currentUserID)
-	err = u.txRepo.Create(ctx, tx)
+	if tx.ID == uuid.Nil {
+		tx.ID = uuid.New()
+	}
+	documents, err := u.transactionDocuments(tx.ID, req.Documents)
 	if err != nil {
+		return nil, err
+	}
+	err = u.txRepo.Create(ctx, tx, documents)
+	if err != nil {
+		u.cleanupUploadedFiles(ctx, documents)
 		return nil, err
 	}
 
 	tx.Category = category
+	tx.Documents = documents
 	return mapper.ToTransactionResponse(tx), nil
+}
+
+func (u *transactionUsecase) cleanupUploadedFiles(ctx context.Context, documents []models.Document) {
+	if u.minioService == nil {
+		return
+	}
+	for _, document := range documents {
+		_ = u.minioService.DeleteFile(ctx, document.ObjectName)
+	}
+}
+
+func (u *transactionUsecase) transactionDocuments(transactionID uuid.UUID, input []domain.TransactionDocumentDTO) ([]models.Document, error) {
+	documents := make([]models.Document, 0, len(input))
+	for _, file := range input {
+		if file.ID != nil {
+			return nil, errors.New("new transaction documents cannot contain an id")
+		}
+		if file.ObjectName == "" || file.URL == "" || file.FileName == "" || file.ContentType == "" {
+			return nil, errors.New("invalid transaction document metadata")
+		}
+		size := file.Size
+		bucketName := file.BucketName
+		if bucketName == "" && u.minioService != nil {
+			bucketName = u.minioService.BucketName
+		}
+		documents = append(documents, models.Document{
+			OwnerID: transactionID, DocumentTypeID: models.TransactionReceiptDocumentTypeID,
+			Name: file.FileName, Code: "TXFILE-" + uuid.NewString(), Status: models.StatusActive,
+			Description: file.ContentType, BucketName: bucketName, ObjectName: file.ObjectName,
+			Link: file.URL, FileSize: &size,
+		})
+	}
+	return documents, nil
 }
 
 func (u *transactionUsecase) GetTransactionByID(ctx context.Context, id uuid.UUID, currentUserID uuid.UUID) (*domain.TransactionResponseDTO, error) {
@@ -132,7 +179,18 @@ func (u *transactionUsecase) GetTransactionByID(ctx context.Context, id uuid.UUI
 		}
 	}
 
-	return mapper.ToTransactionResponse(tx), nil
+	res := mapper.ToTransactionResponse(tx)
+	if u.minioService != nil && res != nil {
+		for i := range res.Documents {
+			if res.Documents[i].ObjectName != "" {
+				if presignedURL, err := u.minioService.GetPresignedURL(ctx, res.Documents[i].ObjectName, 24*time.Hour); err == nil && presignedURL != "" {
+					res.Documents[i].URL = presignedURL
+				}
+			}
+		}
+	}
+
+	return res, nil
 }
 
 func (u *transactionUsecase) GetAllTransactions(ctx context.Context, filter *domain.TransactionFilterDTO, currentUserID uuid.UUID) (*domain.PaginatedTransactionResponseDTO, error) {
@@ -232,13 +290,65 @@ func (u *transactionUsecase) UpdateTransaction(ctx context.Context, id uuid.UUID
 	if req.Amount != nil {
 		tx.Amount = *req.Amount
 	}
+	if req.AccountID != nil && *req.AccountID != uuid.Nil {
+		tx.AccountID = req.AccountID
+	}
+	if req.CardID != nil {
+		if *req.CardID == uuid.Nil {
+			tx.CardID = nil
+		} else {
+			tx.CardID = req.CardID
+		}
+	}
 
 	err = u.txRepo.Update(ctx, tx)
 	if err != nil {
 		return nil, err
 	}
 
-	return mapper.ToTransactionResponse(tx), nil
+	if req.Documents != nil {
+		keepIDs := make([]uuid.UUID, 0)
+		newDocuments := make([]models.Document, 0)
+		for _, file := range req.Documents {
+			if file.ID != nil {
+				keepIDs = append(keepIDs, *file.ID)
+				continue
+			}
+			created, buildErr := u.transactionDocuments(tx.ID, []domain.TransactionDocumentDTO{file})
+			if buildErr != nil {
+				return nil, buildErr
+			}
+			newDocuments = append(newDocuments, created...)
+		}
+		removed, docErr := u.txRepo.DeleteDocuments(ctx, tx.ID, keepIDs)
+		if docErr != nil {
+			u.cleanupUploadedFiles(ctx, newDocuments)
+			return nil, docErr
+		}
+		if docErr = u.txRepo.CreateDocuments(ctx, newDocuments); docErr != nil {
+			u.cleanupUploadedFiles(ctx, newDocuments)
+			return nil, docErr
+		}
+		if u.minioService != nil {
+			for _, document := range removed {
+				_ = u.minioService.DeleteFile(ctx, document.ObjectName)
+			}
+		}
+		tx.Documents, _ = u.txRepo.ListDocuments(ctx, tx.ID)
+	}
+
+	res := mapper.ToTransactionResponse(tx)
+	if u.minioService != nil && res != nil {
+		for i := range res.Documents {
+			if res.Documents[i].ObjectName != "" {
+				if presignedURL, err := u.minioService.GetPresignedURL(ctx, res.Documents[i].ObjectName, 24*time.Hour); err == nil && presignedURL != "" {
+					res.Documents[i].URL = presignedURL
+				}
+			}
+		}
+	}
+
+	return res, nil
 }
 
 func (u *transactionUsecase) DeleteTransaction(ctx context.Context, id uuid.UUID, currentUserID uuid.UUID) error {
@@ -263,5 +373,17 @@ func (u *transactionUsecase) DeleteTransaction(ctx context.Context, id uuid.UUID
 		}
 	}
 
-	return u.txRepo.Delete(ctx, id)
+	removed, err := u.txRepo.DeleteDocuments(ctx, id, nil)
+	if err != nil {
+		return err
+	}
+	if err := u.txRepo.Delete(ctx, id); err != nil {
+		return err
+	}
+	if u.minioService != nil {
+		for _, document := range removed {
+			_ = u.minioService.DeleteFile(ctx, document.ObjectName)
+		}
+	}
+	return nil
 }

@@ -49,6 +49,13 @@ func ToTransactionResponse(tx *models.Transaction) *domain.TransactionResponseDT
 	} else if tx.Creator.Email != "" {
 		creatorName = tx.Creator.Email
 	}
+	documents := make([]domain.DocumentResponseDTO, 0, len(tx.Documents))
+	for _, d := range tx.Documents {
+		documents = append(documents, domain.DocumentResponseDTO{
+			ID: d.ID, ObjectName: d.ObjectName, URL: d.Link, FileName: d.Name,
+			Size: d.FileSize, ContentType: d.Description,
+		})
+	}
 
 	return &domain.TransactionResponseDTO{
 		ID:              tx.ID,
@@ -71,6 +78,7 @@ func ToTransactionResponse(tx *models.Transaction) *domain.TransactionResponseDT
 		CreatorName:     creatorName,
 		CreatedAt:       tx.CreatedAt,
 		UpdatedAt:       tx.UpdatedAt,
+		Documents:       documents,
 	}
 }
 
@@ -112,6 +120,7 @@ func ToTransaction(req *domain.CreateTransactionRequestDTO, userID uuid.UUID) *m
 	}
 
 	return &models.Transaction{
+		ID:              uuid.New(),
 		Status:          status,
 		Description:     req.Description,
 		Name:            req.Name,
