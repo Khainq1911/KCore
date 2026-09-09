@@ -1,7 +1,12 @@
 package http
 
 import (
+	"fmt"
+	"mime/multipart"
 	"net/http"
+	"strconv"
+	"strings"
+	"time"
 
 	"personal-life/internal/modules/upload/domain"
 	"personal-life/internal/shared/minio"
@@ -14,6 +19,19 @@ type UploadHandler struct {
 	minioService *minio.MinioService
 }
 
+const maxImageSize int64 = 10 * 1024 * 1024
+
+func validateImage(file *multipart.FileHeader) error {
+	if file.Size <= 0 || file.Size > maxImageSize {
+		return fmt.Errorf("image must be between 1 byte and 10 MB")
+	}
+	contentType := file.Header.Get("Content-Type")
+	if !strings.HasPrefix(contentType, "image/") {
+		return fmt.Errorf("only image files are allowed")
+	}
+	return nil
+}
+
 func NewUploadHandler(rg *gin.RouterGroup, minioService *minio.MinioService) *UploadHandler {
 	handler := &UploadHandler{
 		minioService: minioService,
@@ -24,6 +42,7 @@ func NewUploadHandler(rg *gin.RouterGroup, minioService *minio.MinioService) *Up
 		uploads.POST("", handler.UploadSingleFile)
 		uploads.POST("/multiple", handler.UploadMultipleFiles)
 		uploads.DELETE("", handler.DeleteFile)
+		uploads.GET("/presign", handler.GetPresignedURL)
 	}
 
 	return handler
@@ -36,6 +55,10 @@ func (h *UploadHandler) UploadSingleFile(c *gin.Context) {
 	file, err := c.FormFile("file")
 	if err != nil {
 		response.Error(c, http.StatusBadRequest, "No file provided or invalid form field 'file'")
+		return
+	}
+	if err := validateImage(file); err != nil {
+		response.Error(c, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -70,6 +93,10 @@ func (h *UploadHandler) UploadMultipleFiles(c *gin.Context) {
 
 	var uploadedResults []minio.FileUploadResult
 	for _, file := range files {
+		if err := validateImage(file); err != nil {
+			response.Error(c, http.StatusBadRequest, err.Error())
+			return
+		}
 		res, err := h.minioService.UploadFile(c.Request.Context(), file, folder)
 		if err != nil {
 			response.Error(c, http.StatusInternalServerError, "Failed to upload file "+file.Filename+": "+err.Error())
@@ -104,3 +131,34 @@ func (h *UploadHandler) DeleteFile(c *gin.Context) {
 
 	response.Success(c, http.StatusOK, "File deleted successfully", nil)
 }
+
+// GetPresignedURL godoc
+// @Summary Get presigned URL
+// @Description Generate a presigned URL to view or download a file from MinIO
+func (h *UploadHandler) GetPresignedURL(c *gin.Context) {
+	objectName := c.Query("object_name")
+	if objectName == "" {
+		response.Error(c, http.StatusBadRequest, "Query param 'object_name' is required")
+		return
+	}
+
+	expirySec := 86400 // Default 24 hours
+	if expStr := c.Query("expiry"); expStr != "" {
+		if exp, err := strconv.Atoi(expStr); err == nil && exp > 0 {
+			expirySec = exp
+		}
+	}
+
+	presignedURL, err := h.minioService.GetPresignedURL(c.Request.Context(), objectName, time.Duration(expirySec)*time.Second)
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, "Failed to generate presigned URL: "+err.Error())
+		return
+	}
+
+	response.Success(c, http.StatusOK, "Presigned URL generated successfully", gin.H{
+		"url":         presignedURL,
+		"object_name": objectName,
+		"expires_in":  expirySec,
+	})
+}
+

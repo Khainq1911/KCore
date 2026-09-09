@@ -228,7 +228,7 @@ func main() {
 
 	// Init Transaction Module
 	tRepo := transactionPostgres.NewTransactionRepository(db.DB)
-	tUsecase := transactionUsecase.NewTransactionUsecase(tRepo, cRepo, gmRepo, accRepo)
+	tUsecase := transactionUsecase.NewTransactionUsecase(tRepo, cRepo, gmRepo, accRepo, minioSvc)
 	transactionHttp.NewTransactionHandler(apiV1, tUsecase)
 
 	// Init Budget Module

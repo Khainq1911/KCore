@@ -30,12 +30,13 @@ type Transaction struct {
 	CreatedAt       time.Time         `gorm:"autoCreateTime"`
 	UpdatedAt       time.Time         `gorm:"autoUpdateTime"`
 
-	User     *User     `gorm:"foreignKey:UserID"`
-	Group    *Group    `gorm:"foreignKey:GroupID"`
-	Account  *Account  `gorm:"foreignKey:AccountID"`
-	Card     *Card     `gorm:"foreignKey:CardID"`
-	Category *Category `gorm:"foreignKey:CategoryID"`
-	Creator  User      `gorm:"foreignKey:CreatedBy"`
+	User      *User      `gorm:"foreignKey:UserID"`
+	Group     *Group     `gorm:"foreignKey:GroupID"`
+	Account   *Account   `gorm:"foreignKey:AccountID"`
+	Card      *Card      `gorm:"foreignKey:CardID"`
+	Category  *Category  `gorm:"foreignKey:CategoryID"`
+	Creator   User       `gorm:"foreignKey:CreatedBy"`
+	Documents []Document `gorm:"foreignKey:OwnerID;references:ID"`
 }
 
 func GenerateTransactionCode() string {

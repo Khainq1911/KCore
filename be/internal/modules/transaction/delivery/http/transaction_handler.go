@@ -2,10 +2,10 @@ package http
 
 import (
 	"net/http"
-	"strings"
 	"personal-life/internal/modules/transaction/domain"
 	"personal-life/internal/shared/errors"
 	"personal-life/internal/shared/response"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -123,7 +123,8 @@ func (h *TransactionHandler) Create(c *gin.Context) {
 			strings.Contains(err.Error(), "account is not active") ||
 			strings.Contains(err.Error(), "insufficient") ||
 			strings.Contains(err.Error(), "exceed") ||
-			strings.Contains(err.Error(), "category type") {
+			strings.Contains(err.Error(), "category type") ||
+			strings.Contains(err.Error(), "transaction document") {
 			c.JSON(http.StatusBadRequest, gin.H{"status": "error", "code": http.StatusBadRequest, "message": err.Error()})
 			return
 		}

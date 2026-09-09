@@ -615,6 +615,50 @@ export const apiService = {
     return res.json();
   },
 
+  uploadImage: async (authToken: string, file: File, folder = 'transactions'): Promise<any> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folder', folder);
+    const res = await fetch(`${BASE_URL}/uploads`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${authToken}` },
+      body: formData,
+    });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to upload image');
+    }
+    const body = await res.json();
+    return body.data?.file || body.data || body.file || body;
+  },
+
+  deleteUploadedFile: async (authToken: string, objectName: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/uploads`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+      body: JSON.stringify({ object_name: objectName }),
+    });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to delete uploaded image');
+    }
+    return res.json();
+  },
+
+  getPresignedUrl: async (authToken: string, objectName: string, expiry?: number): Promise<any> => {
+    const searchParams = new URLSearchParams({ object_name: objectName });
+    if (expiry) searchParams.append('expiry', expiry.toString());
+    const res = await fetch(`${BASE_URL}/uploads/presign?${searchParams.toString()}`, {
+      headers: { 'Authorization': `Bearer ${authToken}` },
+    });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to get presigned URL');
+    }
+    const body = await res.json();
+    return body.data || body;
+  },
+
   createTransaction: async (authToken: string, transactionData: any): Promise<any> => {
     const res = await fetch(`${BASE_URL}/transactions`, {
       method: 'POST',

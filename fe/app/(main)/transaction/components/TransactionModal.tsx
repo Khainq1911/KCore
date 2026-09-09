@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import { Modal, Form, Input, Select, InputNumber, Switch, Button, App } from 'antd';
+import React, { useEffect, useRef, useState } from 'react';
+import { Modal, Form, Input, Select, InputNumber, Button, App, Upload, Image, Space } from 'antd';
+import type { UploadFile, UploadProps } from 'antd';
+import { UploadOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/components/provider/AuthProvider';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -33,6 +35,9 @@ export default function TransactionModal({
     const { message } = App.useApp();
 
     const [selectedGroupId, setSelectedGroupId] = useState<string | undefined>(groupId);
+    const [documents, setDocuments] = useState<any[]>([]);
+    const [attachmentFiles, setAttachmentFiles] = useState<UploadFile[]>([]);
+    const pendingUploads = useRef<Set<string>>(new Set());
 
     // Update selectedGroupId when props change
     useEffect(() => {
@@ -77,34 +82,147 @@ export default function TransactionModal({
 
     const accountsList = accountsData?.items || accountsData?.data?.items || (Array.isArray(accountsData?.data) ? accountsData.data : (Array.isArray(accountsData) ? accountsData : []));
 
+    // Fetch transaction detail by ID (including presigned URLs) when viewing or editing
+    const txId = initialData?.id;
+    const { data: txDetailData, isLoading: isTxDetailLoading, refetch: refetchTxDetail } = useQuery({
+        queryKey: ['transactionDetail', txId, token],
+        queryFn: async () => {
+            if (!txId) return null;
+            const res = await apiService.getTransactionById(token!, txId);
+            const tx = res?.data || res;
+            if (tx?.documents?.length) {
+                const docsWithPresigned = await Promise.all(
+                    tx.documents.map(async (doc: any) => {
+                        if (doc.object_name) {
+                            try {
+                                const presignRes = await apiService.getPresignedUrl(token!, doc.object_name);
+                                return {
+                                    ...doc,
+                                    url: presignRes?.url || doc.url,
+                                };
+                            } catch (e) {
+                                return doc;
+                            }
+                        }
+                        return doc;
+                    })
+                );
+                return { ...tx, documents: docsWithPresigned };
+            }
+            return tx;
+        },
+        enabled: !!token && !!txId && visible && mode !== 'create',
+        staleTime: 0,
+        gcTime: 0,
+        refetchOnMount: 'always',
+    });
+
     useEffect(() => {
-        if (visible) {
-            if (mode === 'create') {
-                form.resetFields();
-                form.setFieldsValue({
-                    type: 'expense',
-                    status: 'completed',
-                    owner_type: ownerType,
-                    group_id: groupId,
-                });
-            } else if (initialData) {
-                form.setFieldsValue({
-                    code: initialData.code,
-                    name: initialData.name,
-                    type: initialData.type || 'expense',
-                    category_id: initialData.category_id,
-                    account_id: initialData.account_id,
-                    amount: initialData.amount,
-                    status: initialData.status || 'completed',
-                    description: initialData.description || '',
-                    group_id: initialData.group_id,
-                });
-                if (initialData.group_id) {
-                    setSelectedGroupId(initialData.group_id);
-                }
+        if (!visible) return;
+
+        if (mode === 'create') {
+            form.resetFields();
+            setDocuments([]);
+            setAttachmentFiles([]);
+            pendingUploads.current.clear();
+            form.setFieldsValue({
+                type: 'expense',
+                status: 'completed',
+                owner_type: ownerType,
+                group_id: groupId,
+            });
+            return;
+        }
+
+        // Trigger refetch for fresh details when opening existing transaction
+        refetchTxDetail();
+
+        const currentData = txDetailData || initialData;
+        if (currentData) {
+            const existingDocuments = currentData.documents || [];
+            setDocuments(existingDocuments);
+            setAttachmentFiles(existingDocuments.map((doc: any) => ({
+                uid: doc.id || doc.object_name,
+                name: doc.file_name,
+                status: 'done' as const,
+                url: doc.url,
+            })));
+            form.setFieldsValue({
+                code: currentData.code,
+                name: currentData.name,
+                type: currentData.type || 'expense',
+                category_id: currentData.category_id || currentData.category?.id,
+                account_id: currentData.account_id,
+                amount: currentData.amount,
+                status: currentData.status || 'completed',
+                description: currentData.description || '',
+                group_id: currentData.group_id,
+            });
+            if (currentData.group_id) {
+                setSelectedGroupId(currentData.group_id);
             }
         }
-    }, [visible, mode, initialData, ownerType, groupId, form]);
+    }, [visible, mode, initialData, txDetailData, ownerType, groupId, form, refetchTxDetail]);
+
+    const cleanupPendingUploads = async () => {
+        const objects = Array.from(pendingUploads.current);
+        pendingUploads.current.clear();
+        await Promise.allSettled(objects.map((objectName) => apiService.deleteUploadedFile(token!, objectName)));
+    };
+
+    const uploadProps: UploadProps = {
+        accept: 'image/*',
+        multiple: true,
+        fileList: attachmentFiles,
+        beforeUpload: (file) => {
+            if (!file.type.startsWith('image/')) {
+                message.error('Chỉ được chọn file ảnh');
+                return Upload.LIST_IGNORE;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                message.error('Ảnh không được vượt quá 10 MB');
+                return Upload.LIST_IGNORE;
+            }
+            return true;
+        },
+        customRequest: async ({ file, onError, onProgress, onSuccess }) => {
+            const rawFile = file as File;
+            const uid = (rawFile as any).uid;
+            try {
+                onProgress?.({ percent: 20 });
+                const uploaded = await apiService.uploadImage(token!, rawFile);
+                pendingUploads.current.add(uploaded.object_name);
+                let presignedUrl = uploaded.url;
+                if (uploaded.object_name) {
+                    try {
+                        const presignRes = await apiService.getPresignedUrl(token!, uploaded.object_name);
+                        if (presignRes?.url) {
+                            presignedUrl = presignRes.url;
+                        }
+                    } catch (e) {
+                        // ignore
+                    }
+                }
+                const docItem = { ...uploaded, url: presignedUrl };
+                setDocuments((current) => [...current, docItem]);
+                setAttachmentFiles((current) => current.map((item) => item.uid === uid ? { ...item, status: 'done', url: presignedUrl } : item));
+                onProgress?.({ percent: 100 });
+                onSuccess?.(docItem);
+            } catch (error) {
+                onError?.(error as Error);
+            }
+        },
+        onChange: ({ fileList }) => setAttachmentFiles(fileList),
+        onRemove: async (file) => {
+            const document = documents.find((item) => item.id === file.uid || item.object_name === file.response?.object_name || item.url === file.url);
+            if (document?.object_name && pendingUploads.current.has(document.object_name)) {
+                await apiService.deleteUploadedFile(token!, document.object_name).catch(() => undefined);
+                pendingUploads.current.delete(document.object_name);
+            }
+            setDocuments((current) => current.filter((item) => item.id !== file.uid && item.object_name !== document?.object_name));
+            return true;
+        },
+    };
 
     const createMutation = useMutation({
         mutationFn: (values: any) => {
@@ -113,21 +231,27 @@ export default function TransactionModal({
                 owner_type: ownerType,
                 group_id: ownerType === 'group' ? (groupId || values.group_id) : undefined,
                 amount: Number(values.amount),
+                documents,
             };
             return apiService.createTransaction(token!, payload);
         },
-        onSuccess: () => {
+        onSuccess: async () => {
+            pendingUploads.current.clear();
             message.success('Tạo mới giao dịch thành công');
-            queryClient.invalidateQueries({ queryKey: ['personalTransactions'] });
-            queryClient.invalidateQueries({ queryKey: ['userTransactions'] });
-            queryClient.invalidateQueries({ queryKey: ['groupTransactionsList'] });
-            queryClient.invalidateQueries({ queryKey: ['groupTransactions'] });
-            queryClient.invalidateQueries({ queryKey: ['accounts'] });
-            queryClient.invalidateQueries({ queryKey: ['accountsForTxModal'] });
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['transactionDetail'] }),
+                queryClient.invalidateQueries({ queryKey: ['personalTransactions'] }),
+                queryClient.invalidateQueries({ queryKey: ['userTransactions'] }),
+                queryClient.invalidateQueries({ queryKey: ['groupTransactionsList'] }),
+                queryClient.invalidateQueries({ queryKey: ['groupTransactions'] }),
+                queryClient.invalidateQueries({ queryKey: ['accounts'] }),
+                queryClient.invalidateQueries({ queryKey: ['accountsForTxModal'] }),
+            ]);
             if (onSuccess) onSuccess();
             onClose();
         },
         onError: (error: any) => {
+            cleanupPendingUploads();
             message.error(error.message || 'Có lỗi xảy ra khi tạo giao dịch');
         },
     });
@@ -138,18 +262,26 @@ export default function TransactionModal({
             return apiService.updateTransaction(token!, initialData.id, {
                 ...updatePayload,
                 amount: Number(values.amount),
+                documents,
             });
         },
-        onSuccess: () => {
+        onSuccess: async () => {
+            pendingUploads.current.clear();
             message.success('Cập nhật giao dịch thành công');
-            queryClient.invalidateQueries({ queryKey: ['personalTransactions'] });
-            queryClient.invalidateQueries({ queryKey: ['userTransactions'] });
-            queryClient.invalidateQueries({ queryKey: ['groupTransactionsList'] });
-            queryClient.invalidateQueries({ queryKey: ['groupTransactions'] });
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['transactionDetail'] }),
+                queryClient.invalidateQueries({ queryKey: ['personalTransactions'] }),
+                queryClient.invalidateQueries({ queryKey: ['userTransactions'] }),
+                queryClient.invalidateQueries({ queryKey: ['groupTransactionsList'] }),
+                queryClient.invalidateQueries({ queryKey: ['groupTransactions'] }),
+                queryClient.invalidateQueries({ queryKey: ['accounts'] }),
+                queryClient.invalidateQueries({ queryKey: ['accountsForTxModal'] }),
+            ]);
             if (onSuccess) onSuccess();
             onClose();
         },
         onError: (error: any) => {
+            cleanupPendingUploads();
             message.error(error.message || 'Có lỗi xảy ra khi cập nhật giao dịch');
         },
     });
@@ -178,12 +310,12 @@ export default function TransactionModal({
         <Modal
             title={getTitle()}
             open={visible}
-            onCancel={onClose}
+            onCancel={async () => { await cleanupPendingUploads(); onClose(); }}
             centered
             width={600}
             styles={{
                 body: {
-                    maxHeight: isMobile ? 'calc(100dvh - 180px)' : '800px',
+                    maxHeight: 'calc(100dvh - 180px)',
                     overflowY: 'auto',
                 }
             }}
@@ -195,7 +327,7 @@ export default function TransactionModal({
                           </Button>,
                       ]
                     : [
-                          <Button key="cancel" onClick={onClose} disabled={isLoading}>
+                          <Button key="cancel" onClick={async () => { await cleanupPendingUploads(); onClose(); }} disabled={isLoading}>
                               Hủy
                           </Button>,
                           <Button
@@ -365,6 +497,19 @@ export default function TransactionModal({
 
                 <Form.Item name="description" label="Mô tả">
                     <Input.TextArea rows={3} />
+                </Form.Item>
+
+                <Form.Item label="Ảnh giao dịch">
+                    <Upload {...uploadProps} disabled={isView || isLoading}>
+                        {!isView && <Button icon={<UploadOutlined />}>Chọn ảnh</Button>}
+                    </Upload>
+                    {documents.length > 0 && (
+                        <Space wrap className="mt-3">
+                            {documents.map((document) => (
+                                <Image key={document.id || document.object_name} width={80} height={80} style={{ objectFit: 'cover' }} src={document.url} alt={document.file_name} />
+                            ))}
+                        </Space>
+                    )}
                 </Form.Item>
             </Form>
         </Modal>

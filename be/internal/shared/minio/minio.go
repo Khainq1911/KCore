@@ -18,6 +18,7 @@ import (
 )
 
 type FileUploadResult struct {
+	BucketName  string `json:"bucket_name"`
 	ObjectName  string `json:"object_name"`
 	URL         string `json:"url"`
 	FileName    string `json:"file_name"`
@@ -109,26 +110,31 @@ func (s *MinioService) EnsureBucket(ctx context.Context, bucketName string) erro
 			return fmt.Errorf("failed to create bucket: %w", err)
 		}
 		log.Printf("✅ Bucket '%s' created successfully", bucketName)
+	}
 
-		// Set public read policy for the bucket
-		policy := fmt.Sprintf(`{
-			"Version": "2012-10-17",
-			"Statement": [
-				{
-					"Effect": "Allow",
-					"Principal": {"AWS": ["*"]},
-					"Action": ["s3:GetObject"],
-					"Resource": ["arn:aws:s3:::%s/*"]
-				}
-			]
-		}`, bucketName)
-
-		if err := s.Client.SetBucketPolicy(ctx, bucketName, policy); err != nil {
-			log.Printf("⚠️ Warning: Failed to set public policy for bucket %s: %v", bucketName, err)
-		}
+	// Always ensure public read policy is set on the bucket
+	if err := s.SetPublicPolicy(ctx, bucketName); err != nil {
+		log.Printf("⚠️ Warning: Failed to set public policy for bucket %s: %v", bucketName, err)
 	}
 
 	return nil
+}
+
+// SetPublicPolicy configures public read access (s3:GetObject) for the specified bucket
+func (s *MinioService) SetPublicPolicy(ctx context.Context, bucketName string) error {
+	policy := fmt.Sprintf(`{
+		"Version": "2012-10-17",
+		"Statement": [
+			{
+				"Effect": "Allow",
+				"Principal": {"AWS": ["*"]},
+				"Action": ["s3:GetObject"],
+				"Resource": ["arn:aws:s3:::%s/*"]
+			}
+		]
+	}`, bucketName)
+
+	return s.Client.SetBucketPolicy(ctx, bucketName, policy)
 }
 
 // UploadFile uploads a multipart file to MinIO
@@ -170,6 +176,7 @@ func (s *MinioService) UploadReader(ctx context.Context, reader io.Reader, objec
 	fileURL := s.GetFileURL(objectName)
 
 	return &FileUploadResult{
+		BucketName:  s.BucketName,
 		ObjectName:  objectName,
 		URL:         fileURL,
 		FileName:    originalName,
@@ -200,8 +207,15 @@ func (s *MinioService) GetFileURL(objectName string) string {
 
 // GetPresignedURL generates a temporary presigned URL for downloading/viewing private objects
 func (s *MinioService) GetPresignedURL(ctx context.Context, objectName string, expiry time.Duration) (string, error) {
+	cleanName := s.ExtractObjectName(objectName)
+	if cleanName == "" {
+		return "", fmt.Errorf("invalid object name")
+	}
+	if expiry <= 0 {
+		expiry = 24 * time.Hour
+	}
 	reqParams := make(url.Values)
-	presignedURL, err := s.Client.PresignedGetObject(ctx, s.BucketName, objectName, expiry, reqParams)
+	presignedURL, err := s.Client.PresignedGetObject(ctx, s.BucketName, cleanName, expiry, reqParams)
 	if err != nil {
 		return "", err
 	}

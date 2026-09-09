@@ -6,6 +6,8 @@ import (
 	"time"
 )
 
+var TransactionReceiptDocumentTypeID = uuid.MustParse("00000000-0000-0000-0000-000000000001")
+
 type DocumentType struct {
 	ID          uuid.UUID `gorm:"type:uuid;primaryKey"`
 	Status      Status    `gorm:"type:document_status;not null;default:'active'"`
@@ -25,7 +27,7 @@ func (d *DocumentType) BeforeCreate(tx *gorm.DB) error {
 
 type Document struct {
 	ID             uuid.UUID    `gorm:"type:uuid;primaryKey"`
-	OwnerID        uuid.UUID    `gorm:"type:uuid;not null"`
+	OwnerID        uuid.UUID    `gorm:"type:uuid;not null"` // transaction ID for transaction attachments
 	DocumentTypeID uuid.UUID    `gorm:"type:uuid;not null"`
 	Status         Status       `gorm:"type:document_status;not null;default:'active'"`
 	Description    string       `gorm:"type:text"`
