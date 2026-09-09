@@ -632,6 +632,22 @@ export const apiService = {
     return body.data?.file || body.data || body.file || body;
   },
 
+  extractReceipt: async (authToken: string, file: File): Promise<{ name: string; total_price: number }> => {
+    const formData = new FormData();
+    formData.append('receipt', file);
+    const res = await fetch(`${BASE_URL}/receipts/extract`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${authToken}` },
+      body: formData,
+    });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Failed to extract receipt');
+    }
+    const body = await res.json();
+    return body.data?.data || body.data || body;
+  },
+
   deleteUploadedFile: async (authToken: string, objectName: string): Promise<any> => {
     const res = await fetch(`${BASE_URL}/uploads`, {
       method: 'DELETE',

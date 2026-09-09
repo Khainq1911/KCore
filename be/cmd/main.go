@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"log"
 	"net/http"
@@ -86,6 +87,9 @@ import (
 	documentDomain "personal-life/internal/modules/document/domain"
 	documentPostgres "personal-life/internal/modules/document/repository/postgres"
 	documentUsecase "personal-life/internal/modules/document/usecase"
+	receiptHttp "personal-life/internal/modules/receipt/delivery/http"
+	receiptDomain "personal-life/internal/modules/receipt/domain"
+	receiptService "personal-life/internal/modules/receipt/service"
 	"personal-life/internal/shared/casbin"
 	"personal-life/internal/shared/middleware"
 
@@ -118,6 +122,7 @@ func main() {
 	// Aggregate all permissions
 	var allPermissions []models.Permission
 	allPermissions = append(allPermissions, authDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, receiptDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, userDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, roleDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, permissionDomain.ModulePermissions...)
@@ -265,6 +270,13 @@ func main() {
 	documentRepo := documentPostgres.NewDocumentRepository(db.DB)
 	documentUC := documentUsecase.NewDocumentUsecase(documentRepo)
 	documentHttp.NewDocumentHandler(apiV1, documentUC)
+
+	// Init receipt extraction module (Gemini)
+	receiptExtractor, receiptErr := receiptService.NewGeminiExtractor(context.Background(), os.Getenv("GEMINI_API_KEY"), os.Getenv("GEMINI_MODEL"))
+	if receiptErr != nil {
+		log.Printf("Receipt extraction disabled: %v", receiptErr)
+	}
+	receiptHttp.NewReceiptHandler(apiV1, receiptExtractor)
 
 	r.GET("/ping", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{
