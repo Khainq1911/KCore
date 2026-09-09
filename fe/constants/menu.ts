@@ -15,6 +15,7 @@ import {
   Target,
   CreditCard,
   Landmark
+  ,FileText
 } from 'lucide-react';
 
 export interface MenuItem {
@@ -93,6 +94,7 @@ export const navItems: MenuItem[] = [
   },
 
   { name: 'Công việc', path: '/tasks', icon: CheckSquare, permission: "user:get_all" },
+  { name: 'Loại tài liệu', path: '/document-types', icon: FileText, permission: "document_type:view_all" },
   {
     name: 'Tài chính',
     path: '/finance',

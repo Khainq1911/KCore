@@ -1,10 +1,10 @@
 package main
 
 import (
+	"flag"
 	"log"
 	"net/http"
 	"os"
-	"flag"
 
 	"personal-life/internal/models"
 	"personal-life/internal/shared/database"
@@ -28,60 +28,64 @@ import (
 	userPostgres "personal-life/internal/modules/user/repository/postgres"
 	userUsecase "personal-life/internal/modules/user/usecase"
 
-	categoryDomain "personal-life/internal/modules/category/domain"
 	categoryHttp "personal-life/internal/modules/category/delivery/http"
+	categoryDomain "personal-life/internal/modules/category/domain"
 	categoryPostgres "personal-life/internal/modules/category/repository/postgres"
 	categoryUsecase "personal-life/internal/modules/category/usecase"
 
-	groupDomain "personal-life/internal/modules/group/domain"
 	groupHttp "personal-life/internal/modules/group/delivery/http"
+	groupDomain "personal-life/internal/modules/group/domain"
 	groupPostgres "personal-life/internal/modules/group/repository/postgres"
 	groupUsecase "personal-life/internal/modules/group/usecase"
 
-	groupInvitationDomain "personal-life/internal/modules/group_invitation/domain"
 	groupInvitationHttp "personal-life/internal/modules/group_invitation/delivery/http"
+	groupInvitationDomain "personal-life/internal/modules/group_invitation/domain"
 	groupInvitationPostgres "personal-life/internal/modules/group_invitation/repository/postgres"
 	groupInvitationUsecase "personal-life/internal/modules/group_invitation/usecase"
 
-	groupMemberDomain "personal-life/internal/modules/group_member/domain"
 	groupMemberHttp "personal-life/internal/modules/group_member/delivery/http"
+	groupMemberDomain "personal-life/internal/modules/group_member/domain"
 	groupMemberPostgres "personal-life/internal/modules/group_member/repository/postgres"
 	groupMemberUsecase "personal-life/internal/modules/group_member/usecase"
 
-	transactionDomain "personal-life/internal/modules/transaction/domain"
 	transactionHttp "personal-life/internal/modules/transaction/delivery/http"
+	transactionDomain "personal-life/internal/modules/transaction/domain"
 	transactionPostgres "personal-life/internal/modules/transaction/repository/postgres"
 	transactionUsecase "personal-life/internal/modules/transaction/usecase"
 
-	budgetDomain "personal-life/internal/modules/budget/domain"
 	budgetHttp "personal-life/internal/modules/budget/delivery/http"
+	budgetDomain "personal-life/internal/modules/budget/domain"
 	budgetPostgres "personal-life/internal/modules/budget/repository/postgres"
 	budgetUsecase "personal-life/internal/modules/budget/usecase"
 
-	institutionDomain "personal-life/internal/modules/institution/domain"
 	institutionHttp "personal-life/internal/modules/institution/delivery/http"
+	institutionDomain "personal-life/internal/modules/institution/domain"
 	institutionPostgres "personal-life/internal/modules/institution/repository/postgres"
 	institutionUsecase "personal-life/internal/modules/institution/usecase"
 
-	accountDomain "personal-life/internal/modules/account/domain"
 	accountHttp "personal-life/internal/modules/account/delivery/http"
+	accountDomain "personal-life/internal/modules/account/domain"
 	accountPostgres "personal-life/internal/modules/account/repository/postgres"
 	accountUsecase "personal-life/internal/modules/account/usecase"
 
-	cardDomain "personal-life/internal/modules/card/domain"
 	cardHttp "personal-life/internal/modules/card/delivery/http"
+	cardDomain "personal-life/internal/modules/card/domain"
 	cardPostgres "personal-life/internal/modules/card/repository/postgres"
 	cardUsecase "personal-life/internal/modules/card/usecase"
 
-	goalDomain "personal-life/internal/modules/goal/domain"
 	goalHttp "personal-life/internal/modules/goal/delivery/http"
+	goalDomain "personal-life/internal/modules/goal/domain"
 	goalPostgres "personal-life/internal/modules/goal/repository/postgres"
 	goalUsecase "personal-life/internal/modules/goal/usecase"
 
-	uploadDomain "personal-life/internal/modules/upload/domain"
 	uploadHttp "personal-life/internal/modules/upload/delivery/http"
+	uploadDomain "personal-life/internal/modules/upload/domain"
 	"personal-life/internal/shared/minio"
 
+	documentHttp "personal-life/internal/modules/document/delivery/http"
+	documentDomain "personal-life/internal/modules/document/domain"
+	documentPostgres "personal-life/internal/modules/document/repository/postgres"
+	documentUsecase "personal-life/internal/modules/document/usecase"
 	"personal-life/internal/shared/casbin"
 	"personal-life/internal/shared/middleware"
 
@@ -128,6 +132,7 @@ func main() {
 	allPermissions = append(allPermissions, cardDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, goalDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, uploadDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, documentDomain.ModulePermissions...)
 
 	// Init MinIO Service
 	minioSvc, err := minio.NewMinioService()
@@ -255,6 +260,11 @@ func main() {
 	if minioSvc != nil {
 		uploadHttp.NewUploadHandler(apiV1, minioSvc)
 	}
+
+	// Init Document module
+	documentRepo := documentPostgres.NewDocumentRepository(db.DB)
+	documentUC := documentUsecase.NewDocumentUsecase(documentRepo)
+	documentHttp.NewDocumentHandler(apiV1, documentUC)
 
 	r.GET("/ping", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{
