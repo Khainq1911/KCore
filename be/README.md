@@ -30,3 +30,9 @@ Tạo một file `.up.sql` và `.down.sql` mới, nhớ đổi tên `them_bang_m
 ```bash
 migrate create -ext sql -dir migrations -seq them_bang_moi
 ```
+
+## Receipt extraction
+
+Set `GEMINI_API_KEY` for the backend. `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`.
+
+Send a receipt image as multipart field `receipt` to `POST /api/v1/receipts/extract` with the normal JWT authorization header. The response contains `name` and numeric `total_price`.

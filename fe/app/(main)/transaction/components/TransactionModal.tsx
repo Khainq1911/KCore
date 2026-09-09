@@ -38,6 +38,8 @@ export default function TransactionModal({
     const [documents, setDocuments] = useState<any[]>([]);
     const [attachmentFiles, setAttachmentFiles] = useState<UploadFile[]>([]);
     const pendingUploads = useRef<Set<string>>(new Set());
+    const receiptInputRef = useRef<HTMLInputElement>(null);
+    const [isExtractingReceipt, setIsExtractingReceipt] = useState(false);
 
     // Update selectedGroupId when props change
     useEffect(() => {
@@ -208,6 +210,7 @@ export default function TransactionModal({
                 setAttachmentFiles((current) => current.map((item) => item.uid === uid ? { ...item, status: 'done', url: presignedUrl } : item));
                 onProgress?.({ percent: 100 });
                 onSuccess?.(docItem);
+
             } catch (error) {
                 onError?.(error as Error);
             }
@@ -222,6 +225,40 @@ export default function TransactionModal({
             setDocuments((current) => current.filter((item) => item.id !== file.uid && item.object_name !== document?.object_name));
             return true;
         },
+    };
+
+    const handleReceiptExtraction = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            message.error('Chỉ được chọn file ảnh hóa đơn');
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            message.error('Ảnh hóa đơn không được vượt quá 10 MB');
+            return;
+        }
+
+        setIsExtractingReceipt(true);
+        try {
+            const receipt = await apiService.extractReceipt(token!, file);
+            const extractedValues: Record<string, string | number> = {};
+            if (receipt.name?.trim()) extractedValues.name = receipt.name.trim();
+            if (Number(receipt.total_price) > 0) extractedValues.amount = Math.round(Number(receipt.total_price));
+
+            if (Object.keys(extractedValues).length === 0) {
+                message.warning('Không tìm thấy tên hoặc số tiền trên hóa đơn');
+                return;
+            }
+            form.setFieldsValue(extractedValues);
+            message.success('Đã lấy tên và số tiền từ hóa đơn');
+        } catch (error: any) {
+            message.error(error?.message || 'Không thể đọc thông tin từ hóa đơn');
+        } finally {
+            setIsExtractingReceipt(false);
+        }
     };
 
     const createMutation = useMutation({
@@ -500,6 +537,22 @@ export default function TransactionModal({
                 </Form.Item>
 
                 <Form.Item label="Ảnh giao dịch">
+                    <input
+                        ref={receiptInputRef}
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={handleReceiptExtraction}
+                    />
+                    <Button
+                        icon={<UploadOutlined />}
+                        loading={isExtractingReceipt}
+                        disabled={isView || isLoading}
+                        onClick={() => receiptInputRef.current?.click()}
+                        className="mb-3"
+                    >
+                        Tải hóa đơn và tự động điền
+                    </Button>
                     <Upload {...uploadProps} disabled={isView || isLoading}>
                         {!isView && <Button icon={<UploadOutlined />}>Chọn ảnh</Button>}
                     </Upload>
