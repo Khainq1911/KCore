@@ -1373,5 +1373,33 @@ export const apiService = {
     }
 
     return res.json();
+  },
+
+  getAllJobs: async (authToken: string, params: { page?: number; limit?: number; search?: string; status?: string; priority?: string } = {}): Promise<any> => {
+    const query = new URLSearchParams({ page: String(params.page || 1), limit: String(params.limit || 100) });
+    if (params.search) query.set('search', params.search);
+    if (params.status) query.set('status', params.status);
+    if (params.priority) query.set('priority', params.priority);
+    const res = await fetch(`${BASE_URL}/jobs?${query}`, { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to fetch jobs'); }
+    return res.json();
+  },
+
+  createJob: async (authToken: string, data: Record<string, unknown>): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/jobs`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` }, body: JSON.stringify(data) });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to create job'); }
+    return res.json();
+  },
+
+  updateJob: async (authToken: string, id: string, data: Record<string, unknown>): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/jobs/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` }, body: JSON.stringify(data) });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to update job'); }
+    return res.json();
+  },
+
+  deleteJob: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/jobs/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to delete job'); }
+    return res.json();
   }
 };
