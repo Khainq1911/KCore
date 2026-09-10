@@ -326,7 +326,7 @@ export default function GroupDepositModal({
                             type="error"
                             showIcon
                             icon={<ShieldAlert className="w-4 h-4 text-rose-500" />}
-                            message="Số dư tài khoản trích tiền không đủ"
+                            title="Số dư tài khoản trích tiền không đủ"
                             description={`Tài khoản "${selectedAccount.name}" hiện chỉ còn ${formatCurrency(accountBalance)}, không đủ để nạp ${formatCurrency(amountValue)}.`}
                             className="border-rose-200 bg-rose-50/70"
                         />

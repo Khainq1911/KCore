@@ -1,6 +1,7 @@
 package http
 
 import (
+	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"net/http"
@@ -18,6 +19,41 @@ func NewJobHandler(r *gin.RouterGroup, uc domain.Usecase) {
 	g.GET("/:id", h.get)
 	g.PUT("/:id", h.update)
 	g.DELETE("/:id", h.delete)
+	g.GET("/import/template", h.template)
+	g.POST("/import", h.importJobs)
+}
+
+func (h *Handler) template(c *gin.Context) {
+	c.Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	c.Header("Content-Disposition", `attachment; filename="job-import-template.xlsx"`)
+	if err := h.uc.ExportTemplate(c, c.Writer); err != nil {
+		response.Error(c, 500, err.Error())
+	}
+}
+
+func (h *Handler) importJobs(c *gin.Context) {
+	uid, ok := currentUserID(c)
+	if !ok {
+		response.Error(c, 401, "Invalid user identity")
+		return
+	}
+	file, err := c.FormFile("file")
+	if err != nil {
+		response.Error(c, 400, "Vui lòng chọn file Excel")
+		return
+	}
+	opened, err := file.Open()
+	if err != nil {
+		response.Error(c, 400, "Không thể đọc file Excel")
+		return
+	}
+	defer opened.Close()
+	count, err := h.uc.Import(c, opened, uid)
+	if err != nil {
+		response.Error(c, 400, err.Error())
+		return
+	}
+	response.Success(c, 201, fmt.Sprintf("Đã import %d công việc", count), gin.H{"count": count})
 }
 func currentUserID(c *gin.Context) (uuid.UUID, bool) {
 	v, ok := c.Get("user_id")

@@ -205,7 +205,7 @@ export default function GoalDepositWithdrawModal({
                     <Progress
                         percent={projectedPercent}
                         strokeColor={isDeposit ? '#8BC34A' : '#FF9800'}
-                        trailColor="#E2E8F8"
+                        railColor="#E2E8F8"
                         showInfo={false}
                         className="!m-0"
                     />
@@ -266,7 +266,7 @@ export default function GoalDepositWithdrawModal({
                     <Alert
                         type="error"
                         showIcon
-                        message="Số dư tài khoản không đủ"
+                        title="Số dư tài khoản không đủ"
                         description={`Tài khoản "${selectedAccount.account_name || selectedAccount.name}" hiện chỉ có ${formatCurrency(accountBalance)}, không đủ để nạp ${formatCurrency(amountValue)}.`}
                         className="mb-4 rounded"
                     />

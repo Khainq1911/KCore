@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     SearchOutlined,
     PlusOutlined,
@@ -12,6 +12,8 @@ import {
     AppstoreOutlined,
     BarsOutlined,
     CheckOutlined,
+    DownloadOutlined,
+    UploadOutlined,
 } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -22,7 +24,6 @@ import {
     Modal,
     Select,
     App,
-    Progress,
     Segmented,
     Empty,
     Pagination,
@@ -33,39 +34,18 @@ import type { MenuProps } from 'antd';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import {
-    CheckSquare,
-    Bell,
-    CheckCircle2,
-    CircleAlert,
-    CircleDashed,
-    Clock3,
-    AlertTriangle,
-    Calendar,
-    ArrowUpRight,
-} from 'lucide-react';
+import { Bell, AlertTriangle, Calendar } from 'lucide-react';
 
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 import SearchFilterCard from '@/components/common/SearchFilterCard';
 import TaskModal, { Job, JobPriority, JobStatus } from './components/TaskModal';
+import ImportJobsModal from './components/ImportJobsModal';
+import TasksKanban from './components/TasksKanban';
+import { priorityMap, statusMap } from './components/taskConfig';
 
 dayjs.extend(duration);
 dayjs.extend(relativeTime);
-
-const statusMap: Record<JobStatus, { label: string; bg: string; text: string; border: string; icon: React.ComponentType<{ className?: string }> }> = {
-    pending: { label: 'Chờ xử lý', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', icon: CircleDashed },
-    in_progress: { label: 'Đang làm', bg: 'bg-sky-50', text: 'text-sky-700', border: 'border-sky-200', icon: Clock3 },
-    completed: { label: 'Hoàn thành', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', icon: CheckCircle2 },
-    cancelled: { label: 'Đã hủy', bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200', icon: CircleAlert },
-};
-
-const priorityMap: Record<JobPriority, { label: string; bg: string; text: string; border: string }> = {
-    low: { label: 'Thấp', bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-200' },
-    medium: { label: 'Trung bình', bg: 'bg-sky-50', text: 'text-sky-700', border: 'border-sky-200' },
-    high: { label: 'Cao', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
-    urgent: { label: 'Khẩn cấp', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
-};
 
 function formatDuration(start: string, end: string) {
     if (!start || !end) return '';
@@ -90,7 +70,7 @@ export default function TasksPage() {
     const [debouncedSearch, setDebouncedSearch] = useState('');
 
     // View mode: 'table' | 'grid'
-    const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
+    const [viewMode, setViewMode] = useState<'table' | 'grid'>('grid');
 
     // Pagination
     const [page, setPage] = useState(1);
@@ -100,6 +80,15 @@ export default function TasksPage() {
     const [modalVisible, setModalVisible] = useState(false);
     const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create');
     const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+    const [importModalVisible, setImportModalVisible] = useState(false);
+    const handleDownloadTemplate = async () => {
+        try {
+            const blob = await apiService.downloadJobTemplate(token!);
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a'); link.href = url; link.download = 'job-import-template.xlsx'; link.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) { message.error(error instanceof Error ? error.message : 'Không thể tải template'); }
+    };
 
     // Debounce search
     useEffect(() => {
@@ -127,26 +116,6 @@ export default function TasksPage() {
 
     const jobs: Job[] = data?.data?.items || data?.items || [];
     const totalItems: number = data?.data?.total || data?.total || jobs.length;
-
-    // Summary queries (all jobs for metric stats)
-    const { data: allJobsData } = useQuery({
-        queryKey: ['jobs', 'stats', token],
-        queryFn: () => apiService.getAllJobs(token!, { page: 1, limit: 200 }),
-        enabled: !!token,
-    });
-        const allJobs: Job[] = allJobsData?.data?.items || allJobsData?.items || [];
-
-    const stats = useMemo(() => {
-        const total = allJobs.length;
-        const inProgress = allJobs.filter((j) => j.status === 'in_progress').length;
-        const pending = allJobs.filter((j) => j.status === 'pending').length;
-        const completed = allJobs.filter((j) => j.status === 'completed').length;
-        const overdue = allJobs.filter(
-            (j) => j.status !== 'completed' && j.status !== 'cancelled' && dayjs(j.end_time).isBefore(dayjs())
-        ).length;
-        const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
-        return { total, inProgress, pending, completed, overdue, completionRate };
-    }, [allJobs]);
 
     // Delete mutation
     const deleteMutation = useMutation({
@@ -211,6 +180,7 @@ export default function TasksPage() {
         setPriorityFilter('');
         setPage(1);
     };
+
 
     const getActionMenu = (job: Job): MenuProps['items'] => [
         {
@@ -459,6 +429,8 @@ export default function TasksPage() {
                 </div>
 
                 <div className="flex justify-end gap-2">
+                    <Button onClick={handleDownloadTemplate} icon={<DownloadOutlined />}>Tải template</Button>
+                    <Button onClick={() => setImportModalVisible(true)} icon={<UploadOutlined />}>Import Excel</Button>
                     <Button onClick={handleResetFilters} icon={<UndoOutlined className="w-4 h-4" />}>
                         Làm mới
                     </Button>
@@ -472,107 +444,9 @@ export default function TasksPage() {
                 </div>
             </SearchFilterCard>
             
-             {/* Summary Metric Cards (Stitch Emerald Theme) */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-                {/* Total */}
-                <div
-                    onClick={() => { setStatusFilter(''); setPage(1); }}
-                    className={`bg-card border rounded-2xl p-4 sm:p-5 transition-all cursor-pointer hover:shadow-md hover:border-primary/50 ${
-                        statusFilter === '' ? 'border-primary ring-1 ring-primary/30' : 'border-border'
-                    }`}
-                >
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs text-muted-foreground font-medium">Tổng công việc</span>
-                        <div className="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-foreground">
-                            <CheckSquare className="w-4 h-4" />
-                        </div>
-                    </div>
-                    <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tracking-tight">
-                        {stats.total}
-                    </div>
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
-                        <span className="text-[11px] text-muted-foreground">Tỷ lệ hoàn thành</span>
-                        <span className="text-[11px] font-mono font-bold text-primary">{stats.completionRate}%</span>
-                    </div>
-                </div>
-
-                {/* In Progress */}
-                <div
-                    onClick={() => { setStatusFilter(statusFilter === 'in_progress' ? '' : 'in_progress'); setPage(1); }}
-                    className={`bg-card border rounded-2xl p-4 sm:p-5 transition-all cursor-pointer hover:shadow-md hover:border-sky-400 ${
-                        statusFilter === 'in_progress' ? 'border-sky-500 ring-1 ring-sky-300' : 'border-border'
-                    }`}
-                >
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs text-muted-foreground font-medium">Đang thực hiện</span>
-                        <div className="w-7 h-7 rounded-lg bg-sky-50 flex items-center justify-center text-sky-600">
-                            <Clock3 className="w-4 h-4" />
-                        </div>
-                    </div>
-                    <div className="text-2xl sm:text-3xl font-bold font-mono text-sky-600 tracking-tight">
-                        {stats.inProgress}
-                    </div>
-                    <div className="flex items-center gap-1 mt-2 pt-2 border-t border-border text-[11px] text-sky-600">
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                        <span>Đang xử lý đúng hạn</span>
-                    </div>
-                </div>
-
-                {/* Pending */}
-                <div
-                    onClick={() => { setStatusFilter(statusFilter === 'pending' ? '' : 'pending'); setPage(1); }}
-                    className={`bg-card border rounded-2xl p-4 sm:p-5 transition-all cursor-pointer hover:shadow-md hover:border-amber-400 ${
-                        statusFilter === 'pending' ? 'border-amber-500 ring-1 ring-amber-300' : 'border-border'
-                    }`}
-                >
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs text-muted-foreground font-medium">Chờ xử lý</span>
-                        <div className="w-7 h-7 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
-                            <CircleDashed className="w-4 h-4" />
-                        </div>
-                    </div>
-                    <div className="text-2xl sm:text-3xl font-bold font-mono text-amber-600 tracking-tight">
-                        {stats.pending}
-                    </div>
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-border text-[11px] text-amber-600">
-                        <span>Cần bắt đầu sớm</span>
-                        {stats.overdue > 0 && (
-                            <span className="text-rose-600 font-bold">{stats.overdue} quá hạn</span>
-                        )}
-                    </div>
-                </div>
-
-                {/* Completed */}
-                <div
-                    onClick={() => { setStatusFilter(statusFilter === 'completed' ? '' : 'completed'); setPage(1); }}
-                    className={`bg-card border rounded-2xl p-4 sm:p-5 transition-all cursor-pointer hover:shadow-md hover:border-emerald-500 ${
-                        statusFilter === 'completed' ? 'border-primary ring-1 ring-primary/40' : 'border-border'
-                    }`}
-                >
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs text-muted-foreground font-medium">Đã hoàn thành</span>
-                        <div className="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center text-primary">
-                            <CheckCircle2 className="w-4 h-4" />
-                        </div>
-                    </div>
-                    <div className="text-2xl sm:text-3xl font-bold font-mono text-primary tracking-tight">
-                        {stats.completed}
-                    </div>
-                    <div className="mt-2 pt-2 border-t border-border">
-                        <Progress
-                            percent={stats.completionRate}
-                            strokeColor="#16A34A"
-                            trailColor="#F1F5F9"
-                            size="small"
-                            showInfo={false}
-                        />
-                    </div>
-                </div>
-            </div>
-
             {/* Task Table / Grid Container */}
-            <div className="w-full p-4 bg-card rounded-2xl shadow-sm border border-border">
-                <div className="flex items-center justify-between mb-4">
+            <div className="w-full rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
+                <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                     <h2 className="font-semibold text-foreground m-0">Danh sách công việc</h2>
                     <Segmented
                         value={viewMode}
@@ -610,154 +484,13 @@ export default function TasksPage() {
                         />
                     </div>
                 ) : (
-                    /* Grid / Card View */
-                    <div className="py-2">
-                        {isLoading ? (
-                            <div className="py-16 text-center text-muted-foreground">Đang tải danh sách công việc...</div>
-                        ) : jobs.length === 0 ? (
-                            <div className="py-12 text-center">
-                                <Empty description="Không tìm thấy công việc nào phù hợp" />
-                                <Button
-                                    type="primary"
-                                    icon={<PlusOutlined />}
-                                    onClick={handleCreate}
-                                    className="mt-3 bg-primary-container text-on-primary-container rounded-lg"
-                                >
-                                    Thêm mới công việc
-                                </Button>
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                {jobs.map((job) => {
-                                    const s = statusMap[job.status] || statusMap.pending;
-                                    const p = priorityMap[job.priority] || priorityMap.medium;
-                                    const Icon = s.icon;
-                                    const isOverdue =
-                                        job.status !== 'completed' &&
-                                        job.status !== 'cancelled' &&
-                                        dayjs(job.end_time).isBefore(dayjs());
-                                    const durationStr = formatDuration(job.start_time, job.end_time);
-
-                                    return (
-                                        <div
-                                            key={job.id}
-                                            className="p-4 rounded-xl bg-card border border-border hover:border-primary/50 hover:shadow-md transition-all flex flex-col justify-between group"
-                                        >
-                                            <div>
-                                                {/* Card Header */}
-                                                <div className="flex items-center justify-between gap-2 mb-2.5">
-                                                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-container text-foreground border border-border">
-                                                        {job.code}
-                                                    </span>
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${p.bg} ${p.text} ${p.border}`}>
-                                                            {p.label}
-                                                        </span>
-                                                        <Dropdown menu={{ items: getActionMenu(job) }} trigger={['click']}>
-                                                            <Button
-                                                                type="text"
-                                                                size="small"
-                                                                icon={<MoreOutlined />}
-                                                                className="text-muted-foreground hover:text-foreground"
-                                                            />
-                                                        </Dropdown>
-                                                    </div>
-                                                </div>
-
-                                                {/* Title */}
-                                                <h3
-                                                    onClick={() => handleView(job)}
-                                                    className="font-bold text-sm text-foreground hover:text-primary cursor-pointer transition-colors leading-snug line-clamp-2"
-                                                >
-                                                    {job.name}
-                                                </h3>
-
-                                                {job.description && (
-                                                    <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
-                                                        {job.description}
-                                                    </p>
-                                                )}
-
-                                                {/* Time & Alert */}
-                                                <div className="mt-3.5 pt-3 border-t border-border space-y-1.5 text-xs">
-                                                    <div className="flex items-center gap-1.5 text-foreground font-mono">
-                                                        <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
-                                                        <span>{dayjs(job.start_time).format('DD/MM HH:mm')}</span>
-                                                        <span className="text-muted-foreground">→</span>
-                                                        <span>{dayjs(job.end_time).format('DD/MM HH:mm')}</span>
-                                                    </div>
-
-                                                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                                                        <span>Thời lượng: <b className="text-foreground font-mono">{durationStr}</b></span>
-                                                        {job.alert_enable && (
-                                                            <span className="inline-flex items-center gap-1 text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">
-                                                                <Bell className="w-3 h-3" /> Nhắc trước {job.alert_before_minutes ?? 15}p
-                                                            </span>
-                                                        )}
-                                                    </div>
-
-                                                    {isOverdue && (
-                                                        <div className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 w-full mt-1">
-                                                            <AlertTriangle className="w-3.5 h-3.5 text-rose-600" /> Quá hạn thực hiện
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            {/* Card Footer Actions */}
-                                            <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
-                                                <Dropdown
-                                                    trigger={['click']}
-                                                    menu={{
-                                                        items: Object.entries(statusMap).map(([key, item]) => ({
-                                                            key,
-                                                            label: (
-                                                                <div className="flex items-center gap-2 py-0.5">
-                                                                    <item.icon className="w-3.5 h-3.5" />
-                                                                    <span>{item.label}</span>
-                                                                </div>
-                                                            ),
-                                                            onClick: () =>
-                                                                updateStatusMutation.mutate({
-                                                                    id: job.id,
-                                                                    status: key as JobStatus,
-                                                                }),
-                                                        })),
-                                                    }}
-                                                >
-                                                    <button
-                                                        type="button"
-                                                        className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border cursor-pointer hover:opacity-80 active:scale-[.98] transition-all ${s.bg} ${s.text} ${s.border}`}
-                                                    >
-                                                        <Icon className="w-3.5 h-3.5" />
-                                                        <span>{s.label}</span>
-                                                    </button>
-                                                </Dropdown>
-
-                                                <div className="flex items-center gap-1">
-                                                    <Button
-                                                        type="text"
-                                                        size="small"
-                                                        icon={<EditOutlined className="text-sm" />}
-                                                        onClick={() => handleEdit(job)}
-                                                        className="hover:bg-surface-container"
-                                                    />
-                                                    <Button
-                                                        type="text"
-                                                        size="small"
-                                                        danger
-                                                        icon={<DeleteOutlined className="text-sm" />}
-                                                        onClick={() => handleDelete(job)}
-                                                        className="hover:bg-rose-50"
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </div>
+                    <TasksKanban
+                        jobs={jobs}
+                        isLoading={isLoading}
+                        onView={handleView}
+                        getActionMenu={getActionMenu}
+                        onStatusChange={(id, status) => updateStatusMutation.mutate({ id, status })}
+                    />
                 )}
 
                 {/* Pagination */}
@@ -788,6 +521,13 @@ export default function TasksPage() {
                 mode={modalMode}
                 initialData={selectedJob}
                 onClose={() => setModalVisible(false)}
+            />
+
+            <ImportJobsModal
+                open={importModalVisible}
+                token={token!}
+                onClose={() => setImportModalVisible(false)}
+                onSuccess={() => queryClient.invalidateQueries({ queryKey: ['jobs'] })}
             />
         </div>
     );

@@ -1401,5 +1401,19 @@ export const apiService = {
     const res = await fetch(`${BASE_URL}/jobs/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${authToken}` } });
     if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to delete job'); }
     return res.json();
+  },
+
+  downloadJobTemplate: async (authToken: string): Promise<Blob> => {
+    const res = await fetch(`${BASE_URL}/jobs/import/template`, { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) throw new Error('Không thể tải template Excel');
+    return res.blob();
+  },
+
+  importJobs: async (authToken: string, file: File): Promise<any> => {
+    const body = new FormData();
+    body.append('file', file);
+    const res = await fetch(`${BASE_URL}/jobs/import`, { method: 'POST', headers: { Authorization: `Bearer ${authToken}` }, body });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Import công việc thất bại'); }
+    return res.json();
   }
 };
