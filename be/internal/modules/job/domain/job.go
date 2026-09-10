@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"io"
 	"personal-life/internal/models"
 	"time"
 
@@ -14,6 +15,8 @@ var ModulePermissions = []models.Permission{
 	{Code: "job:view_by_id", Name: "View Job By ID", Path: "/api/v1/jobs/:id", Method: "GET"},
 	{Code: "job:update", Name: "Update Job", Path: "/api/v1/jobs/:id", Method: "PUT"},
 	{Code: "job:delete", Name: "Delete Job", Path: "/api/v1/jobs/:id", Method: "DELETE"},
+	{Code: "job:template", Name: "Download Job Import Template", Path: "/api/v1/jobs/import/template", Method: "GET"},
+	{Code: "job:import", Name: "Import Jobs", Path: "/api/v1/jobs/import", Method: "POST"},
 }
 
 type CreateJobRequest struct {
@@ -79,6 +82,7 @@ type Repository interface {
 	GetAll(context.Context, *JobFilter, uuid.UUID) ([]models.Job, int64, error)
 	Update(context.Context, *models.Job, uuid.UUID) error
 	Delete(context.Context, uuid.UUID, uuid.UUID) error
+	Import(context.Context, []models.Job, uuid.UUID) error
 }
 
 type Usecase interface {
@@ -87,4 +91,6 @@ type Usecase interface {
 	GetAll(context.Context, *JobFilter, uuid.UUID) (*PageResponse, error)
 	Update(context.Context, uuid.UUID, *UpdateJobRequest, uuid.UUID) (*JobResponse, error)
 	Delete(context.Context, uuid.UUID, uuid.UUID) error
+	ExportTemplate(context.Context, io.Writer) error
+	Import(context.Context, io.Reader, uuid.UUID) (int, error)
 }

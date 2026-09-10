@@ -240,7 +240,7 @@ export default function GoalTransactionsModal({
                         <Progress
                             percent={progressPercent}
                             strokeColor="#8BC34A"
-                            trailColor="#E2E8F8"
+                            railColor="#E2E8F8"
                             size="small"
                             showInfo={false}
                         />

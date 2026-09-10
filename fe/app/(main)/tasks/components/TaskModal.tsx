@@ -197,7 +197,7 @@ export default function TaskModal({ visible, mode, initialData, onClose }: TaskM
             onCancel={onClose}
             width={isMobile ? '95%' : 640}
             centered
-            destroyOnClose
+            destroyOnHidden
             footer={
                 isView ? (
                     <div className="flex justify-end">

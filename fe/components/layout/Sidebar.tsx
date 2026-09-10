@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useMemo, createElement, useEffect } from 'react';
 import { useAuth } from '../provider/AuthProvider';
-import { navItems, MenuItem as AppMenuItem } from '../../constants/menu';
-import { LogOut } from 'lucide-react';
-import { Layout, Menu, type MenuProps, Drawer, ConfigProvider } from 'antd';
+import { navSections, MenuItem as AppMenuItem } from '../../constants/menu';
+import { LogOut, ChevronDown } from 'lucide-react';
+import { Layout, Drawer, Dropdown, Tooltip } from 'antd';
+import type { MenuProps } from 'antd';
 
 const { Sider } = Layout;
-type AntMenuItem = Required<MenuProps>['items'][number];
 
 export interface SidebarProps {
   collapsed: boolean;
@@ -22,114 +22,300 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
   const pathname = usePathname();
   const { logout, permissions } = useAuth();
 
-  // Optimistic selected key: updates immediately on click, syncs with pathname after navigation
+  // Optimistic selected key
   const [optimisticKey, setOptimisticKey] = useState(pathname);
-  useEffect(() => { setOptimisticKey(pathname); }, [pathname]);
+  useEffect(() => {
+    setOptimisticKey(pathname);
+  }, [pathname]);
 
-  // Filter items based on permissions
-  const filteredNavItems = useMemo(() => {
-    return navItems.reduce<AppMenuItem[]>((acc, item) => {
-      if (item.permission && !permissions.includes(item.permission)) {
-        return acc;
-      }
+  // Track expanded parent items
+  const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
 
-      if (item.child) {
-        const filteredChild = item.child.filter(c => !c.permission || permissions.includes(c.permission));
-        acc.push({ ...item, child: filteredChild.length > 0 ? filteredChild : undefined });
-      } else {
-        acc.push(item);
-      }
-      return acc;
-    }, []);
-  }, [permissions]);
+  // Auto-expand sections that have the active child
+  useEffect(() => {
+    const newExpanded: Record<string, boolean> = { ...expandedKeys };
+    navSections.forEach((section) => {
+      section.items.forEach((item) => {
+        if (item.child?.some((c) => pathname === c.path || pathname.startsWith(c.path + '/'))) {
+          newExpanded[item.name] = true;
+        }
+      });
+    });
+    setExpandedKeys(newExpanded);
+  }, [pathname]);
 
-  // Convert to antd Menu items format
-  const menuItems: AntMenuItem[] = useMemo(() => {
-    return filteredNavItems.map(item => {
-      if (item.child && item.child.length > 0) {
-        const isParentActive = item.child.some(c => optimisticKey === c.path || optimisticKey.startsWith(c.path + '/'));
-        const Icon = typeof item.icon === 'string' ? undefined : item.icon;
+  const toggleExpand = (name: string) => {
+    setExpandedKeys((prev) => ({
+      ...prev,
+      [name]: !prev[name],
+    }));
+  };
+
+  // Filter sections and items based on permissions
+  const filteredNavSections = useMemo(() => {
+    return navSections
+      .map((section) => {
+        const filteredItems = section.items.reduce<AppMenuItem[]>((acc, item) => {
+          if (item.permission && !permissions.includes(item.permission)) {
+            return acc;
+          }
+
+          if (item.child) {
+            const filteredChild = item.child.filter(
+              (c) => !c.permission || permissions.includes(c.permission)
+            );
+            if (filteredChild.length > 0) {
+              acc.push({ ...item, child: filteredChild });
+            }
+          } else {
+            acc.push(item);
+          }
+          return acc;
+        }, []);
 
         return {
-          key: item.name,
-          icon: Icon ? createElement(Icon, { className: `w-5 h-5 ${isParentActive ? '!text-primary font-semibold' : ''}` }) : undefined,
-          label: <span className={isParentActive ? "!text-primary font-semibold" : ""}>{item.name}</span>,
-          children: item.child.map(child => ({
-            key: child.path,
-            label: <Link href={child.path}>{child.name}</Link>,
-            icon: child.icon && typeof child.icon !== 'string' ? createElement(child.icon, { className: "w-4 h-4" }) : undefined,
-          }))
+          ...section,
+          items: filteredItems,
         };
-      }
+      })
+      .filter((section) => section.items.length > 0);
+  }, [permissions]);
 
-      const Icon = typeof item.icon === 'string' ? undefined : item.icon;
-      return {
-        key: item.path,
-        icon: Icon ? createElement(Icon, { className: "w-5 h-5" }) : undefined,
-        label: <Link href={item.path}>{item.name}</Link>,
-      };
-    });
-  }, [filteredNavItems, optimisticKey]);
+  const isItemActive = (path: string) => {
+    if (path === '/dashboard') {
+      return optimisticKey === '/dashboard';
+    }
+    return optimisticKey === path || optimisticKey.startsWith(path + '/');
+  };
 
-  const activeKey = optimisticKey;
-  const activeOpenKeys = filteredNavItems
-    .filter(item => item.child?.some(c => pathname.startsWith(c.path)))
-    .map(item => item.name);
+  const renderMenuItem = (item: AppMenuItem, isMobile: boolean) => {
+    const hasChild = item.child && item.child.length > 0;
+    const isChildActive = hasChild && item.child!.some((c) => isItemActive(c.path));
+    const active = isItemActive(item.path) || isChildActive;
+    const isExpanded = expandedKeys[item.name];
+    const Icon = typeof item.icon === 'string' ? undefined : item.icon;
+
+    if (hasChild && (!collapsed || isMobile)) {
+      return (
+        <div key={item.name} className="space-y-1 my-0.5">
+          <button
+            type="button"
+            onClick={() => toggleExpand(item.name)}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 group select-none active:scale-[0.98] cursor-pointer hover:!bg-[#F0FDF4] ${
+              active
+                ? '!text-[#16A34A] font-semibold'
+                : '!text-slate-900 hover:!text-[#16A34A] font-medium'
+            }`}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              {Icon && (
+                <span
+                  className={`shrink-0 transition-colors ${
+                    active ? '!text-[#16A34A]' : '!text-slate-700 group-hover:!text-[#16A34A]'
+                  }`}
+                >
+                  {createElement(Icon, { className: 'w-5 h-5' })}
+                </span>
+              )}
+              <span className="truncate">{item.name}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  isExpanded ? 'rotate-180' : ''
+                } ${active ? '!text-[#16A34A]' : '!text-slate-500 group-hover:!text-[#16A34A]'}`}
+              />
+            </div>
+          </button>
+
+          {isExpanded && (
+            <div className="pl-4 pr-1 py-1 space-y-1 border-l-2 border-emerald-100 ml-5">
+              {item.child!.map((child) => {
+                const childActive = isItemActive(child.path);
+                const ChildIcon = typeof child.icon === 'string' ? undefined : child.icon;
+
+                return (
+                  <Link
+                    key={child.path}
+                    href={child.path}
+                    onClick={() => {
+                      setOptimisticKey(child.path);
+                      if (isMobile) setMobileSidebarOpen(false);
+                    }}
+                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-all duration-150 group select-none active:scale-[0.98] ${
+                      childActive
+                        ? '!bg-[#16A34A] !text-white font-semibold shadow-xs'
+                        : '!text-slate-900 hover:!text-black hover:!bg-[#F0FDF4] border border-transparent font-medium'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {ChildIcon && (
+                        <span
+                          className={`shrink-0 transition-colors ${
+                            childActive ? '!text-white' : '!text-slate-600 group-hover:!text-black'
+                          }`}
+                        >
+                          {createElement(ChildIcon, { className: 'w-4 h-4' })}
+                        </span>
+                      )}
+                      <span className="truncate">{child.name}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const itemContent = (
+      <Link
+        href={item.path}
+        onClick={(event) => {
+          if (hasChild && collapsed && !isMobile) {
+            event.preventDefault();
+            return;
+          }
+
+          setOptimisticKey(item.path);
+          if (isMobile) setMobileSidebarOpen(false);
+        }}
+        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 group select-none active:scale-[0.98] ${
+          collapsed && !isMobile ? 'justify-center px-0' : ''
+        } ${
+          active
+            ? '!bg-[#16A34A] !text-white font-semibold shadow-xs'
+            : '!text-slate-900 hover:!text-black hover:!bg-[#F0FDF4] border border-transparent font-medium'
+        }`}
+      >
+        <div className={`flex items-center gap-3 min-w-0 ${collapsed && !isMobile ? 'justify-center' : ''}`}>
+          {Icon && (
+            <span
+              className={`shrink-0 transition-colors ${
+                active ? '!text-white' : '!text-slate-700 group-hover:!text-black'
+              }`}
+            >
+              {createElement(Icon, { className: 'w-5 h-5' })}
+            </span>
+          )}
+          {(!collapsed || isMobile) && <span className="truncate">{item.name}</span>}
+        </div>
+      </Link>
+    );
+
+    if (hasChild && collapsed && !isMobile) {
+      const childItems: MenuProps['items'] = item.child!.map((child) => {
+        const childActive = isItemActive(child.path);
+        const ChildIcon = typeof child.icon === 'string' ? undefined : child.icon;
+
+        return {
+          key: child.path,
+          title: '',
+          label: (
+            <Link
+              href={child.path}
+              onClick={() => setOptimisticKey(child.path)}
+              className={`flex items-center gap-2.5 min-w-[170px] py-0.5 ${
+                childActive ? 'font-semibold !text-[#16A34A]' : '!text-slate-900'
+              }`}
+            >
+              {ChildIcon && createElement(ChildIcon, { className: 'w-4 h-4 shrink-0' })}
+              <span className="truncate">{child.name}</span>
+            </Link>
+          ),
+        };
+      });
+
+      return (
+        <Dropdown
+          key={item.path}
+          menu={{ items: childItems }}
+          trigger={['hover']}
+          placement="rightTop"
+        >
+          <div className="my-0.5">
+            {itemContent}
+          </div>
+        </Dropdown>
+      );
+    }
+
+    // Collapsed leaf items use a tooltip; parent items use the submenu above.
+    if (collapsed && !isMobile) {
+      return (
+        <Tooltip key={item.path} title={item.name} placement="right">
+          <div className="my-0.5">{itemContent}</div>
+        </Tooltip>
+      );
+    }
+
+    return (
+      <div key={item.path} className="my-0.5">
+        {itemContent}
+      </div>
+    );
+  };
 
   const sidebarContent = (isMobile: boolean) => (
-    <>
-      <div className="h-20 flex items-center justify-center px-4 border-b border-slate-200/70">
-        <div className="font-bold text-lg tracking-tight flex items-center justify-center overflow-hidden w-full text-slate-900">
-          <span className="flex items-center justify-center w-7 h-7 text-xs font-extrabold rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-xs mr-2.5 text-white flex-shrink-0">K</span>
-          {(!collapsed || isMobile) && <span className="truncate font-bold">Digital Life</span>}
+    <div className="flex flex-col h-full bg-white select-none">
+      {/* Brand Header */}
+      <div className="h-20 flex items-center px-5 border-b border-slate-200/70 shrink-0">
+        <div
+          className={`font-bold text-lg tracking-tight flex items-center overflow-hidden w-full text-slate-900 ${
+            collapsed && !isMobile ? 'justify-center' : ''
+          }`}
+        >
+          <span className="flex items-center justify-center w-7 h-7 text-xs font-extrabold rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-xs mr-2.5 text-white flex-shrink-0">
+            K
+          </span>
+          {(!collapsed || isMobile) && (
+            <span className="truncate font-bold text-slate-900">Digital Life</span>
+          )}
         </div>
       </div>
 
-      <div className="flex flex-col h-[calc(100vh-80px)]">
-        <div className="flex-1 overflow-y-auto py-4">
-          <ConfigProvider
-            theme={{
-              components: {
-                Menu: {
-                  itemSelectedBg: '#16A34A',         // Brand Emerald (#16A34A)
-                  itemSelectedColor: '#FFFFFF',      // Text trắng trên nền Emerald
-                  itemColor: '#475569',              // Slate-600
-                  itemHoverColor: '#0F172A',         // Slate-900
-                  itemHoverBg: '#F0FDF4',            // Emerald-50
-                  subMenuItemBg: 'transparent',
-                  itemActiveBg: '#15803D',
-                  itemBorderRadius: 8,
-                },
-              },
-            }}
-          >
-            <Menu
-              mode="inline"
-              selectedKeys={[activeKey]}
-              defaultOpenKeys={activeOpenKeys}
-              items={menuItems}
-              className="border-none !bg-transparent px-2"
-              onClick={(e) => {
-                setOptimisticKey(e.key);
-                if (isMobile) {
-                  setMobileSidebarOpen(false);
-                }
-              }}
-            />
-          </ConfigProvider>
-        </div>
+      {/* Nav List */}
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
+        {filteredNavSections.map((section, idx) => (
+          <div key={section.title || idx} className="space-y-1">
+            {section.title && (!collapsed || isMobile) && (
+              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3.5 pt-2 pb-1 select-none">
+                {section.title}
+              </div>
+            )}
+            {section.title && collapsed && !isMobile && idx > 0 && (
+              <div className="my-2 border-t border-slate-200/60" />
+            )}
+            <div className="space-y-0.5">
+              {section.items.map((item) => renderMenuItem(item, isMobile))}
+            </div>
+          </div>
+        ))}
+      </div>
 
-        <div className="p-4 border-t border-slate-200/70">
+      {/* Bottom Actions */}
+      <div className="p-3 border-t border-slate-200/70 shrink-0">
+        {collapsed && !isMobile ? (
+          <Tooltip title="Đăng xuất" placement="right">
+            <button
+              onClick={logout}
+              className="flex items-center justify-center w-full h-10 !text-slate-700 hover:!bg-rose-50 hover:!text-rose-600 rounded-xl transition-colors font-medium active:scale-95 cursor-pointer"
+            >
+              <LogOut className="w-5 h-5" />
+            </button>
+          </Tooltip>
+        ) : (
           <button
             onClick={logout}
-            className="flex items-center justify-center w-full gap-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600 h-10 rounded-xl transition-colors font-medium active:scale-95"
+            className="flex items-center justify-center w-full gap-2 !text-slate-700 hover:!bg-rose-50 hover:!text-rose-600 h-10 rounded-xl transition-colors font-medium active:scale-95 cursor-pointer text-sm"
           >
             <LogOut className="w-5 h-5" />
-            {(!collapsed || isMobile) && <span>Đăng xuất</span>}
+            <span>Đăng xuất</span>
           </button>
-        </div>
+        )}
       </div>
-    </>
+    </div>
   );
 
   return (
@@ -140,6 +326,8 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
         collapsed={collapsed}
         onCollapse={(value) => setCollapsed(value)}
         width={260}
+        collapsedWidth={76}
+        trigger={null}
         theme="light"
         className="hidden md:block border-r border-slate-200/80 !bg-white shadow-xs"
       >
@@ -154,13 +342,11 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
         closable={false}
         styles={{
           body: { padding: 0 },
-          wrapper: { background: 'var(--surface-container-lowest)', width: 260 }
+          wrapper: { background: '#ffffff', width: 260 },
         }}
         className="md:hidden"
       >
-        <div className="h-full bg-surface-container-lowest">
-          {sidebarContent(true)}
-        </div>
+        <div className="h-full bg-white">{sidebarContent(true)}</div>
       </Drawer>
     </>
   );
