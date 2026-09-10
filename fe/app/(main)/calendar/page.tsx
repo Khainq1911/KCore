@@ -1,124 +1,253 @@
-import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+"use client";
 
-const events = [
-  { id: 1, title: 'Họp team', time: '09:00', date: '2026-08-13', color: 'bg-blue-100 border-blue-300 text-blue-700' },
-  { id: 2, title: 'Khám sức khỏe', time: '14:00', date: '2026-08-15', color: 'bg-emerald-100 border-emerald-300 text-emerald-700' },
-  { id: 3, title: 'Sinh nhật Mẹ', time: '18:00', date: '2026-08-17', color: 'bg-pink-100 border-pink-300 text-pink-700' },
-  { id: 4, title: 'Review dự án Q3', time: '10:00', date: '2026-08-20', color: 'bg-amber-100 border-amber-300 text-amber-700' },
-  { id: 5, title: 'Đi du lịch Đà Lạt', time: '07:00', date: '2026-08-22', color: 'bg-lime-100 border-lime-300 text-lime-700' },
-  { id: 6, title: 'Học khóa Rust', time: '20:00', date: '2026-08-25', color: 'bg-purple-100 border-purple-300 text-purple-700' },
-];
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import dayjs, { Dayjs } from "dayjs";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  CircleAlert,
+  CheckCircle2,
+  CircleDashed,
+} from "lucide-react";
+import { Button, Empty, Skeleton, Tag } from "antd";
+import { apiService } from "@/lib/api";
+import { useAuth } from "@/components/provider/AuthProvider";
 
-const weekDays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+type Job = {
+  id: string;
+  name: string;
+  code: string;
+  description?: string;
+  status: "pending" | "in_progress" | "completed" | "cancelled";
+  priority: "low" | "medium" | "high" | "urgent";
+  start_time: string;
+  end_time: string;
+  alert_enable: boolean;
+};
+const statusLabels: Record<Job["status"], string> = {
+  pending: "Chờ xử lý",
+  in_progress: "Đang làm",
+  completed: "Hoàn thành",
+  cancelled: "Đã hủy",
+};
+const priorityLabels: Record<Job["priority"], string> = {
+  low: "Thấp",
+  medium: "Trung bình",
+  high: "Cao",
+  urgent: "Khẩn cấp",
+};
+const statusIcons = {
+  pending: CircleDashed,
+  in_progress: Clock3,
+  completed: CheckCircle2,
+  cancelled: CircleAlert,
+};
+const weekDays = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
-const getDaysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
-const getFirstDayOfMonth = (year: number, month: number) => new Date(year, month, 1).getDay();
+function overlapsDate(job: Job, date: Dayjs) {
+  const day = date.startOf("day");
+  return (
+    !dayjs(job.end_time).isBefore(day) &&
+    !dayjs(job.start_time).isAfter(date.endOf("day"))
+  );
+}
 
 export default function CalendarPage() {
-  const year = 2026;
-  const month = 7; // August (0-indexed)
-  const daysInMonth = getDaysInMonth(year, month);
-  const firstDay = getFirstDayOfMonth(year, month);
-  const today = 13;
-
-  const eventDays = new Set(events.map((e) => parseInt(e.date.split('-')[2])));
-
-  const cells: (number | null)[] = [
-    ...Array(firstDay).fill(null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
-
-  const upcomingEvents = events.filter((e) => {
-    const day = parseInt(e.date.split('-')[2]);
-    return day >= today;
+  const { token } = useAuth();
+  const [month, setMonth] = useState(dayjs());
+  const [selectedDate, setSelectedDate] = useState(dayjs());
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["jobs", "calendar", token],
+    queryFn: () => apiService.getAllJobs(token!, { page: 1, limit: 100 }),
+    enabled: !!token,
   });
+  const jobs: Job[] = data?.data?.items || data?.items || [];
+  const cells = useMemo(() => {
+    const first = month.startOf("month").startOf("week");
+    const last = month.endOf("month").endOf("week");
+    return Array.from({ length: last.diff(first, "day") + 1 }, (_, i) =>
+      first.add(i, "day"),
+    );
+  }, [month]);
+  const selectedJobs = jobs
+    .filter((job) => overlapsDate(job, selectedDate))
+    .sort((a, b) => a.start_time.localeCompare(b.start_time));
+  const jobsOn = (date: Dayjs) => jobs.filter((job) => overlapsDate(job, date));
+  const goMonth = (amount: number) => {
+    const next = month.add(amount, "month");
+    setMonth(next);
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-on-surface tracking-tight flex items-center gap-2">
-            <CalendarDays className="w-6 h-6 text-primary" />
-            Lịch trình
+          <h1 className="text-xl font-bold text-on-surface tracking-tight flex items-center gap-2">
+            <CalendarDays className="w-5 h-5 text-primary" /> Lịch công việc
           </h1>
-          <p className="text-on-surface-variant text-sm mt-1">{upcomingEvents.length} sự kiện sắp tới</p>
+          <p className="text-on-surface-variant text-xs mt-0.5">
+            Chọn một ngày để xem các công việc trong ngày đó
+          </p>
         </div>
-        <button className="flex items-center gap-2 bg-primary-container text-on-primary-container px-4 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 active:scale-[.98] transition-all">
-          <Plus className="w-4 h-4" />
-          Thêm sự kiện
-        </button>
+        <div className="text-xs text-on-surface-variant font-medium">
+          {jobs.length} công việc của bạn
+        </div>
       </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Calendar */}
-        <div className="xl:col-span-2 bg-surface-container-lowest rounded-2xl border border-outline-variant/50 shadow-sm p-6">
-          {/* Month Nav */}
-          <div className="flex items-center justify-between mb-6">
-            <button className="p-2 rounded-xl hover:bg-surface-container-low transition-colors">
-              <ChevronLeft className="w-4 h-4 text-on-surface-variant" />
-            </button>
-            <h2 className="text-base font-semibold text-on-surface">Tháng 8, 2026</h2>
-            <button className="p-2 rounded-xl hover:bg-surface-container-low transition-colors">
-              <ChevronRight className="w-4 h-4 text-on-surface-variant" />
-            </button>
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.45fr)_minmax(300px,.75fr)] gap-4 items-start">
+        <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-sm p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-3">
+            <Button
+              type="text"
+              aria-label="Tháng trước"
+              onClick={() => goMonth(-1)}
+              className="p-1.5 rounded-lg hover:bg-surface-container-low transition-colors"
+              icon={<ChevronLeft className="w-4 h-4 text-on-surface-variant" />}
+            />
+            <h2 className="font-semibold text-sm sm:text-base text-on-surface">
+              Tháng {month.format("MM")} năm {month.format("YYYY")}
+            </h2>
+            <Button
+              type="text"
+              aria-label="Tháng sau"
+              onClick={() => goMonth(1)}
+              className="p-1.5 rounded-lg hover:bg-surface-container-low transition-colors"
+              icon={<ChevronRight className="w-4 h-4 text-on-surface-variant" />}
+            />
           </div>
-
-          {/* Weekday Headers */}
-          <div className="grid grid-cols-7 mb-2">
-            {weekDays.map((d) => (
-              <div key={d} className="text-center text-xs font-medium text-on-surface-variant py-1">
-                {d}
-              </div>
-            ))}
-          </div>
-
-          {/* Days Grid */}
-          <div className="grid grid-cols-7 gap-1">
-            {cells.map((day, i) => (
+          <div className="grid grid-cols-7 mb-1.5">
+            {weekDays.map((day) => (
               <div
-                key={i}
-                className={`aspect-square flex flex-col items-center justify-center rounded-xl text-sm transition-colors relative ${
-                  day === null
-                    ? ''
-                    : day === today
-                    ? 'bg-primary-container text-on-primary-container font-bold'
-                    : 'hover:bg-surface-container-low cursor-pointer text-on-surface'
-                }`}
+                key={day}
+                className="text-center text-[11px] font-medium text-on-surface-variant py-1"
               >
                 {day}
-                {day && eventDays.has(day) && day !== today && (
-                  <span className="absolute bottom-1 w-1 h-1 rounded-full bg-primary-container" />
-                )}
               </div>
             ))}
           </div>
-        </div>
-
-        {/* Upcoming Events */}
-        <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/50 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-outline-variant/30">
-            <h2 className="font-semibold text-on-surface text-sm">Sự kiện sắp tới</h2>
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+            {cells.map((date) =>
+              (() => {
+                  const dayJobs = jobsOn(date);
+                  const selected = date.isSame(selectedDate, "day");
+                  const today = date.isSame(dayjs(), "day");
+                  const currentMonth = date.month() === month.month() && date.year() === month.year();
+                  return (
+                    <Button
+                      type="text"
+                      key={date.format("YYYY-MM-DD")}
+                      onClick={() => { setSelectedDate(date); if (!currentMonth) setMonth(date.startOf("month")); }}
+                      block
+                      className={`relative min-h-[50px] sm:min-h-[64px] rounded-lg p-1 sm:p-1.5 text-left transition-all border ${selected ? "bg-primary-fixed border-primary shadow-sm" : "bg-surface-container-lowest border-outline-variant/60 hover:bg-surface-container-low hover:border-outline-variant"} ${!currentMonth ? "opacity-40" : ""}`}
+                    >
+                      {dayJobs.length > 0 && (
+                        <span className="absolute right-1 top-1 w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[9px] leading-none font-bold shadow-sm">
+                          {dayJobs.length}
+                        </span>
+                      )}
+                      <div className="flex w-full justify-center">
+                        <div
+                          className={`flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-xs ${today ? "bg-primary text-white font-bold" : selected ? "text-on-primary-fixed font-semibold" : "text-on-surface"}`}
+                        >
+                          {date.date()}
+                        </div>
+                      </div>
+                    </Button>
+                  );
+              })(),
+            )}
           </div>
-          <ul className="divide-y divide-outline-variant/20">
-            {upcomingEvents.map((ev) => (
-              <li key={ev.id} className="flex items-start gap-3 px-5 py-3.5 hover:bg-surface-container-low/50 transition-colors">
-                <div className="text-center w-10 flex-shrink-0">
-                  <div className="text-lg font-bold text-on-surface leading-none">
-                    {ev.date.split('-')[2]}
-                  </div>
-                  <div className="text-[10px] text-on-surface-variant">Th8</div>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className={`inline-block text-xs px-2 py-0.5 rounded-full border font-medium mb-1 ${ev.color}`}>
-                    {ev.time}
-                  </div>
-                  <div className="text-sm font-medium text-on-surface truncate">{ev.title}</div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+        </section>
+        <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-sm overflow-hidden">
+          <div className="px-4 py-3 border-b border-outline-variant/30 bg-surface-container-low/40">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-[11px] text-on-surface-variant">
+                  Công việc ngày
+                </p>
+                <h2 className="text-base font-bold text-on-surface mt-0.5">
+                  {selectedDate.format("DD/MM/YYYY")}
+                </h2>
+              </div>
+              <span className="rounded-full bg-primary-fixed text-on-primary-fixed px-2 py-0.5 text-xs font-semibold">
+                {selectedJobs.length}
+              </span>
+            </div>
+          </div>
+          {isLoading ? (
+            <div className="p-4 space-y-3">
+              <Skeleton active paragraph={{ rows: 2 }} />
+              <Skeleton active paragraph={{ rows: 2 }} />
+            </div>
+          ) : isError ? (
+            <div className="p-6 text-center text-xs text-error">
+              Không thể tải danh sách công việc.
+            </div>
+          ) : selectedJobs.length === 0 ? (
+            <div className="p-8">
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description={<span className="text-xs">Không có công việc trong ngày này</span>}
+              />
+            </div>
+          ) : (
+            <div className="divide-y divide-outline-variant/20">
+              {selectedJobs.map((job) => {
+                const Icon = statusIcons[job.status];
+                return (
+                  <article
+                    key={job.id}
+                    className="p-3.5 hover:bg-surface-container-low/40 transition-colors"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <Icon
+                        className={`w-4 h-4 mt-0.5 shrink-0 ${job.status === "completed" ? "text-green-500" : job.status === "cancelled" ? "text-rose-500" : "text-primary"}`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex gap-2 items-start justify-between">
+                          <h3
+                            className={`font-semibold text-xs sm:text-sm text-on-surface ${job.status === "completed" ? "line-through text-on-surface-variant" : ""}`}
+                          >
+                            {job.name}
+                          </h3>
+                          <Tag
+                            className="m-0 shrink-0 text-[10px] leading-4 px-1.5 py-0"
+                            color={
+                              job.priority === "urgent" ||
+                              job.priority === "high"
+                                ? "red"
+                                : job.priority === "medium"
+                                  ? "gold"
+                                  : "green"
+                            }
+                          >
+                            {priorityLabels[job.priority]}
+                          </Tag>
+                        </div>
+                        {job.description && (
+                          <p className="text-xs text-on-surface-variant mt-0.5 line-clamp-2">
+                            {job.description}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 mt-2 text-[11px] text-on-surface-variant">
+                          <span className="flex items-center gap-1">
+                            <Clock3 className="w-3 h-3" />
+                            {dayjs(job.start_time).format("HH:mm")} –{" "}
+                            {dayjs(job.end_time).format("HH:mm")}
+                          </span>
+                          <span>•</span>
+                          <span>{statusLabels[job.status]}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

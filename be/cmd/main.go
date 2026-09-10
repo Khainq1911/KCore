@@ -87,6 +87,10 @@ import (
 	documentDomain "personal-life/internal/modules/document/domain"
 	documentPostgres "personal-life/internal/modules/document/repository/postgres"
 	documentUsecase "personal-life/internal/modules/document/usecase"
+	jobHttp "personal-life/internal/modules/job/delivery/http"
+	jobDomain "personal-life/internal/modules/job/domain"
+	jobPostgres "personal-life/internal/modules/job/repository/postgres"
+	jobUsecase "personal-life/internal/modules/job/usecase"
 	receiptHttp "personal-life/internal/modules/receipt/delivery/http"
 	receiptDomain "personal-life/internal/modules/receipt/domain"
 	receiptService "personal-life/internal/modules/receipt/service"
@@ -138,6 +142,7 @@ func main() {
 	allPermissions = append(allPermissions, goalDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, uploadDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, documentDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, jobDomain.ModulePermissions...)
 
 	// Init MinIO Service
 	minioSvc, err := minio.NewMinioService()
@@ -270,6 +275,11 @@ func main() {
 	documentRepo := documentPostgres.NewDocumentRepository(db.DB)
 	documentUC := documentUsecase.NewDocumentUsecase(documentRepo)
 	documentHttp.NewDocumentHandler(apiV1, documentUC)
+
+	// Init Job module
+	jobRepo := jobPostgres.NewJobRepository(db.DB)
+	jobUC := jobUsecase.NewJobUsecase(jobRepo)
+	jobHttp.NewJobHandler(apiV1, jobUC)
 
 	// Init receipt extraction module (Gemini)
 	receiptExtractor, receiptErr := receiptService.NewGeminiExtractor(context.Background(), os.Getenv("GEMINI_API_KEY"), os.Getenv("GEMINI_MODEL"))

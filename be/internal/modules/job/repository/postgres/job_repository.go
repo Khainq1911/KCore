@@ -1,0 +1,63 @@
+package postgres
+
+import (
+	"context"
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+	"personal-life/internal/models"
+	"personal-life/internal/modules/job/domain"
+)
+
+type jobRepository struct{ db *gorm.DB }
+
+func NewJobRepository(db *gorm.DB) domain.Repository { return &jobRepository{db: db} }
+
+func (r *jobRepository) Create(ctx context.Context, j *models.Job) error {
+	return r.db.WithContext(ctx).Create(j).Error
+}
+func (r *jobRepository) GetByID(ctx context.Context, id, userID uuid.UUID) (*models.Job, error) {
+	var j models.Job
+	err := r.db.WithContext(ctx).Where("id = ? AND created_by = ?", id, userID).First(&j).Error
+	if err != nil {
+		return nil, err
+	}
+	return &j, nil
+}
+func (r *jobRepository) GetAll(ctx context.Context, f *domain.JobFilter, userID uuid.UUID) ([]models.Job, int64, error) {
+	var items []models.Job
+	var total int64
+	q := r.db.WithContext(ctx).Model(&models.Job{}).Where("created_by = ?", userID)
+	if f != nil {
+		if f.Status != "" {
+			q = q.Where("status = ?", f.Status)
+		}
+		if f.Priority != "" {
+			q = q.Where("priority = ?", f.Priority)
+		}
+		if f.Search != "" {
+			p := "%" + f.Search + "%"
+			q = q.Where("name ILIKE ? OR code ILIKE ? OR description ILIKE ?", p, p, p)
+		}
+	}
+	if err := q.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+	if f != nil && f.Limit > 0 {
+		q = q.Offset((f.Page - 1) * f.Limit).Limit(f.Limit)
+	}
+	err := q.Order("start_time ASC, created_at DESC").Find(&items).Error
+	return items, total, err
+}
+func (r *jobRepository) Update(ctx context.Context, j *models.Job, userID uuid.UUID) error {
+	return r.db.WithContext(ctx).Model(&models.Job{}).Where("id = ? AND created_by = ?", j.ID, userID).Select("Name", "Code", "Description", "Status", "Priority", "StartTime", "EndTime", "AlertEnable", "AlertBeforeMinutes", "CompletedAt", "UpdatedAt").Updates(j).Error
+}
+func (r *jobRepository) Delete(ctx context.Context, id, userID uuid.UUID) error {
+	result := r.db.WithContext(ctx).Where("id = ? AND created_by = ?", id, userID).Delete(&models.Job{})
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
+}
