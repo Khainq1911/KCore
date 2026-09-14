@@ -36,6 +36,7 @@ type Job struct {
 	EndTime            time.Time   `gorm:"type:timestamp with time zone;not null"`
 	AlertEnable        bool        `gorm:"type:boolean;not null;default:false"`
 	AlertBeforeMinutes *int        `gorm:"type:integer"`
+	AlertSentAt        *time.Time  `gorm:"type:timestamp with time zone"`
 	CompletedAt        *time.Time  `gorm:"type:timestamp with time zone"`
 	CreatedBy          uuid.UUID   `gorm:"type:uuid;not null"`
 	CreatedAt          time.Time   `gorm:"autoCreateTime"`

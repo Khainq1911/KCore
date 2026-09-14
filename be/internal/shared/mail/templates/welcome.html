@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
+  <h1>{{.Title}}</h1>
+  <p>{{.Message}}</p>
+  {{if .ActionURL}}
+  <p><a href="{{.ActionURL}}" style="background: #2563eb; color: #fff; padding: 10px 16px; text-decoration: none; border-radius: 6px;">{{.ActionText}}</a></p>
+  {{end}}
+</body>
+</html>

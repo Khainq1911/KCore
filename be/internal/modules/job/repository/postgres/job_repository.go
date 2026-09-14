@@ -7,6 +7,7 @@ import (
 	"gorm.io/gorm"
 	"personal-life/internal/models"
 	"personal-life/internal/modules/job/domain"
+	"time"
 )
 
 type jobRepository struct{ db *gorm.DB }
@@ -15,6 +16,23 @@ func NewJobRepository(db *gorm.DB) domain.Repository { return &jobRepository{db:
 
 func (r *jobRepository) Create(ctx context.Context, j *models.Job) error {
 	return r.db.WithContext(ctx).Create(j).Error
+}
+
+func (r *jobRepository) GetDueAlerts(ctx context.Context, now, until time.Time) ([]models.Job, error) {
+	var jobs []models.Job
+	err := r.db.WithContext(ctx).
+		Preload("Creator").
+		Where("alert_enable = ? AND alert_sent_at IS NULL", true).
+		Where("status IN ?", []models.JobStatus{models.JobStatusPending, models.JobStatusInProgress}).
+		Where("end_time > ? AND end_time <= ?", now, until).
+		Order("end_time ASC").Find(&jobs).Error
+	return jobs, err
+}
+
+func (r *jobRepository) MarkAlertSent(ctx context.Context, id uuid.UUID, sentAt time.Time) error {
+	return r.db.WithContext(ctx).Model(&models.Job{}).
+		Where("id = ? AND alert_sent_at IS NULL", id).
+		Update("alert_sent_at", sentAt).Error
 }
 func (r *jobRepository) GetByID(ctx context.Context, id, userID uuid.UUID) (*models.Job, error) {
 	var j models.Job
@@ -50,7 +68,7 @@ func (r *jobRepository) GetAll(ctx context.Context, f *domain.JobFilter, userID 
 	return items, total, err
 }
 func (r *jobRepository) Update(ctx context.Context, j *models.Job, userID uuid.UUID) error {
-	return r.db.WithContext(ctx).Model(&models.Job{}).Where("id = ? AND created_by = ?", j.ID, userID).Select("Name", "Code", "Description", "Status", "Priority", "StartTime", "EndTime", "AlertEnable", "AlertBeforeMinutes", "CompletedAt", "UpdatedAt").Updates(j).Error
+	return r.db.WithContext(ctx).Model(&models.Job{}).Where("id = ? AND created_by = ?", j.ID, userID).Select("Name", "Code", "Description", "Status", "Priority", "StartTime", "EndTime", "AlertEnable", "AlertBeforeMinutes", "AlertSentAt", "CompletedAt", "UpdatedAt").Updates(j).Error
 }
 func (r *jobRepository) Delete(ctx context.Context, id, userID uuid.UUID) error {
 	result := r.db.WithContext(ctx).Where("id = ? AND created_by = ?", id, userID).Delete(&models.Job{})

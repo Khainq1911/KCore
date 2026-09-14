@@ -3,14 +3,17 @@ package usecase
 import (
 	"context"
 	"errors"
-	"time"
+	"log"
 	"personal-life/internal/models"
 	accountDomain "personal-life/internal/modules/account/domain"
 	categoryDomain "personal-life/internal/modules/category/domain"
 	groupMemberDomain "personal-life/internal/modules/group_member/domain"
 	"personal-life/internal/modules/transaction/domain"
 	"personal-life/internal/modules/transaction/mapper"
+	userDomain "personal-life/internal/modules/user/domain"
+	"personal-life/internal/shared/mail"
 	"personal-life/internal/shared/minio"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -20,7 +23,9 @@ type transactionUsecase struct {
 	categoryRepo    categoryDomain.CategoryRepository
 	groupMemberRepo groupMemberDomain.GroupMemberRepository
 	accountRepo     accountDomain.AccountRepository
+	userRepo        userDomain.UserRepository
 	minioService    *minio.MinioService
+	mailService     *mail.Service
 }
 
 func NewTransactionUsecase(
@@ -28,14 +33,18 @@ func NewTransactionUsecase(
 	categoryRepo categoryDomain.CategoryRepository,
 	groupMemberRepo groupMemberDomain.GroupMemberRepository,
 	accountRepo accountDomain.AccountRepository,
+	userRepo userDomain.UserRepository,
 	minioService *minio.MinioService,
+	mailService *mail.Service,
 ) domain.TransactionUsecase {
 	return &transactionUsecase{
 		txRepo:          txRepo,
 		categoryRepo:    categoryRepo,
 		groupMemberRepo: groupMemberRepo,
 		accountRepo:     accountRepo,
+		userRepo:        userRepo,
 		minioService:    minioService,
+		mailService:     mailService,
 	}
 }
 
@@ -123,7 +132,39 @@ func (u *transactionUsecase) CreateTransaction(ctx context.Context, req *domain.
 
 	tx.Category = category
 	tx.Documents = documents
-	return mapper.ToTransactionResponse(tx), nil
+	response := mapper.ToTransactionResponse(tx)
+	u.sendTransactionCreatedEmail(ctx, currentUserID, response)
+	return response, nil
+}
+
+func (u *transactionUsecase) sendTransactionCreatedEmail(ctx context.Context, userID uuid.UUID, transaction *domain.TransactionResponseDTO) {
+	if u.mailService == nil || u.userRepo == nil || transaction == nil {
+		return
+	}
+
+	user, err := u.userRepo.GetByID(ctx, userID)
+	if err != nil || user == nil || user.Email == "" {
+		log.Printf("transaction email skipped for user %s: user email not found: %v", userID, err)
+		return
+	}
+
+	err = u.mailService.Send(ctx, mail.Email{
+		To:       []string{user.Email},
+		Subject:  "Transaction created: " + transaction.Name,
+		Template: "transaction_created.html",
+		Data: map[string]any{
+			"UserName":        user.Name,
+			"TransactionName": transaction.Name,
+			"TransactionType": transaction.Type,
+			"Amount":          transaction.Amount,
+			"Currency":        transaction.Currency,
+			"TransactionDate": transaction.TransactionDate,
+			"Description":     transaction.Description,
+		},
+	})
+	if err != nil {
+		log.Printf("failed to send transaction email to %s: %v", user.Email, err)
+	}
 }
 
 func (u *transactionUsecase) cleanupUploadedFiles(ctx context.Context, documents []models.Document) {
