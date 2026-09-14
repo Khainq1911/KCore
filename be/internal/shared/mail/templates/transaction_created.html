@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
+  <h1>Transaction created</h1>
+  <p>Hello {{.UserName}},</p>
+  <p>Your transaction <strong>{{.TransactionName}}</strong> was created successfully.</p>
+  <table cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
+    <tr><td><strong>Type</strong></td><td>{{.TransactionType}}</td></tr>
+    <tr><td><strong>Amount</strong></td><td>{{.Amount}} {{.Currency}}</td></tr>
+    <tr><td><strong>Date</strong></td><td>{{.TransactionDate}}</td></tr>
+    {{if .Description}}<tr><td><strong>Description</strong></td><td>{{.Description}}</td></tr>{{end}}
+  </table>
+</body>
+</html>

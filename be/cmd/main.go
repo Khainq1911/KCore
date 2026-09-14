@@ -6,6 +6,9 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"personal-life/internal/models"
 	"personal-life/internal/shared/database"
@@ -90,11 +93,13 @@ import (
 	jobHttp "personal-life/internal/modules/job/delivery/http"
 	jobDomain "personal-life/internal/modules/job/domain"
 	jobPostgres "personal-life/internal/modules/job/repository/postgres"
+	jobService "personal-life/internal/modules/job/service"
 	jobUsecase "personal-life/internal/modules/job/usecase"
 	receiptHttp "personal-life/internal/modules/receipt/delivery/http"
 	receiptDomain "personal-life/internal/modules/receipt/domain"
 	receiptService "personal-life/internal/modules/receipt/service"
 	"personal-life/internal/shared/casbin"
+	sharedMail "personal-life/internal/shared/mail"
 	"personal-life/internal/shared/middleware"
 
 	"github.com/gin-gonic/gin"
@@ -148,6 +153,11 @@ func main() {
 	minioSvc, err := minio.NewMinioService()
 	if err != nil {
 		log.Printf("⚠️ MinIO initialization failed: %v", err)
+	}
+
+	mailSvc, mailErr := sharedMail.NewFromEnv()
+	if mailErr != nil {
+		log.Printf("Email notifications disabled: %v", mailErr)
 	}
 
 	enforcer, err := casbin.SetupCasbin(db.DB, "config/casbin_model.conf")
@@ -238,7 +248,7 @@ func main() {
 
 	// Init Transaction Module
 	tRepo := transactionPostgres.NewTransactionRepository(db.DB)
-	tUsecase := transactionUsecase.NewTransactionUsecase(tRepo, cRepo, gmRepo, accRepo, minioSvc)
+	tUsecase := transactionUsecase.NewTransactionUsecase(tRepo, cRepo, gmRepo, accRepo, uRepo, minioSvc, mailSvc)
 	transactionHttp.NewTransactionHandler(apiV1, tUsecase)
 
 	// Init Budget Module
@@ -253,7 +263,7 @@ func main() {
 
 	// Init Group Invitation Module
 	giRepo := groupInvitationPostgres.NewGroupInvitationRepository(db.DB)
-	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo, gmRepo, groupEnforcer)
+	giUsecase := groupInvitationUsecase.NewGroupInvitationUsecase(giRepo, gmRepo, gRepo, uRepo, groupEnforcer, mailSvc)
 	groupInvitationHttp.NewGroupInvitationHandler(apiV1, giUsecase)
 
 	// Init Card Module
@@ -280,6 +290,9 @@ func main() {
 	jobRepo := jobPostgres.NewJobRepository(db.DB)
 	jobUC := jobUsecase.NewJobUsecase(jobRepo)
 	jobHttp.NewJobHandler(apiV1, jobUC)
+	schedulerCtx, cancelScheduler := context.WithCancel(context.Background())
+	defer cancelScheduler()
+	go jobService.NewAlertScheduler(jobRepo, mailSvc).Start(schedulerCtx)
 
 	// Init receipt extraction module (Gemini)
 	receiptExtractor, receiptErr := receiptService.NewGeminiExtractor(context.Background(), os.Getenv("GEMINI_API_KEY"), os.Getenv("GEMINI_MODEL"))
@@ -294,5 +307,27 @@ func main() {
 		})
 	})
 
-	r.Run(":8080")
+	server := &http.Server{
+		Addr:    ":8080",
+		Handler: r,
+	}
+
+	go func() {
+		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Printf("HTTP server error: %v", err)
+		}
+	}()
+
+	stopCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	<-stopCtx.Done()
+
+	log.Println("Shutting down server...")
+	cancelScheduler()
+
+	shutdownCtx, cancelShutdown := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancelShutdown()
+	if err := server.Shutdown(shutdownCtx); err != nil {
+		log.Printf("Server shutdown error: %v", err)
+	}
 }

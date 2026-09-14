@@ -107,12 +107,15 @@ func (u *jobUsecase) Update(ctx context.Context, id uuid.UUID, req *domain.Updat
 	}
 	if req.StartTime != nil {
 		j.StartTime = *req.StartTime
+		j.AlertSentAt = nil
 	}
 	if req.EndTime != nil {
 		j.EndTime = *req.EndTime
+		j.AlertSentAt = nil
 	}
 	if req.AlertEnable != nil {
 		j.AlertEnable = *req.AlertEnable
+		j.AlertSentAt = nil
 	}
 	if req.AlertBeforeMinutes != nil {
 		j.AlertBeforeMinutes = req.AlertBeforeMinutes

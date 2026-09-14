@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
+  <h1>Job ending soon</h1>
+  <p>Hello {{.UserName}},</p>
+  <p>Your job <strong>{{.JobName}}</strong> is ending soon.</p>
+  <table cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
+    <tr><td><strong>Code</strong></td><td>{{.JobCode}}</td></tr>
+    <tr><td><strong>End time</strong></td><td>{{.EndTime}}</td></tr>
+    <tr><td><strong>Time left</strong></td><td>{{.MinutesLeft}} minutes</td></tr>
+    <tr><td><strong>Priority</strong></td><td>{{.Priority}}</td></tr>
+    <tr><td><strong>Status</strong></td><td>{{.Status}}</td></tr>
+  </table>
+</body>
+</html>

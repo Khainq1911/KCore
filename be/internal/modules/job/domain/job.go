@@ -83,6 +83,8 @@ type Repository interface {
 	Update(context.Context, *models.Job, uuid.UUID) error
 	Delete(context.Context, uuid.UUID, uuid.UUID) error
 	Import(context.Context, []models.Job, uuid.UUID) error
+	GetDueAlerts(context.Context, time.Time, time.Time) ([]models.Job, error)
+	MarkAlertSent(context.Context, uuid.UUID, time.Time) error
 }
 
 type Usecase interface {
