@@ -16,6 +16,7 @@ import {
   Bell,
   Settings,
   ShieldCheck,
+  BookOpen,
 } from "lucide-react";
 
 export interface MenuItem {
@@ -64,7 +65,7 @@ export const navSections: NavSection[] = [
         permission: "category:view_all",
       },
       {
-        name: "Ngân sách nhóm",
+        name: "Ngân sách",
         path: "/budget",
         icon: Wallet,
         permission: "budget:view_all",
@@ -137,6 +138,11 @@ export const navSections: NavSection[] = [
   {
     title: "HỆ THỐNG",
     items: [
+      {
+        name: "Hướng dẫn sử dụng",
+        path: "/instructions",
+        icon: BookOpen,
+      },
       {
         name: "Quản lý truy cập",
         path: "/access-management",
