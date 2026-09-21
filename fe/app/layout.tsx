@@ -6,6 +6,7 @@ import QueryProvider from "@/components/provider/QueryProvider";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ConfigProvider, App } from "antd";
 import { antdTheme } from "@/lib/antd-theme";
+import { CursorFollower } from "@/components/common/CursorFollower";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -36,6 +37,7 @@ export default function RootLayout({
         <AntdRegistry>
           <ConfigProvider theme={antdTheme}>
             <App>
+              <CursorFollower />
               <QueryProvider>
                 <AuthProvider>{children}</AuthProvider>
               </QueryProvider>

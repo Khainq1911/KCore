@@ -1415,5 +1415,22 @@ export const apiService = {
     const res = await fetch(`${BASE_URL}/jobs/import`, { method: 'POST', headers: { Authorization: `Bearer ${authToken}` }, body });
     if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Import công việc thất bại'); }
     return res.json();
+  },
+
+  getDashboard: async (authToken: string, params: { date_from?: string; date_to?: string; recent_limit?: number; upcoming_limit?: number } = {}): Promise<any> => {
+    const query = new URLSearchParams();
+    if (params.date_from) query.set('date_from', params.date_from);
+    if (params.date_to) query.set('date_to', params.date_to);
+    if (params.recent_limit !== undefined) query.set('recent_limit', String(params.recent_limit));
+    if (params.upcoming_limit !== undefined) query.set('upcoming_limit', String(params.upcoming_limit));
+    const suffix = query.toString() ? `?${query.toString()}` : '';
+    const res = await fetch(`${BASE_URL}/dashboard${suffix}`, {
+      headers: { Authorization: `Bearer ${authToken}` },
+    });
+    if (!res.ok) {
+      const error = await res.json().catch(() => ({}));
+      throw new Error(error.message || error.error || 'Failed to fetch dashboard');
+    }
+    return res.json();
   }
 };
