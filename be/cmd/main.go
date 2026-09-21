@@ -86,6 +86,10 @@ import (
 	uploadDomain "personal-life/internal/modules/upload/domain"
 	"personal-life/internal/shared/minio"
 
+	dashboardHttp "personal-life/internal/modules/dashboard/delivery/http"
+	dashboardDomain "personal-life/internal/modules/dashboard/domain"
+	dashboardPostgres "personal-life/internal/modules/dashboard/repository/postgres"
+	dashboardUsecase "personal-life/internal/modules/dashboard/usecase"
 	documentHttp "personal-life/internal/modules/document/delivery/http"
 	documentDomain "personal-life/internal/modules/document/domain"
 	documentPostgres "personal-life/internal/modules/document/repository/postgres"
@@ -148,6 +152,7 @@ func main() {
 	allPermissions = append(allPermissions, uploadDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, documentDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, jobDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, dashboardDomain.ModulePermissions...)
 
 	// Init MinIO Service
 	minioSvc, err := minio.NewMinioService()
@@ -293,6 +298,11 @@ func main() {
 	schedulerCtx, cancelScheduler := context.WithCancel(context.Background())
 	defer cancelScheduler()
 	go jobService.NewAlertScheduler(jobRepo, mailSvc).Start(schedulerCtx)
+
+	// Init Dashboard module
+	dashboardRepo := dashboardPostgres.NewDashboardRepository(db.DB)
+	dashboardUC := dashboardUsecase.NewDashboardUsecase(dashboardRepo)
+	dashboardHttp.NewDashboardHandler(apiV1, dashboardUC)
 
 	// Init receipt extraction module (Gemini)
 	receiptExtractor, receiptErr := receiptService.NewGeminiExtractor(context.Background(), os.Getenv("GEMINI_API_KEY"), os.Getenv("GEMINI_MODEL"))

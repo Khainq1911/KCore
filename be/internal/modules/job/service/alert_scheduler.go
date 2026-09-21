@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	alertInterval = 5 * time.Minute
+	alertInterval = 30 * time.Second
 	alertWindow   = 15 * time.Minute
 )
 
@@ -23,19 +23,21 @@ func NewAlertScheduler(repo jobDomain.Repository, mailService *mail.Service) *Al
 	return &AlertScheduler{repo: repo, mailService: mailService}
 }
 
-// Start runs the job alert check every five minutes until ctx is cancelled.
+// Start runs the job alert check every 30 seconds until ctx is cancelled.
 func (s *AlertScheduler) Start(ctx context.Context) {
 	if s.mailService == nil {
-		log.Println("Job alert scheduler disabled: email service is not configured")
+		log.Println("[job-alert] scheduler disabled: email service is not configured")
 		return
 	}
 
+	log.Println("[job-alert] scheduler started; checking every 30 seconds")
 	ticker := time.NewTicker(alertInterval)
 	defer ticker.Stop()
 
 	for {
 		select {
 		case <-ctx.Done():
+			log.Println("[job-alert] scheduler stopped")
 			return
 		case now := <-ticker.C:
 			s.RunOnce(ctx, now)
@@ -50,13 +52,14 @@ func (s *AlertScheduler) RunOnce(ctx context.Context, now time.Time) {
 
 	jobs, err := s.repo.GetDueAlerts(ctx, now, now.Add(alertWindow))
 	if err != nil {
-		log.Printf("failed to load due job alerts: %v", err)
+		log.Printf("[job-alert] failed to load due jobs: %v", err)
 		return
 	}
+	log.Printf("[job-alert] checked at %s; due jobs: %d", now.Format(time.RFC3339), len(jobs))
 
 	for _, job := range jobs {
 		if job.Creator.Email == "" {
-			log.Printf("job alert skipped for job %s: creator email is empty", job.ID)
+			log.Printf("[job-alert] skipped job %s: creator email is empty", job.ID)
 			continue
 		}
 
@@ -75,12 +78,13 @@ func (s *AlertScheduler) RunOnce(ctx context.Context, now time.Time) {
 			},
 		})
 		if err != nil {
-			log.Printf("failed to send job alert for %s to %s: %v", job.ID, job.Creator.Email, err)
+			log.Printf("[job-alert] failed to send job %s to %s: %v", job.ID, job.Creator.Email, err)
 			continue
 		}
+		log.Printf("[job-alert] email sent for job %s to %s", job.ID, job.Creator.Email)
 
 		if err := s.repo.MarkAlertSent(ctx, job.ID, now); err != nil {
-			log.Printf("failed to mark job alert as sent for %s: %v", job.ID, err)
+			log.Printf("[job-alert] failed to mark job %s as sent: %v", job.ID, err)
 		}
 	}
 }

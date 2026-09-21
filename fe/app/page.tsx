@@ -1,93 +1,115 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/components/provider/AuthProvider";
-import { apiService } from "@/lib/api";
+import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
+import { ArrowRightOutlined, CalendarOutlined, CheckCircleFilled, CheckOutlined, ClockCircleOutlined, LockOutlined, PlayCircleFilled, RiseOutlined, SafetyCertificateOutlined, WalletOutlined } from "@ant-design/icons";
+import { Alert, Button, Card, Col, Divider, Form, Input, Modal, Progress, Row, Space, Tag, Typography, message } from "antd";
+import { useAuth } from "@/components/provider/AuthProvider";
+import { apiService } from "@/lib/api";
 
-const tasks = ["Cập nhật các khoản chi trong ngày", "Họp nhóm — 11:30", "Tập trung hoàn thành báo cáo tuần"];
-const news = ["AI đang thay đổi cách mỗi người tổ chức công việc hằng ngày.", "Những xu hướng công nghệ đáng chú ý trong tuần này.", "Công cụ số giúp quản lý cuộc sống gọn gàng hơn."];
+const tasks = [
+  { title: "Cập nhật các khoản chi trong ngày", meta: "Xong", done: true },
+  { title: "Họp đồng bộ nhóm", meta: "11:30", done: false },
+  { title: "Hoàn thành báo cáo tuần", meta: "Tiếp theo", done: false },
+];
+const news = [
+  { eyebrow: "AI / 4 PHÚT", title: "AI đang thay đổi cách mỗi người tổ chức công việc hằng ngày.", color: "#dff3e7" },
+  { eyebrow: "CÔNG NGHỆ / MỚI NHẤT", title: "Những xu hướng công nghệ đáng chú ý trong tuần này.", color: "#e5edff" },
+  { eyebrow: "LỐI SỐNG SỐ", title: "Công cụ số giúp quản lý cuộc sống gọn gàng hơn.", color: "#fff0df" },
+];
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function Home() {
-  const [active, setActive] = useState(0);
-  const [notice, setNotice] = useState(false);
+  const [activeNews, setActiveNews] = useState(0);
   const [authMode, setAuthMode] = useState<"login" | "signup" | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [pointerPosition, setPointerPosition] = useState({ x: 50, y: 50 });
+  const [pointerActive, setPointerActive] = useState(false);
+  const [messageApi, contextHolder] = message.useMessage();
+  const [form] = Form.useForm();
   const { login } = useAuth();
   const router = useRouter();
-
+  const pointerX = useSpring(useMotionValue(0), { stiffness: 110, damping: 20, mass: 0.55 });
+  const pointerY = useSpring(useMotionValue(0), { stiffness: 110, damping: 20, mass: 0.55 });
   const loginMutation = useMutation({
-    mutationFn: () => apiService.login(email, password),
-    onSuccess: (res) => {
-      login(res.data.token);
-      router.push("/dashboard");
-    },
+    mutationFn: (values: { email: string; password: string }) => apiService.login(values.email, values.password),
+    onSuccess: (res) => { login(res.data.token); router.push("/dashboard"); },
   });
 
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (authMode === "login") {
-      loginMutation.mutate();
-    } else {
-      setAuthMode(null);
-      setNotice(true);
-    }
-  };
-
   useEffect(() => {
-    const cycle = window.setInterval(() => setActive((n) => (n + 1) % news.length), 4400);
-    return () => window.clearInterval(cycle);
+    const timer = window.setInterval(() => setActiveNews((current) => (current + 1) % news.length), 5000);
+    return () => window.clearInterval(timer);
   }, []);
 
-  const track = (event: React.MouseEvent<HTMLElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-    event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+  const openAuth = (mode: "login" | "signup") => { form.resetFields(); loginMutation.reset(); setAuthMode(mode); };
+  const submitAuth = (values: { email: string; password: string; name?: string }) => {
+    if (authMode === "login") { loginMutation.mutate(values); return; }
+    setAuthMode(null); messageApi.success("Không gian của bạn đã sẵn sàng. Hãy đăng nhập để bắt đầu.");
   };
+  const updatePointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    pointerX.set(x * 2 - 1);
+    pointerY.set(y * 2 - 1);
+    setPointerPosition({ x: x * 100, y: y * 100 });
+    setPointerActive(true);
+  };
+  const resetPointer = () => { pointerX.set(0); pointerY.set(0); setPointerPosition({ x: 50, y: 50 }); setPointerActive(false); };
 
   return (
-    <main className="khaios" onMouseMove={track}>
-      <div className="aurora aurora-one" /><div className="aurora aurora-two" /><div className="grain" />
-      <div className="particles" aria-hidden="true">{Array.from({ length: 25 }, (_, i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}</div>
-      <nav>
-        <div className="brand"><span className="brand-mark">K</span>Digital Life<span className="dot">.</span></div>
-        <div className="auth-actions"><button type="button" className="login-link" aria-haspopup="dialog" onClick={() => setAuthMode("login")}>Đăng nhập</button><button type="button" className="signup-link" aria-haspopup="dialog" onClick={() => setAuthMode("signup")}>Dùng miễn phí <span>↗</span></button></div>
-      </nav>
+    <main className="home-page">
+      {contextHolder}<div className="home-glow home-glow-one" /><div className="home-glow home-glow-two" />
+      <motion.nav className="home-nav" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, ease }}>
+        <a className="home-brand" href="#top"><span>K</span> Digital Life<i>.</i></a>
+        <Space size="middle"><Button type="text" onClick={() => openAuth("login")}>Đăng nhập</Button><Button type="primary" shape="round" onClick={() => openAuth("signup")}>Dùng miễn phí <ArrowRightOutlined /></Button></Space>
+      </motion.nav>
 
-      <section className="hero" id="top">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="live-dot" /> TRỢ LÝ CUỘC SỐNG CÁ NHÂN</div>
-          <h1>Làm chủ<br /><em>mỗi ngày của bạn.</em></h1>
-          <p>Quản lý tài chính, thời gian, công việc và lịch cá nhân trong một không gian đồng bộ, dễ theo dõi.</p>
-          <div className="hero-actions"><button className="primary" onClick={() => setNotice(true)}>Bắt đầu quản lý <span>↗</span></button><button className="play" onClick={() => setNotice(true)}><span>▶</span> Khám phá cách hoạt động</button></div>
-        </div>
+      <section className="home-hero" id="top">
+        <motion.div className="hero-copy-new" initial={{ opacity: 0, x: -28 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.1, ease }}>
+          <Tag color="green" icon={<SafetyCertificateOutlined />}>TRỢ LÝ CUỘC SỐNG CÁ NHÂN</Tag>
+          <Typography.Title>Chạm vào nhịp sống<br /><span>cân bằng hơn.</span></Typography.Title>
+          <Typography.Paragraph>Quản lý tài chính, thời gian, công việc và lịch cá nhân trong một không gian đồng bộ, dễ theo dõi.</Typography.Paragraph>
+          <Space size="middle" wrap><Button type="primary" size="large" shape="round" onClick={() => openAuth("signup")}>Bắt đầu quản lý <ArrowRightOutlined /></Button><Button type="text" size="large" icon={<PlayCircleFilled />} href="#overview">Khám phá cách hoạt động</Button></Space>
+          <div className="trust-row"><CheckCircleFilled /> Thiết kế cho những ngày bận rộn <span>•</span> Không cần thẻ tín dụng</div>
+        </motion.div>
 
-        <div className="scene" id="orbit">
-          <div className="scene-glow" /><div className="orb orb-a" /><div className="orb orb-b" />
-          <article className="float-card finance-card"><div className="card-top"><span className="muted">SỐ DƯ HIỆN TẠI</span><span className="trend">↗ 4,2%</span></div><strong>24.892<span>.000đ</span></strong><div className="chart"><svg viewBox="0 0 260 72" preserveAspectRatio="none"><path className="chart-fill" d="M0,63 C18,52 28,58 43,42 S70,51 86,36 S107,42 125,27 S145,38 161,21 S191,32 207,15 S237,19 260,4 L260,72 L0,72Z" /><path d="M0,63 C18,52 28,58 43,42 S70,51 86,36 S107,42 125,27 S145,38 161,21 S191,32 207,15 S237,19 260,4" /></svg></div><small>↑ 3.112.000đ trong tháng này</small></article>
-          <article className="float-card focus-card"><div className="focus-ring"><span>78<small>%</small></span></div><div><span className="muted">TẬP TRUNG HÔM NAY</span><b>6g 14p</b><small>Khung giờ làm việc sâu</small></div></article>
-          <article className="float-card calendar-card"><div className="calendar-head"><span>THỨ SÁU</span><b>08</b><i>THG 9</i></div><div><strong>Họp đồng bộ nhóm</strong><small>10:30 — Phòng họp 2</small><div className="attendees"><span>J</span><span>A</span><span>M</span><span>+2</span></div></div></article>
-          <article className="float-card pulse-card"><span className="pulse-icon">✦</span><div><span className="muted">TỔNG QUAN HÔM NAY</span><b>Mọi việc đang đúng tiến độ</b></div><i className="status" /></article>
-          <article className="life-hub"><div className="hub-header"><span className="hub-pulse" /> TRUNG TÂM HÔM NAY <b>⋮</b></div><div className="hub-grid"><div><span>NGÂN SÁCH THÁNG</span><strong>3.840.000đ <i>còn lại</i></strong><em><b style={{ width: "72%" }} /></em></div><div><span>THỜI GIAN TẬP TRUNG</span><strong>4g 18p <i>hôm nay</i></strong><em className="blue"><b style={{ width: "61%" }} /></em></div><div><span>CÔNG VIỆC</span><strong>8 <i>việc cần làm</i></strong><em className="peach"><b style={{ width: "48%" }} /></em></div><div><span>LỊCH TIẾP THEO</span><strong>10:30 <i>Họp nhóm</i></strong><em className="mint"><b style={{ width: "84%" }} /></em></div></div><div className="hub-footer"><span>Cân bằng ngày của bạn</span><b>78% đúng kế hoạch <i>↗</i></b></div></article>
-        </div>
+        <motion.div className="home-dashboard-preview" onPointerMove={updatePointer} onPointerLeave={resetPointer} initial={{ opacity: 0, scale: 0.92, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.25, ease }}>
+          <motion.div className="preview-sheen" animate={{ left: `${pointerPosition.x}%`, top: `${pointerPosition.y}%`, opacity: pointerActive ? 1 : 0 }} transition={{ type: "spring", stiffness: 85, damping: 22 }} />
+          <motion.div className="pointer-aura" animate={{ left: `${pointerPosition.x}%`, top: `${pointerPosition.y}%`, opacity: pointerActive ? 1 : 0 }} transition={{ type: "spring", stiffness: 120, damping: 24 }}><i /><i /></motion.div>
+          <motion.div className="preview-orbit" animate={{ rotate: 360 }} transition={{ duration: 32, repeat: Infinity, ease: "linear" }} />
+          <Card className="preview-main-card" variant="borderless">
+            <div className="preview-header"><span><i /> TRUNG TÂM HÔM NAY</span><span>09 THG 9 <ArrowRightOutlined /></span></div>
+            <Typography.Title level={3}>Một ngày rõ ràng<br /><span>bắt đầu từ đây.</span></Typography.Title>
+            <Row gutter={[12, 12]}>
+              <Col span={12}><div className="metric-box"><WalletOutlined /><small>NGÂN SÁCH THÁNG</small><strong>3.840.000đ</strong><Progress percent={72} showInfo={false} strokeColor="#16a34a" /></div></Col>
+              <Col span={12}><div className="metric-box"><ClockCircleOutlined /><small>TẬP TRUNG HÔM NAY</small><strong>4g 18p</strong><Progress percent={61} showInfo={false} strokeColor="#4f7cff" /></div></Col>
+              <Col span={12}><div className="metric-box"><CheckOutlined /><small>CÔNG VIỆC</small><strong>8 việc cần làm</strong><Progress percent={48} showInfo={false} strokeColor="#f59e0b" /></div></Col>
+              <Col span={12}><div className="metric-box"><CalendarOutlined /><small>LỊCH TIẾP THEO</small><strong>10:30</strong><Progress percent={84} showInfo={false} strokeColor="#0ea5a4" /></div></Col>
+            </Row>
+          </Card>
+          <motion.div className="floating-preview-card floating-balance" animate={{ y: [0, -7, 0] }} transition={{ duration: 5.6, repeat: Infinity, ease: [0.45, 0, 0.55, 1] }}><RiseOutlined /><span>SỐ DƯ HIỆN TẠI<strong>24.892.000đ</strong></span><b>+4,2%</b></motion.div>
+          <motion.div className="floating-preview-card floating-focus" animate={{ y: [0, 8, 0] }} transition={{ duration: 6.4, repeat: Infinity, ease: [0.45, 0, 0.55, 1], delay: 0.4 }}><span className="focus-number">78%</span><span>TẬP TRUNG HÔM NAY<strong>6g 14p</strong></span></motion.div>
+        </motion.div>
       </section>
 
-      <section className="lower-grid" id="flow">
-        <article className="glass task-panel"><div className="section-heading"><div><span className="eyebrow"><i /> HÔM NAY / CÔNG VIỆC</span><h2>Giữ vững nhịp độ</h2></div><button>Xem tất cả <span>→</span></button></div><div className="task-list">{tasks.map((task, i) => <button className="task" key={task} onClick={() => setNotice(true)}><span className={`check c${i}`}>{i === 0 ? "✓" : ""}</span><span>{task}</span><i>{i === 0 ? "XONG" : i === 1 ? "11:30" : "TIẾP THEO"}</i></button>)}</div><div className="progress-row"><div><span>Mục tiêu trong ngày</span><b>3 trên 5 đã hoàn thành</b></div><div className="progress"><i /></div></div></article>
-        <article className="glass timeline-panel"><div className="section-heading"><div><span className="eyebrow"><i /> LỊCH TRONG NGÀY</span><h2>Ngày của bạn đang diễn ra</h2></div><span className="now">HIỆN TẠI</span></div><div className="timeline"><div className="time-line" /><div className="timeline-event t1"><small>09:30</small><span>Rà soát buổi sáng</span></div><div className="timeline-event t2"><small>10:30</small><span>Họp đồng bộ nhóm</span></div><div className="timeline-event t3"><small>13:00</small><span>Làm việc tập trung</span></div></div></article>
+      <section className="home-overview" id="overview"><div className="section-kicker">HÔM NAY / TỔNG QUAN</div><Typography.Title level={2}>Mọi thứ quan trọng,<br /><span>ở đúng nơi bạn cần.</span></Typography.Title>
+        <Row gutter={[18, 18]} className="overview-grid">
+          <Col xs={24} md={12}><Card className="overview-card" variant="borderless" title={<><CheckCircleFilled /> Giữ vững nhịp độ</>} extra={<Button type="link" href="#tasks">Xem tất cả →</Button>}><div className="overview-task-list">{tasks.map((task) => <div className="overview-task-item" key={task.title}><span className={`task-dot ${task.done ? "done" : ""}`}>{task.done && <CheckOutlined />}</span><span className={task.done ? "task-complete" : ""}>{task.title}</span><Tag>{task.meta}</Tag></div>)}</div><Progress percent={60} strokeColor="#16a34a" format={() => "3 trên 5 đã hoàn thành"} /></Card></Col>
+          <Col xs={24} md={12}><Card className="overview-card timeline-card" variant="borderless" title={<><CalendarOutlined /> Ngày của bạn đang diễn ra</>} extra={<Tag color="green">HIỆN TẠI</Tag>}><div className="timeline-new"><div><small>09:30</small><span>Rà soát buổi sáng</span></div><div className="active"><small>10:30</small><span>Họp đồng bộ nhóm</span></div><div><small>13:00</small><span>Làm việc tập trung</span></div></div></Card></Col>
+        </Row>
       </section>
 
-      <section className="signals" id="signals"><div className="signal-title"><span className="eyebrow"><i /> CẬP NHẬT CÔNG NGHỆ</span><h2>Đáng để bạn theo dõi.</h2></div><div className="news-window"><div className="news-track" style={{ transform: `translateX(-${active * 33.333}%)` }}>{news.map((item, i) => <article key={item} className="news-card"><span className="news-number">0{i + 1}</span><div className={`news-art art-${i}`}><span>{i === 0 ? "✦" : i === 1 ? "◒" : "○"}</span></div><div><small>{i === 0 ? "AI / 4 PHÚT" : i === 1 ? "CÔNG NGHỆ / MỚI NHẤT" : "LỐI SỐNG SỐ"}</small><h3>{item}</h3><a href="#top">Đọc thêm <b>→</b></a></div></article>)}</div></div><div className="signal-footer"><div className="ticker"><span>● MỚI</span> AI <b>Cập nhật hằng ngày</b> <i>Xu hướng</i> <em>—</em> CÔNG NGHỆ <b>Được chọn lọc</b> <i>Hữu ích</i></div><div className="pager"><button onClick={() => setActive((active + 2) % 3)}>←</button><span>0{active + 1} / 03</span><button onClick={() => setActive((active + 1) % 3)}>→</button></div></div></section>
-      {notice && <button className="toast" onClick={() => setNotice(false)}><span>✦</span><div><b>Sẵn sàng bắt đầu</b><small>Không gian quản lý cá nhân của bạn đã sẵn sàng.</small></div><i>×</i></button>}
-      {authMode && <div className="modal-backdrop" role="presentation" onMouseDown={() => setAuthMode(null)}><section className="auth-modal" role="dialog" aria-modal="true" aria-label={authMode === "login" ? "Đăng nhập KhaiOS" : "Tạo tài khoản KhaiOS"} onMouseDown={(event) => event.stopPropagation()}>
-        <button className="modal-close" onClick={() => setAuthMode(null)} aria-label="Đóng">×</button><div className="modal-orb" /><div className="modal-brand"><span className="brand-mark">K</span> KhaiOS<span className="dot">.</span></div>
-        <div className="modal-heading"><span className="eyebrow"><i /> {authMode === "login" ? "CHÀO MỪNG TRỞ LẠI" : "BẮT ĐẦU HÀNH TRÌNH"}</span><h2>{authMode === "login" ? <>Cuộc sống của bạn,<br /><em>đúng nhịp.</em></> : <>Quản lý cuộc sống<br /><em>nhẹ nhàng hơn.</em></>}</h2><p>{authMode === "login" ? "Đăng nhập để tiếp tục những gì bạn đang thực hiện." : "Bắt đầu với góc nhìn rõ ràng hơn về thời gian, tài chính và công việc."}</p></div>
-        <form onSubmit={handleAuthSubmit}><button className="google-button" type="button"><b>G</b> Tiếp tục với Google</button><div className="form-divider"><span>hoặc tiếp tục bằng email</span></div>{loginMutation.isError && <div className="auth-error" style={{ color: '#ef4444', fontSize: '0.875rem', marginBottom: '1rem', textAlign: 'center' }}>{loginMutation.error?.message || "Có lỗi xảy ra trong quá trình đăng nhập"}</div>}{authMode === "signup" && <label>Họ và tên<input required autoComplete="name" /></label>}<label>Địa chỉ email<input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label><label>Mật khẩu<div className="password-field"><input required type={showPassword ? "text" : "password"} autoComplete={authMode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Ẩn" : "Hiện"}</button></div></label>{authMode === "login" ? <a className="forgot" href="#top">Quên mật khẩu?</a> : <p className="terms">Khi tạo tài khoản, bạn đồng ý với <a href="#top">Điều khoản</a> và <a href="#top">Chính sách bảo mật</a>.</p>}<button className="auth-submit" type="submit" disabled={loginMutation.isPending}>{authMode === "login" ? (loginMutation.isPending ? "Đang xử lý..." : "Vào KhaiOS") : "Tạo không gian của bạn"}<span>→</span></button></form><p className="switch-auth">{authMode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}<button onClick={() => { setAuthMode(authMode === "login" ? "signup" : "login"); loginMutation.reset(); }}>{authMode === "login" ? " Dùng miễn phí" : " Đăng nhập"}</button></p>
-      </section></div>}
+      <section className="home-news"><div><div className="section-kicker">CẬP NHẬT CÔNG NGHỆ</div><Typography.Title level={2}>Đáng để bạn<br /><span>theo dõi.</span></Typography.Title></div><div className="news-slider"><AnimatePresence mode="wait"><motion.div key={activeNews} className="news-slide" initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.35 }}><div className="news-art" style={{ background: news[activeNews].color }}><span>{activeNews === 0 ? "✦" : activeNews === 1 ? "◒" : "○"}</span></div><div><div className="section-kicker">{news[activeNews].eyebrow}</div><Typography.Title level={3}>{news[activeNews].title}</Typography.Title><Button type="link" href="#top">Đọc thêm <ArrowRightOutlined /></Button></div></motion.div></AnimatePresence><div className="news-controls"><Button type="text" onClick={() => setActiveNews((activeNews + news.length - 1) % news.length)}>←</Button><span>0{activeNews + 1} / 03</span><Button type="text" onClick={() => setActiveNews((activeNews + 1) % news.length)}>→</Button></div></div></section>
+      <footer className="home-footer"><a className="home-brand" href="#top"><span>K</span> Digital Life<i>.</i></a><span>Không gian rõ ràng hơn cho một ngày tốt hơn.</span></footer>
+
+      <Modal open={authMode !== null} onCancel={() => setAuthMode(null)} footer={null} centered destroyOnHidden className="auth-modal-new" title={null}>
+        <div className="auth-modal-heading"><div className="home-brand"><span>K</span> Digital Life<i>.</i></div><div className="section-kicker">{authMode === "login" ? "CHÀO MỪNG TRỞ LẠI" : "BẮT ĐẦU HÀNH TRÌNH"}</div><Typography.Title level={2}>{authMode === "login" ? "Tiếp tục nhịp sống của bạn." : "Quản lý cuộc sống nhẹ nhàng hơn."}</Typography.Title><Typography.Paragraph>{authMode === "login" ? "Đăng nhập để tiếp tục những gì bạn đang thực hiện." : "Bắt đầu với góc nhìn rõ ràng hơn về thời gian, tài chính và công việc."}</Typography.Paragraph></div>
+        {loginMutation.isError && <Alert type="error" showIcon message={loginMutation.error?.message || "Có lỗi xảy ra trong quá trình đăng nhập"} className="mb-4" />}
+        <Form form={form} layout="vertical" onFinish={submitAuth} requiredMark={false}>{authMode === "signup" && <Form.Item name="name" label="Họ và tên" rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}><Input size="large" placeholder="Nguyễn Văn A" /></Form.Item>}<Form.Item name="email" label="Địa chỉ email" rules={[{ required: true, type: "email", message: "Vui lòng nhập email hợp lệ" }]}><Input size="large" prefix={<SafetyCertificateOutlined />} placeholder="ban@example.com" /></Form.Item><Form.Item name="password" label="Mật khẩu" rules={[{ required: true, min: 6, message: "Mật khẩu tối thiểu 6 ký tự" }]}><Input.Password size="large" prefix={<LockOutlined />} placeholder="••••••••" /></Form.Item><Button type="primary" htmlType="submit" size="large" block shape="round" loading={loginMutation.isPending}>{authMode === "login" ? "Vào không gian của tôi" : "Tạo không gian của bạn"} <ArrowRightOutlined /></Button></Form>
+        <Divider plain>{authMode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}</Divider><Button type="link" block onClick={() => openAuth(authMode === "login" ? "signup" : "login")}>{authMode === "login" ? "Dùng miễn phí" : "Đăng nhập"}</Button>
+      </Modal>
     </main>
   );
 }

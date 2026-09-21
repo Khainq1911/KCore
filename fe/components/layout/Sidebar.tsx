@@ -101,7 +101,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
           <button
             type="button"
             onClick={() => toggleExpand(item.name)}
-            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 group select-none active:scale-[0.98] cursor-pointer hover:!bg-[#F0FDF4] ${
+            className={`hover-lift w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 group select-none active:scale-[0.98] cursor-pointer hover:!bg-[#F0FDF4] ${
               active
                 ? '!text-[#16A34A] font-semibold'
                 : '!text-slate-900 hover:!text-[#16A34A] font-medium'
