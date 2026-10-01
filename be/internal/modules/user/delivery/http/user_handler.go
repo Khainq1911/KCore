@@ -20,6 +20,7 @@ func NewUserHandler(r *gin.RouterGroup, us domain.UserUsecase) {
 	}
 
 	r.GET("/users/me", handler.GetMe)
+	r.POST("/users/me/password", handler.ChangePassword)
 	r.GET("/users", handler.GetAll)
 	r.GET("/users/:id", handler.GetByID)
 	r.GET("/users/:id/roles", handler.GetUserRoles)
@@ -49,6 +50,41 @@ func (h *UserHandler) GetMe(c *gin.Context) {
 	}
 
 	response.Success(c, http.StatusOK, "Successfully fetched me", res)
+}
+
+func (h *UserHandler) ChangePassword(c *gin.Context) {
+	userIDStr, exists := c.Get("user_id")
+	if !exists {
+		c.Error(errors.ErrUnauthorized(nil))
+		return
+	}
+
+	id, err := uuid.Parse(userIDStr.(string))
+	if err != nil {
+		c.Error(errors.ErrUnauthorized(err))
+		return
+	}
+
+	var req domain.ChangePasswordRequestDTO
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(errors.ErrBadRequest(err))
+		return
+	}
+
+	if err := h.UserUsecase.ChangePassword(c.Request.Context(), id, &req); err != nil {
+		if err.Error() == "current password is incorrect" {
+			c.Error(errors.New(http.StatusUnauthorized, err.Error(), err))
+			return
+		}
+		if err.Error() == "new password must be at least 6 characters" || err.Error() == "new password must be different from current password" {
+			c.Error(errors.ErrBadRequest(err))
+			return
+		}
+		c.Error(errors.ErrInternalServerError(err))
+		return
+	}
+
+	response.Success(c, http.StatusOK, "Password changed successfully", nil)
 }
 
 func (h *UserHandler) GetAll(c *gin.Context) {

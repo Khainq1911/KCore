@@ -31,6 +31,23 @@ export const apiService = {
     return res.json();
   },
 
+  changePassword: async (authToken: string, data: { current_password: string; new_password: string }): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/users/me/password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`,
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || errorData.message || 'Không thể đổi mật khẩu');
+    }
+    return res.json();
+  },
+
   getAllPermissions: async (authToken: string, page: number = 1, limit: number = 10, search: string = '', status: string = ''): Promise<any> => {
     const searchParams = new URLSearchParams({
       page: page.toString(),
@@ -1356,6 +1373,30 @@ export const apiService = {
   deleteDocument: async (authToken: string, id: string): Promise<any> => {
     const res = await fetch(`${BASE_URL}/documents/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${authToken}` } });
     if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to delete document'); }
+    return res.json();
+  },
+
+  getComments: async (authToken: string, page = 1, limit = 10): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/comments?page=${page}&limit=${limit}`, { headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to fetch comments'); }
+    return res.json();
+  },
+
+  createComment: async (authToken: string, data: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/comments`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` }, body: JSON.stringify(data) });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to create comment'); }
+    return res.json();
+  },
+
+  updateComment: async (authToken: string, id: string, data: any): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/comments/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` }, body: JSON.stringify(data) });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to update comment'); }
+    return res.json();
+  },
+
+  deleteComment: async (authToken: string, id: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/comments/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${authToken}` } });
+    if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.message || error.error || 'Failed to delete comment'); }
     return res.json();
   },
 

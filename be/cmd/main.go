@@ -86,6 +86,10 @@ import (
 	uploadDomain "personal-life/internal/modules/upload/domain"
 	"personal-life/internal/shared/minio"
 
+	commentHttp "personal-life/internal/modules/comment/delivery/http"
+	commentDomain "personal-life/internal/modules/comment/domain"
+	commentPostgres "personal-life/internal/modules/comment/repository/postgres"
+	commentUsecase "personal-life/internal/modules/comment/usecase"
 	dashboardHttp "personal-life/internal/modules/dashboard/delivery/http"
 	dashboardDomain "personal-life/internal/modules/dashboard/domain"
 	dashboardPostgres "personal-life/internal/modules/dashboard/repository/postgres"
@@ -151,6 +155,7 @@ func main() {
 	allPermissions = append(allPermissions, goalDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, uploadDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, documentDomain.ModulePermissions...)
+	allPermissions = append(allPermissions, commentDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, jobDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, dashboardDomain.ModulePermissions...)
 
@@ -290,6 +295,9 @@ func main() {
 	documentRepo := documentPostgres.NewDocumentRepository(db.DB)
 	documentUC := documentUsecase.NewDocumentUsecase(documentRepo)
 	documentHttp.NewDocumentHandler(apiV1, documentUC)
+	commentRepo := commentPostgres.NewCommentRepository(db.DB)
+	commentUC := commentUsecase.NewCommentUsecase(commentRepo)
+	commentHttp.NewCommentHandler(apiV1, commentUC)
 
 	// Init Job module
 	jobRepo := jobPostgres.NewJobRepository(db.DB)

@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	alertInterval = 30 * time.Second
+	alertInterval = 30 * time.Minute
 	alertWindow   = 15 * time.Minute
 )
 
