@@ -24,6 +24,11 @@ type UpdateUserRequestDTO struct {
 	Status   string `json:"status"`
 }
 
+type ChangePasswordRequestDTO struct {
+	CurrentPassword string `json:"current_password" binding:"required"`
+	NewPassword     string `json:"new_password" binding:"required"`
+}
+
 type AssignUserRolesRequestDTO struct {
 	RoleIDs []uuid.UUID `json:"role_ids" binding:"required"`
 }
@@ -90,6 +95,7 @@ type UserUsecase interface {
 	CreateUser(ctx context.Context, req *CreateUserRequestDTO) (*UserResponseDTO, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (*UserResponseDTO, error)
 	GetMe(ctx context.Context, id uuid.UUID) (*GetMeResponseDTO, error)
+	ChangePassword(ctx context.Context, id uuid.UUID, req *ChangePasswordRequestDTO) error
 	GetAllUsers(ctx context.Context, query *GetUsersQueryDTO) (*PaginatedUserResponseDTO, error)
 	UpdateUser(ctx context.Context, id uuid.UUID, req *UpdateUserRequestDTO) (*UserResponseDTO, error)
 	DeleteUser(ctx context.Context, id uuid.UUID) error

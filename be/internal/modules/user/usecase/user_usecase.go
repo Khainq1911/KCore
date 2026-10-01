@@ -91,6 +91,30 @@ func (u *userUsecase) GetMe(ctx context.Context, id uuid.UUID) (*domain.GetMeRes
 	}, nil
 }
 
+func (u *userUsecase) ChangePassword(ctx context.Context, id uuid.UUID, req *domain.ChangePasswordRequestDTO) error {
+	if len(req.NewPassword) < 6 {
+		return errors.New("new password must be at least 6 characters")
+	}
+	if req.CurrentPassword == req.NewPassword {
+		return errors.New("new password must be different from current password")
+	}
+
+	user, err := u.userRepo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.CurrentPassword)); err != nil {
+		return errors.New("current password is incorrect")
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return errors.New("failed to hash password")
+	}
+	user.Password = string(hashedPassword)
+	return u.userRepo.Update(ctx, user)
+}
+
 func (u *userUsecase) GetAllUsers(ctx context.Context, query *domain.GetUsersQueryDTO) (*domain.PaginatedUserResponseDTO, error) {
 	if query.Page < 1 {
 		query.Page = 1

@@ -17,6 +17,7 @@ import {
   Settings,
   ShieldCheck,
   BookOpen,
+  MessageCircle,
 } from "lucide-react";
 
 export interface MenuItem {
@@ -174,6 +175,12 @@ export const navSections: NavSection[] = [
         path: "/document-types",
         icon: FileText,
         permission: "document_type:view_all",
+      },
+      {
+        name: "Nhận xét của tôi",
+        path: "/comments",
+        icon: MessageCircle,
+        permission: "comment:view_all",
       },
       {
         name: "Cài đặt",

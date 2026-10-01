@@ -7,6 +7,7 @@ import (
 )
 
 var TransactionReceiptDocumentTypeID = uuid.MustParse("00000000-0000-0000-0000-000000000001")
+var CommentImageDocumentTypeID = uuid.MustParse("00000000-0000-0000-0000-000000000002")
 
 type DocumentType struct {
 	ID          uuid.UUID `gorm:"type:uuid;primaryKey"`
