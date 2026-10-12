@@ -66,7 +66,7 @@ func (h *GroupInvitationHandler) GetMyInvitations(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 		return
 	}
-	
+
 	var userIDStr string
 	if _, ok := userIDVal.(uuid.UUID); ok {
 		userIDStr = userIDVal.(uuid.UUID).String()

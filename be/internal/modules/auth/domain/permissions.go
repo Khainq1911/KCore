@@ -2,5 +2,4 @@ package domain
 
 import "personal-life/internal/models"
 
-var ModulePermissions = []models.Permission{
-}
+var ModulePermissions = []models.Permission{}

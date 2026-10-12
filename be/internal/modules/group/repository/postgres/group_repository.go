@@ -107,4 +107,3 @@ func (r *groupRepository) DepositFunds(ctx context.Context, group *models.Group,
 		return nil
 	})
 }
-

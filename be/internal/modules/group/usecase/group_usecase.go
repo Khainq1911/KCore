@@ -5,9 +5,9 @@ import (
 	"errors"
 	"personal-life/internal/models"
 	accountDomain "personal-life/internal/modules/account/domain"
-	groupMemberDomain "personal-life/internal/modules/group_member/domain"
 	"personal-life/internal/modules/group/domain"
 	"personal-life/internal/modules/group/mapper"
+	groupMemberDomain "personal-life/internal/modules/group_member/domain"
 	"time"
 
 	"github.com/casbin/casbin/v3"
@@ -176,4 +176,3 @@ func (u *groupUsecase) Deposit(ctx context.Context, groupID uuid.UUID, req *doma
 		Note:            req.Note,
 	}, nil
 }
-

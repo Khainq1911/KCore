@@ -6,11 +6,11 @@ import (
 
 	"personal-life/internal/models"
 
+	"github.com/casbin/casbin/v3"
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
-	"github.com/casbin/casbin/v3"
-	"github.com/google/uuid"
 )
 
 func SeedData(db *gorm.DB) {
@@ -111,7 +111,7 @@ func SeedPermissions(db *gorm.DB, enforcer *casbin.Enforcer, permissions []model
 		log.Printf("❌ Failed to seed permissions: %v\n", err)
 		return
 	}
-	
+
 	// Fetch all permissions to get their IDs
 	var permsFromDB []models.Permission
 	paths := make([]string, len(permissions))

@@ -46,31 +46,31 @@ type UpdateCardRequestDTO struct {
 }
 
 type CardResponseDTO struct {
-	ID             uuid.UUID                       `json:"id"`
-	AccountID      uuid.UUID                       `json:"account_id"`
+	ID             uuid.UUID                         `json:"id"`
+	AccountID      uuid.UUID                         `json:"account_id"`
 	Account        *accountDomain.AccountResponseDTO `json:"account,omitempty"`
-	CardType       models.CardType                 `json:"card_type"`
-	CardNetwork    models.CardNetwork              `json:"card_network"`
-	CardName       string                          `json:"card_name"`
-	Last4Digits    string                          `json:"last_4_digits"`
-	ExpiryMonth    *int                            `json:"expiry_month"`
-	ExpiryYear     *int                            `json:"expiry_year"`
-	CreditLimit    int64                           `json:"credit_limit"`
-	StatementDate  *int                            `json:"statement_date"`
-	PaymentDueDate *int                            `json:"payment_due_date"`
-	IsActive       bool                            `json:"is_active"`
-	CreatedAt      time.Time                       `json:"created_at"`
-	UpdatedAt      time.Time                       `json:"updated_at"`
+	CardType       models.CardType                   `json:"card_type"`
+	CardNetwork    models.CardNetwork                `json:"card_network"`
+	CardName       string                            `json:"card_name"`
+	Last4Digits    string                            `json:"last_4_digits"`
+	ExpiryMonth    *int                              `json:"expiry_month"`
+	ExpiryYear     *int                              `json:"expiry_year"`
+	CreditLimit    int64                             `json:"credit_limit"`
+	StatementDate  *int                              `json:"statement_date"`
+	PaymentDueDate *int                              `json:"payment_due_date"`
+	IsActive       bool                              `json:"is_active"`
+	CreatedAt      time.Time                         `json:"created_at"`
+	UpdatedAt      time.Time                         `json:"updated_at"`
 }
 
 type CardFilterDTO struct {
-	AccountID   string              `form:"account_id"`
-	CardType    models.CardType     `form:"card_type"`
-	CardNetwork models.CardNetwork  `form:"card_network"`
-	IsActive    *bool               `form:"is_active"`
-	Search      string              `form:"search"`
-	Page        int                 `form:"page,default=1"`
-	Limit       int                 `form:"limit,default=10"`
+	AccountID   string             `form:"account_id"`
+	CardType    models.CardType    `form:"card_type"`
+	CardNetwork models.CardNetwork `form:"card_network"`
+	IsActive    *bool              `form:"is_active"`
+	Search      string             `form:"search"`
+	Page        int                `form:"page,default=1"`
+	Limit       int                `form:"limit,default=10"`
 }
 
 type PaginatedCardResponseDTO struct {

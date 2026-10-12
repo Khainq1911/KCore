@@ -36,7 +36,13 @@ jobs:
 
       - name: Check formatting
         shell: bash
-        run: test -z "$(gofmt -l .)"
+        run: |
+          UNFORMATTED=$(gofmt -l .)
+          if [ -n "$UNFORMATTED" ]; then
+            echo "::error::The following Go files are not formatted:"
+            echo "$UNFORMATTED"
+            exit 1
+          fi
 
       - name: Download dependencies
         run: go mod download

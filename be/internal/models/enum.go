@@ -125,4 +125,3 @@ const (
 	CardNetworkNapas      CardNetwork = "napas"
 	CardNetworkAmex       CardNetwork = "amex"
 )
-

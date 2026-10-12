@@ -48,7 +48,7 @@ func (u *groupMemberUsecase) GetAllGroupMembers(ctx context.Context, filter *dom
 	if err != nil {
 		return nil, err
 	}
-	
+
 	page := 1
 	limit := 10
 	if filter != nil {

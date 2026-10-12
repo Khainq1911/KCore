@@ -22,18 +22,18 @@ var ModulePermissions = []models.Permission{
 // ─── Goal DTOs ───────────────────────────────────────────────
 
 type CreateGoalRequestDTO struct {
-	OwnerType   models.OwnerType `json:"owner_type"`
-	UserID      *uuid.UUID       `json:"user_id,omitempty"`
-	GroupID     *uuid.UUID       `json:"group_id,omitempty"`
-	Code        string           `json:"code" binding:"required"`
-	Name        string           `json:"name" binding:"required"`
-	Icon        string           `json:"icon"`
-	Color       string           `json:"color"`
-	Description string           `json:"description"`
-	TargetAmount int64           `json:"target_amount" binding:"required,min=1"`
-	Currency    string           `json:"currency"`
-	StartDate   string           `json:"start_date" binding:"required"`
-	EndDate     string           `json:"end_date" binding:"required"`
+	OwnerType    models.OwnerType `json:"owner_type"`
+	UserID       *uuid.UUID       `json:"user_id,omitempty"`
+	GroupID      *uuid.UUID       `json:"group_id,omitempty"`
+	Code         string           `json:"code" binding:"required"`
+	Name         string           `json:"name" binding:"required"`
+	Icon         string           `json:"icon"`
+	Color        string           `json:"color"`
+	Description  string           `json:"description"`
+	TargetAmount int64            `json:"target_amount" binding:"required,min=1"`
+	Currency     string           `json:"currency"`
+	StartDate    string           `json:"start_date" binding:"required"`
+	EndDate      string           `json:"end_date" binding:"required"`
 }
 
 type UpdateGoalRequestDTO struct {
@@ -48,26 +48,26 @@ type UpdateGoalRequestDTO struct {
 }
 
 type GoalResponseDTO struct {
-	ID            uuid.UUID    `json:"id"`
+	ID            uuid.UUID        `json:"id"`
 	OwnerType     models.OwnerType `json:"owner_type"`
-	UserID        *uuid.UUID   `json:"user_id,omitempty"`
-	GroupID       *uuid.UUID   `json:"group_id,omitempty"`
-	Code          string       `json:"code"`
-	Name          string       `json:"name"`
-	Icon          string       `json:"icon"`
-	Color         string       `json:"color"`
-	Status        models.Status `json:"status"`
-	Description   string       `json:"description"`
-	TargetAmount  int64        `json:"target_amount"`
-	CurrentAmount int64        `json:"current_amount"`
-	Currency      string       `json:"currency"`
-	StartDate     string       `json:"start_date"`
-	EndDate       string       `json:"end_date"`
-	CompletedAt   *time.Time   `json:"completed_at,omitempty"`
-	CancelledAt   *time.Time   `json:"cancelled_at,omitempty"`
-	CreatedBy     uuid.UUID    `json:"created_by"`
-	CreatedAt     time.Time    `json:"created_at"`
-	UpdatedAt     time.Time    `json:"updated_at"`
+	UserID        *uuid.UUID       `json:"user_id,omitempty"`
+	GroupID       *uuid.UUID       `json:"group_id,omitempty"`
+	Code          string           `json:"code"`
+	Name          string           `json:"name"`
+	Icon          string           `json:"icon"`
+	Color         string           `json:"color"`
+	Status        models.Status    `json:"status"`
+	Description   string           `json:"description"`
+	TargetAmount  int64            `json:"target_amount"`
+	CurrentAmount int64            `json:"current_amount"`
+	Currency      string           `json:"currency"`
+	StartDate     string           `json:"start_date"`
+	EndDate       string           `json:"end_date"`
+	CompletedAt   *time.Time       `json:"completed_at,omitempty"`
+	CancelledAt   *time.Time       `json:"cancelled_at,omitempty"`
+	CreatedBy     uuid.UUID        `json:"created_by"`
+	CreatedAt     time.Time        `json:"created_at"`
+	UpdatedAt     time.Time        `json:"updated_at"`
 }
 
 type GoalFilterDTO struct {

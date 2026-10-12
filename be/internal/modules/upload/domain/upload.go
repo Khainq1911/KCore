@@ -29,4 +29,3 @@ type UploadResponseDTO struct {
 type MultipleUploadResponseDTO struct {
 	Files []minio.FileUploadResult `json:"files"`
 }
-

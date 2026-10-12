@@ -16,7 +16,7 @@ func GroupCasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: missing user_id"})
 			return
 		}
-		
+
 		userID, ok := userIDVal.(string)
 		if !ok {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal error: user_id is not a string"})
@@ -28,7 +28,7 @@ func GroupCasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 		if groupID == "" {
 			groupID = c.Param("id")
 		}
-		
+
 		if groupID == "" {
 			// If neither is present, we cannot authorize at group level properly.
 			// Depending on route design, this might be a bad configuration if the middleware is applied.
@@ -38,7 +38,7 @@ func GroupCasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 
 		// The object (requested path)
 		obj := c.Request.URL.Path
-		
+
 		// The action (HTTP method)
 		act := c.Request.Method
 
