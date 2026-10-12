@@ -26,9 +26,9 @@ type CreateGroupInvitationRequestDTO struct {
 }
 
 type UpdateGroupInvitationRequestDTO struct {
-	InvitedRole *models.GroupRole        `json:"invited_role"`
-	Status      models.InvitationStatus  `json:"status"`
-	ExpiresAt   *time.Time               `json:"expires_at,omitempty"`
+	InvitedRole *models.GroupRole       `json:"invited_role"`
+	Status      models.InvitationStatus `json:"status"`
+	ExpiresAt   *time.Time              `json:"expires_at,omitempty"`
 }
 
 type GroupInvitationResponseDTO struct {

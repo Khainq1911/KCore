@@ -31,13 +31,13 @@ type RolePermissionResponseDTO struct {
 }
 
 type RoleResponseDTO struct {
-	ID          uuid.UUID                     `json:"id"`
-	Code        string                        `json:"code"`
-	Name        string                        `json:"name"`
-	Status      string                        `json:"status"`
+	ID          uuid.UUID                   `json:"id"`
+	Code        string                      `json:"code"`
+	Name        string                      `json:"name"`
+	Status      string                      `json:"status"`
 	Permissions []RolePermissionResponseDTO `json:"permissions,omitempty"`
-	CreatedAt   time.Time                     `json:"created_at"`
-	UpdatedAt   time.Time                     `json:"updated_at"`
+	CreatedAt   time.Time                   `json:"created_at"`
+	UpdatedAt   time.Time                   `json:"updated_at"`
 }
 
 type GetRolesQueryDTO struct {

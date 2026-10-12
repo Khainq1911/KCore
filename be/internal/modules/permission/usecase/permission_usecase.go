@@ -2,8 +2,8 @@ package usecase
 
 import (
 	"context"
-	"personal-life/internal/modules/permission/domain"
 	"personal-life/internal/models"
+	"personal-life/internal/modules/permission/domain"
 	"personal-life/internal/modules/permission/mapper"
 
 	"github.com/casbin/casbin/v3"
@@ -46,7 +46,7 @@ func (u *permissionUsecase) GetAllPermissions(ctx context.Context, query *domain
 	if err != nil {
 		return nil, err
 	}
-	
+
 	totalPages := 0
 	if query.Limit > 0 {
 		totalPages = int((totalCount + int64(query.Limit) - 1) / int64(query.Limit))

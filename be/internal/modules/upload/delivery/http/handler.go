@@ -161,4 +161,3 @@ func (h *UploadHandler) GetPresignedURL(c *gin.Context) {
 		"expires_in":  expirySec,
 	})
 }
-

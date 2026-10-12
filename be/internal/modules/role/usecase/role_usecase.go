@@ -91,7 +91,7 @@ func (u *roleUsecase) UpdateRole(ctx context.Context, id uuid.UUID, req *domain.
 	if err != nil {
 		return nil, err
 	}
-	
+
 	// Fetch again to get updated permissions loaded
 	updatedRole, _ := u.roleRepo.GetByID(ctx, role.ID)
 

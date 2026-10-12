@@ -19,10 +19,10 @@ func CasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 
 		// The subject (user role)
 		sub := role.(string)
-		
+
 		// The object (requested path)
 		obj := c.Request.URL.Path
-		
+
 		// The action (HTTP method)
 		act := c.Request.Method
 

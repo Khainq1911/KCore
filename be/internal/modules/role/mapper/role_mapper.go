@@ -9,7 +9,7 @@ func ToRoleResponse(role *models.Role) *domain.RoleResponseDTO {
 	if role == nil {
 		return nil
 	}
-	
+
 	var permissions []domain.RolePermissionResponseDTO
 	for _, p := range role.Permissions {
 		permissions = append(permissions, domain.RolePermissionResponseDTO{

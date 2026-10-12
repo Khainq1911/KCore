@@ -136,11 +136,9 @@ export default function GroupDetailPage() {
     }, [budgetsData]);
 
     // Active days calculation
-    const daysActive = useMemo(() => {
-        if (!group?.created_at) return 62;
-        const diff = dayjs().diff(dayjs(group.created_at), 'day');
-        return Math.max(1, diff);
-    }, [group?.created_at]);
+    const daysActive = group?.created_at
+        ? Math.max(1, dayjs().diff(dayjs(group.created_at), 'day'))
+        : 62;
 
     // Color palette for member avatar initials
     const avatarColors = [

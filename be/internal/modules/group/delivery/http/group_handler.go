@@ -184,4 +184,3 @@ func (h *GroupHandler) Deposit(c *gin.Context) {
 
 	c.JSON(http.StatusOK, res)
 }
-

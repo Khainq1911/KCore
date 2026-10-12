@@ -45,7 +45,7 @@ func JWTMiddleware(secretKey string) gin.HandlerFunc {
 
 		// Extract claims and set in context
 		c.Set("user_id", claims.UserID)
-		
+
 		if claims.Name != "" {
 			c.Set("username", claims.Name)
 		} else {

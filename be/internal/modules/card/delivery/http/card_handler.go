@@ -2,10 +2,10 @@ package http
 
 import (
 	"net/http"
-	"strings"
 	"personal-life/internal/modules/card/domain"
 	"personal-life/internal/shared/errors"
 	"personal-life/internal/shared/response"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
