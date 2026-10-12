@@ -3,7 +3,8 @@
 Dự án này sử dụng công cụ `golang-migrate` để quản lý database migrations.
 Dưới đây là các lệnh thao tác trực tiếp, bạn copy và paste vào Terminal để chạy.
 
-> **Lưu ý:** Tất cả các lệnh dưới đây phải được chạy từ thư mục `be`.
+> **Lưu ý:** Các lệnh `migrate` trực tiếp phải được chạy từ thư mục `be`. Các lệnh
+> `docker compose`/`docker exec` có thể chạy từ thư mục gốc của project.
 
 ## 1. Cấu hình Database URL
 Thay đổi chuỗi kết nối sau cho phù hợp với môi trường của bạn:
@@ -11,7 +12,38 @@ Thay đổi chuỗi kết nối sau cho phù hợp với môi trường của b�
 
 ---
 
-## 2. Các lệnh thường dùng
+## 2. Chạy bằng Docker Compose
+
+Backend không tự chạy migration hoặc seed khi khởi động. Sau khi chạy:
+
+```bash
+docker compose up -d --build
+```
+
+hãy chạy migration trước, sau đó seed dữ liệu:
+
+### Chạy Migration (Docker)
+
+```bash
+docker exec personal_life_be sh -c '/app/migrate -path=/app/migrations -database="$MIGRATION_DATABASE_URL" up'
+```
+
+### Chạy Seed (Docker)
+
+Seed admin và permission bằng một lệnh riêng:
+
+```bash
+docker exec personal_life_be /app/server -seed-data=true -seed-permission=true
+```
+
+Có thể chạy riêng từng loại seed:
+
+```bash
+docker exec personal_life_be /app/server -seed-data=true
+docker exec personal_life_be /app/server -seed-permission=true
+```
+
+## 3. Các lệnh migration trực tiếp
 
 ### Chạy Migration (Up)
 Apply tất cả các thay đổi mới nhất vào Database:
@@ -31,7 +63,7 @@ Tạo một file `.up.sql` và `.down.sql` mới, nhớ đổi tên `them_bang_m
 migrate create -ext sql -dir migrations -seq them_bang_moi
 ```
 
-## Receipt extraction
+## 4. Receipt extraction
 
 Set `GEMINI_API_KEY` for the backend. `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`.
 

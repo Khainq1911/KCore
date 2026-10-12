@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { navItems, MenuItem } from '../../constants/menu';
 import { Layout, Avatar, Badge, Button, Dropdown, Breadcrumb } from 'antd';
 import { MenuOutlined, BellOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
@@ -78,12 +78,15 @@ export function Header({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSi
     });
   }, [breadcrumbNodes]);
 
+  const router = useRouter();
+
   const userMenu = {
     items: [
       {
         key: 'profile',
         icon: <UserOutlined />,
         label: 'Thông tin tài khoản',
+        onClick: () => router.push('/settings/account'),
       },
       {
         type: 'divider' as const,
