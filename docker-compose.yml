@@ -32,15 +32,15 @@ services:
       - app_network
 
   minio:
-    image: quay.io/minio/aistor/minio:latest
+    image: cgr.dev/chainguard/minio
     container_name: personal_life_minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
       # Values are read from the root .env file (or the shell environment).
       # The defaults keep local startup working when .env is not present.
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-password}
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -65,8 +65,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-development-jwt-secret}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-local-development-refresh-secret}
       MINIO_ENDPOINT: minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-admin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-password}
       MINIO_BUCKET: ${MINIO_BUCKET:-personal-life}
       MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-http://localhost:9000}
