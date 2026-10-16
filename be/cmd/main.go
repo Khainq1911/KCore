@@ -224,7 +224,7 @@ func main() {
 	// Protected API group
 	apiV1 := r.Group("/api/v1")
 	// Use JWT middleware to parse token and set user/role
-	apiV1.Use(middleware.JWTMiddleware(jwtSecret))
+	apiV1.Use(middleware.JWTMiddleware(jwtSecret, uRepo))
 	// Use Casbin middleware for authorization
 	apiV1.Use(middleware.CasbinMiddleware(enforcer))
 

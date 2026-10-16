@@ -6,11 +6,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"personal-life/internal/models"
+	userDomain "personal-life/internal/modules/user/domain"
 )
 
 // JWTMiddleware validates the JWT token and extracts user information
-func JWTMiddleware(secretKey string) gin.HandlerFunc {
+func JWTMiddleware(secretKey string, userRepo userDomain.UserRepository) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
@@ -53,8 +55,30 @@ func JWTMiddleware(secretKey string) gin.HandlerFunc {
 			c.Set("username", claims.Email)
 		}
 
-		if len(claims.Roles) > 0 {
-			c.Set("role", claims.Roles[0])
+		// Resolve roles from the database instead of trusting the roles embedded
+		// in the JWT. Role assignments can change while an access token is still
+		// valid, and authorization must reflect the current assignment.
+		userID, err := uuid.Parse(claims.UserID)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid user identity"})
+			return
+		}
+		user, err := userRepo.GetWithRolesAndPermissions(c.Request.Context(), userID)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "User not found"})
+			return
+		}
+
+		roles := make([]string, 0, len(user.Roles))
+		for _, userRole := range user.Roles {
+			if userRole.Status == "active" {
+				roles = append(roles, userRole.Code)
+			}
+		}
+		if len(roles) > 0 {
+			c.Set("roles", roles)
+			// Keep the singular value for existing handlers that use it.
+			c.Set("role", roles[0])
 		}
 
 		c.Next()

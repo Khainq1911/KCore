@@ -10,15 +10,17 @@ import (
 // CasbinMiddleware is the authorization middleware for Gin.
 func CasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		// Extract role from the context, which was set by JWTMiddleware
-		role, exists := c.Get("role")
-		if !exists || role == "" {
+		rolesValue, exists := c.Get("roles")
+		if !exists {
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Access denied: missing role"})
 			return
 		}
 
-		// The subject (user role)
-		sub := role.(string)
+		roles, ok := rolesValue.([]string)
+		if !ok || len(roles) == 0 {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Access denied: missing role"})
+			return
+		}
 
 		// The object (requested path)
 		obj := c.Request.URL.Path
@@ -26,11 +28,19 @@ func CasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 		// The action (HTTP method)
 		act := c.Request.Method
 
-		// Check permission
-		allowed, err := enforcer.Enforce(sub, obj, act)
-		if err != nil {
-			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Error occurred during authorization"})
-			return
+		// A user may have multiple roles. Access is granted when any active role
+		// has a matching policy.
+		allowed := false
+		for _, role := range roles {
+			roleAllowed, err := enforcer.Enforce(role, obj, act)
+			if err != nil {
+				c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Error occurred during authorization"})
+				return
+			}
+			if roleAllowed {
+				allowed = true
+				break
+			}
 		}
 
 		if !allowed {
