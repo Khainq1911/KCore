@@ -18,6 +18,15 @@ ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 COPY . .
 RUN pnpm build
 
+FROM deps AS development
+
+ENV NODE_ENV=development
+COPY . .
+
+EXPOSE 3000
+
+CMD ["pnpm", "dev", "--hostname", "0.0.0.0"]
+
 FROM base AS runner
 
 ENV NODE_ENV=production
@@ -31,12 +40,3 @@ COPY --from=builder /app/next.config.ts ./next.config.ts
 EXPOSE 3000
 
 CMD ["pnpm", "start"]
-
-FROM deps AS development
-
-ENV NODE_ENV=development
-COPY . .
-
-EXPOSE 3000
-
-CMD ["pnpm", "dev", "--hostname", "0.0.0.0"]
