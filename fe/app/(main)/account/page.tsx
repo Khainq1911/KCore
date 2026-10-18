@@ -170,8 +170,8 @@ export default function AccountPage() {
                         <div className='h-8'>
                             <Image
                                 preview={false}
-                                src={record.institution.logo_url}
-                                alt={record.name}
+                                src={record.institution?.logo_url}
+                                alt={record.account_name}
                                 className="!h-8 !w-8 object-contain rounded-full border border-border/70 bg-surface-container p-1 flex items-center justify-center"
                             />
                         </div>

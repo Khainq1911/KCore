@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/casbin/casbin/v3"
 	"github.com/gin-gonic/gin"
@@ -31,8 +32,24 @@ func CasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 		// A user may have multiple roles. Access is granted when any active role
 		// has a matching policy.
 		allowed := false
+		policies, err := enforcer.GetPolicy()
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Error occurred during authorization"})
+			return
+		}
 		for _, role := range roles {
-			roleAllowed, err := enforcer.Enforce(role, obj, act)
+			// Casbin subjects are case-sensitive. Role codes may already exist in
+			// casbin_rule with a different casing (for example, `admin` vs
+			// `ADMIN`), so use the subject spelling stored by Casbin.
+			subject := role
+			for _, policy := range policies {
+				if len(policy) > 0 && strings.EqualFold(policy[0], role) {
+					subject = policy[0]
+					break
+				}
+			}
+
+			roleAllowed, err := enforcer.Enforce(subject, obj, act)
 			if err != nil {
 				c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Error occurred during authorization"})
 				return
