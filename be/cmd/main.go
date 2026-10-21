@@ -193,9 +193,9 @@ func main() {
 
 	// Seed mode is used by the one-shot Docker Compose seed service.
 	// Do not start the HTTP server after the requested seed operations finish.
-	if *seedData || *seedPermission {
+	/* if *seedData || *seedPermission {
 		return
-	}
+	} */
 
 	r := gin.Default()
 	r.Use(middleware.CORSMiddleware())

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Table, Button, Input, Select, Tag, Tooltip, App, Modal, Switch, Dropdown } from 'antd';
+import { Table, Button, Input, Select, Tag, Tooltip, App, Modal, Switch, Dropdown, Progress } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import {
@@ -205,14 +205,15 @@ export default function GroupBudgetsPage() {
                     )}
                     <div>
                         <div className="font-semibold text-foreground">{record.name}</div>
-                        {record.description && (
-                            <div className="text-xs text-muted-foreground line-clamp-1 max-w-[200px]">
-                                {record.description}
-                            </div>
-                        )}
                     </div>
                 </div>
             ),
+        },
+        {
+            title: 'Mô tả',
+            dataIndex: 'description',
+            key: 'description',
+            render: (description: string) => <span className="text-muted-foreground">{description || '—'}</span>,
         },
         {
             title: 'Chu kỳ & Hiệu lực',
@@ -264,6 +265,25 @@ export default function GroupBudgetsPage() {
                     {formatCurrency(amount)}
                 </span>
             ),
+        },
+        {
+            title: 'Đã tiêu',
+            key: 'spent_percentage',
+            width: 175,
+            render: (_: any, record: any) => {
+                const percent = Number(record.spent_percentage || 0);
+                return (
+                    <div className="min-w-[135px]">
+                        <div className="flex justify-between text-xs mb-1">
+                            <span className="text-muted-foreground">{formatCurrency(record.spent_amount || 0)}</span>
+                            <span className={`font-semibold ${record.is_exceeded ? 'text-destructive' : 'text-foreground'}`}>
+                                {percent.toFixed(1)}%
+                            </span>
+                        </div>
+                        <Progress percent={Math.min(Math.round(percent), 100)} status={record.is_exceeded ? 'exception' : 'normal'} strokeColor={record.is_alert ? '#faad14' : undefined} showInfo={false} size="small" />
+                    </div>
+                );
+            },
         },
         {
             title: 'Cảnh báo',

@@ -113,6 +113,10 @@ export default function TransactionsTab({ groupId, onOpenDeposit }: Transactions
     });
 
     const handleDelete = (record: any) => {
+        if (record.status === 'completed') {
+            message.warning('Giao dịch đã hoàn thành không thể xóa');
+            return;
+        }
         Modal.confirm({
             title: 'Xóa giao dịch',
             content: `Bạn có chắc chắn muốn xóa giao dịch "${record.name}" (${record.code})?`,
@@ -212,6 +216,12 @@ export default function TransactionsTab({ groupId, onOpenDeposit }: Transactions
             render: (name: string) => <span className="font-bold text-slate-900 text-sm">{name}</span>,
         },
         {
+            title: 'MÔ TẢ',
+            dataIndex: 'description',
+            key: 'description',
+            render: (description: string) => <span className="text-slate-500 text-xs">{description || '—'}</span>,
+        },
+        {
             title: 'LOẠI',
             dataIndex: 'type',
             key: 'type',
@@ -289,10 +299,13 @@ export default function TransactionsTab({ groupId, onOpenDeposit }: Transactions
                             type="text"
                             icon={<Pencil className="w-4 h-4 stroke-[2]" />}
                             onClick={() => {
+                                if (record.status === 'completed') return;
                                 setSelectedTx(record);
                                 setModalMode('edit');
                                 setIsModalOpen(true);
                             }}
+                            disabled={record.status === 'completed'}
+                            title={record.status === 'completed' ? 'Giao dịch đã hoàn thành không thể chỉnh sửa' : undefined}
                             className="!p-1.5 !w-8 !h-8 text-slate-400 hover:!text-emerald-600 hover:!bg-emerald-50 !rounded-lg transition-colors cursor-pointer"
                         />
                     </Tooltip>
@@ -302,6 +315,7 @@ export default function TransactionsTab({ groupId, onOpenDeposit }: Transactions
                             <Button
                                 type="text"
                                 danger
+                                disabled={record.status === 'completed'}
                                 icon={<Trash2 className="w-4 h-4 stroke-[2]" />}
                                 onClick={() => handleDelete(record)}
                                 className="!p-1.5 !w-8 !h-8 text-slate-400 hover:!text-rose-600 hover:!bg-rose-50 !rounded-lg transition-colors cursor-pointer"

@@ -62,29 +62,33 @@ type CategorySummaryDTO struct {
 }
 
 type BudgetResponseDTO struct {
-	ID             uuid.UUID            `json:"id"`
-	Code           string               `json:"code"`
-	Name           string               `json:"name"`
-	Icon           string               `json:"icon"`
-	OwnerType      models.OwnerType     `json:"owner_type"`
-	UserID         *uuid.UUID           `json:"user_id,omitempty"`
-	GroupID        *uuid.UUID           `json:"group_id,omitempty"`
-	Status         models.Status        `json:"status"`
-	Description    string               `json:"description"`
-	AmountLimit    int64                `json:"amount_limit"`
-	Currency       string               `json:"currency"`
-	PeriodType     models.PeriodType    `json:"period_type"`
-	IsRecurring    bool                 `json:"is_recurring"`
-	StartDate      string               `json:"start_date"`
-	EndDate        string               `json:"end_date"`
-	ScopeType      models.ScopeType     `json:"scope_type"`
-	AlertEnabled   bool                 `json:"alert_enabled"`
-	AlertThreshold int16                `json:"alert_threshold"`
-	Categories     []CategorySummaryDTO `json:"categories"`
-	CreatedBy      uuid.UUID            `json:"created_by"`
-	CreatorName    string               `json:"creator_name,omitempty"`
-	CreatedAt      time.Time            `json:"created_at"`
-	UpdatedAt      time.Time            `json:"updated_at"`
+	ID              uuid.UUID            `json:"id"`
+	Code            string               `json:"code"`
+	Name            string               `json:"name"`
+	Icon            string               `json:"icon"`
+	OwnerType       models.OwnerType     `json:"owner_type"`
+	UserID          *uuid.UUID           `json:"user_id,omitempty"`
+	GroupID         *uuid.UUID           `json:"group_id,omitempty"`
+	Status          models.Status        `json:"status"`
+	Description     string               `json:"description"`
+	AmountLimit     int64                `json:"amount_limit"`
+	Currency        string               `json:"currency"`
+	PeriodType      models.PeriodType    `json:"period_type"`
+	IsRecurring     bool                 `json:"is_recurring"`
+	StartDate       string               `json:"start_date"`
+	EndDate         string               `json:"end_date"`
+	ScopeType       models.ScopeType     `json:"scope_type"`
+	AlertEnabled    bool                 `json:"alert_enabled"`
+	AlertThreshold  int16                `json:"alert_threshold"`
+	Categories      []CategorySummaryDTO `json:"categories"`
+	CreatedBy       uuid.UUID            `json:"created_by"`
+	CreatorName     string               `json:"creator_name,omitempty"`
+	CreatedAt       time.Time            `json:"created_at"`
+	UpdatedAt       time.Time            `json:"updated_at"`
+	SpentAmount     int64                `json:"spent_amount"`
+	SpentPercentage float64              `json:"spent_percentage"`
+	IsAlert         bool                 `json:"is_alert"`
+	IsExceeded      bool                 `json:"is_exceeded"`
 }
 
 type BudgetFilterDTO struct {
@@ -161,6 +165,7 @@ type BudgetRepository interface {
 	Update(ctx context.Context, budget *models.Budget, categoryIDs *[]uuid.UUID) error
 	Delete(ctx context.Context, id uuid.UUID) error
 	GetBudgetTransactions(ctx context.Context, budget *models.Budget, filter *BudgetTransactionsFilterDTO) ([]models.Transaction, int64, int64, error)
+	GetBudgetSpent(ctx context.Context, budget *models.Budget) (int64, error)
 }
 
 type BudgetUsecase interface {

@@ -263,14 +263,17 @@ export default function TasksPage() {
                                 </span>
                             )}
                         </div>
-                        {record.description && (
-                            <p className="text-xs text-on-surface-variant line-clamp-1 m-0">
-                                {record.description}
-                            </p>
-                        )}
                     </div>
                 );
             },
+        },
+        {
+            title: <span className="font-mono text-xs uppercase text-on-surface-variant">Mô tả</span>,
+            dataIndex: 'description',
+            key: 'description',
+            render: (description: string) => (
+                <span className="text-xs text-on-surface-variant">{description || '—'}</span>
+            ),
         },
         {
             title: <span className="font-mono text-xs uppercase text-on-surface-variant">Thời gian thực hiện</span>,

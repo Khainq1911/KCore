@@ -157,6 +157,10 @@ func (h *TransactionHandler) Update(c *gin.Context) {
 
 	res, err := h.TransactionUsecase.UpdateTransaction(c.Request.Context(), id, &req, currentUserID)
 	if err != nil {
+		if strings.Contains(err.Error(), "completed transactions cannot") {
+			c.JSON(http.StatusConflict, gin.H{"status": "error", "code": http.StatusConflict, "message": err.Error()})
+			return
+		}
 		if strings.Contains(err.Error(), "only transaction owner") || strings.Contains(err.Error(), "not an active member") {
 			c.JSON(http.StatusForbidden, gin.H{"status": "error", "code": http.StatusForbidden, "message": err.Error()})
 			return
@@ -187,6 +191,10 @@ func (h *TransactionHandler) Delete(c *gin.Context) {
 	}
 
 	if err := h.TransactionUsecase.DeleteTransaction(c.Request.Context(), id, currentUserID); err != nil {
+		if strings.Contains(err.Error(), "completed transactions cannot") {
+			c.JSON(http.StatusConflict, gin.H{"status": "error", "code": http.StatusConflict, "message": err.Error()})
+			return
+		}
 		if strings.Contains(err.Error(), "only transaction owner") || strings.Contains(err.Error(), "not an active member") {
 			c.JSON(http.StatusForbidden, gin.H{"status": "error", "code": http.StatusForbidden, "message": err.Error()})
 			return

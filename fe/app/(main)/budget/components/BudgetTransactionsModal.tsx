@@ -166,15 +166,14 @@ export default function BudgetTransactionsModal({
                 title: 'Tên giao dịch',
                 key: 'name',
                 render: (_, record) => (
-                    <div className="flex flex-col">
-                        <span className="font-semibold text-foreground text-sm">{record.name}</span>
-                        {record.description && (
-                            <span className="text-xs text-muted-foreground line-clamp-1">
-                                {record.description}
-                            </span>
-                        )}
-                    </div>
+                    <span className="font-semibold text-foreground text-sm">{record.name}</span>
                 ),
+            },
+            {
+                title: 'Mô tả',
+                dataIndex: 'description',
+                key: 'description',
+                render: (description: string) => <span className="text-muted-foreground">{description || '—'}</span>,
             },
             {
                 title: 'Danh mục',
