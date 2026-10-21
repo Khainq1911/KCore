@@ -11,7 +11,8 @@ export const apiService = {
     });
 
     if (!res.ok) {
-      throw new Error('Invalid credentials');
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Đăng nhập thất bại');
     }
 
     return res.json();

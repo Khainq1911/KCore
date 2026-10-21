@@ -216,6 +216,12 @@ export default function TransactionsTab({ groupId, onOpenDeposit }: Transactions
             render: (name: string) => <span className="font-bold text-slate-900 text-sm">{name}</span>,
         },
         {
+            title: 'MÔ TẢ',
+            dataIndex: 'description',
+            key: 'description',
+            render: (description: string) => <span className="text-slate-500 text-xs">{description || '—'}</span>,
+        },
+        {
             title: 'LOẠI',
             dataIndex: 'type',
             key: 'type',

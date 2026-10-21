@@ -5,7 +5,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowRightOutlined, CalendarOutlined, CheckCircleFilled, CheckOutlined, ClockCircleOutlined, LockOutlined, PlayCircleFilled, RiseOutlined, SafetyCertificateOutlined, WalletOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Col, Divider, Form, Input, Modal, Progress, Row, Space, Tag, Typography, message } from "antd";
+import { Button, Card, Col, Divider, Form, Input, Modal, Progress, Row, Space, Tag, Typography, message } from "antd";
 import { useAuth } from "@/components/provider/AuthProvider";
 import { apiService } from "@/lib/api";
 
@@ -35,6 +35,9 @@ export default function Home() {
   const loginMutation = useMutation({
     mutationFn: (values: { email: string; password: string }) => apiService.login(values.email, values.password),
     onSuccess: (res) => { login(res.data.token); router.push("/dashboard"); },
+    onError: (error: Error) => {
+      messageApi.error(error.message || "Có lỗi xảy ra trong quá trình đăng nhập");
+    },
   });
 
   useEffect(() => {
@@ -106,8 +109,7 @@ export default function Home() {
 
       <Modal open={authMode !== null} onCancel={() => setAuthMode(null)} footer={null} centered destroyOnHidden className="auth-modal-new" title={null}>
         <div className="auth-modal-heading"><div className="home-brand"><span>K</span> Digital Life<i>.</i></div><div className="section-kicker">{authMode === "login" ? "CHÀO MỪNG TRỞ LẠI" : "BẮT ĐẦU HÀNH TRÌNH"}</div><Typography.Title level={2}>{authMode === "login" ? "Tiếp tục nhịp sống của bạn." : "Quản lý cuộc sống nhẹ nhàng hơn."}</Typography.Title><Typography.Paragraph>{authMode === "login" ? "Đăng nhập để tiếp tục những gì bạn đang thực hiện." : "Bắt đầu với góc nhìn rõ ràng hơn về thời gian, tài chính và công việc."}</Typography.Paragraph></div>
-        {loginMutation.isError && <Alert type="error" showIcon message={loginMutation.error?.message || "Có lỗi xảy ra trong quá trình đăng nhập"} className="mb-4" />}
-        <Form form={form} layout="vertical" onFinish={submitAuth} requiredMark={false}>{authMode === "signup" && <Form.Item name="name" label="Họ và tên" rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}><Input size="large" placeholder="Nguyễn Văn A" /></Form.Item>}<Form.Item name="email" label="Địa chỉ email" rules={[{ required: true, type: "email", message: "Vui lòng nhập email hợp lệ" }]}><Input size="large" prefix={<SafetyCertificateOutlined />} placeholder="ban@example.com" /></Form.Item><Form.Item name="password" label="Mật khẩu" rules={[{ required: true, min: 6, message: "Mật khẩu tối thiểu 6 ký tự" }]}><Input.Password size="large" prefix={<LockOutlined />} placeholder="••••••••" /></Form.Item><Button type="primary" htmlType="submit" size="large" block shape="round" loading={loginMutation.isPending}>{authMode === "login" ? "Vào không gian của tôi" : "Tạo không gian của bạn"} <ArrowRightOutlined /></Button></Form>
+        <Form form={form} layout="vertical" onFinish={submitAuth} requiredMark={false}>{authMode === "signup" && <Form.Item name="name" label="Họ và tên" rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}><Input size="large" /></Form.Item>}<Form.Item name="email" label="Địa chỉ email" rules={[{ required: true, type: "email", message: "Vui lòng nhập email hợp lệ" }]}><Input size="large" prefix={<SafetyCertificateOutlined />} /></Form.Item><Form.Item name="password" label="Mật khẩu" rules={[{ required: true, min: 6, message: "Mật khẩu tối thiểu 6 ký tự" }]}><Input.Password size="large" prefix={<LockOutlined />} /></Form.Item><Button type="primary" htmlType="submit" size="large" block shape="round" loading={loginMutation.isPending}>{authMode === "login" ? "Vào không gian của tôi" : "Tạo không gian của bạn"} <ArrowRightOutlined /></Button></Form>
         <Divider plain>{authMode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}</Divider><Button type="link" block onClick={() => openAuth(authMode === "login" ? "signup" : "login")}>{authMode === "login" ? "Dùng miễn phí" : "Đăng nhập"}</Button>
       </Modal>
     </main>

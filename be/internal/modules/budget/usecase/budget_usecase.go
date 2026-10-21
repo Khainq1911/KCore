@@ -171,8 +171,22 @@ func (u *budgetUsecase) GetAllBudgets(ctx context.Context, filter *domain.Budget
 		}
 	}
 
+	items := mapper.ToBudgetResponseList(budgets)
+	for i := range budgets {
+		spent, err := u.budgetRepo.GetBudgetSpent(ctx, &budgets[i])
+		if err != nil {
+			return nil, err
+		}
+		items[i].SpentAmount = spent
+		if budgets[i].AmountLimit > 0 {
+			items[i].SpentPercentage = float64(spent) / float64(budgets[i].AmountLimit) * 100
+		}
+		items[i].IsExceeded = spent > budgets[i].AmountLimit
+		items[i].IsAlert = budgets[i].AlertEnabled && items[i].SpentPercentage >= float64(budgets[i].AlertThreshold)
+	}
+
 	return &domain.PaginatedBudgetResponseDTO{
-		Items: mapper.ToBudgetResponseList(budgets),
+		Items: items,
 		Total: total,
 		Page:  page,
 		Limit: limit,

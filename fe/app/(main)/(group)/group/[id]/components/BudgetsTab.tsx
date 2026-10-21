@@ -233,6 +233,12 @@ export default function BudgetsTab({ groupId }: BudgetsTabProps) {
             ),
         },
         {
+            title: 'MÔ TẢ',
+            dataIndex: 'description',
+            key: 'description',
+            render: (description: string) => <span className="text-slate-500 text-xs">{description || '—'}</span>,
+        },
+        {
             title: 'CHU KỲ & HIỆU LỰC',
             key: 'period',
             width: 170,

@@ -238,14 +238,15 @@ export default function GoalPage() {
                         </span>
                         <div>
                             <span className="font-medium text-foreground">{record.name}</span>
-                            {record.description && (
-                                <div className="text-xs text-muted-foreground line-clamp-1 max-w-[200px]">
-                                    {record.description}
-                                </div>
-                            )}
                         </div>
                     </div>
                 ),
+            },
+            {
+                key: 'description',
+                dataIndex: 'description',
+                title: 'Mô tả',
+                render: (text: string) => <span className="text-muted-foreground">{text || '—'}</span>,
             },
             {
                 key: 'progress',

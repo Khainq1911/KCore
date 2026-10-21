@@ -29,6 +29,7 @@ import {
     Card,
     Empty,
     Pagination,
+    Progress,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
@@ -223,14 +224,15 @@ export default function BudgetPage() {
                         )}
                         <div>
                             <div className="font-medium text-foreground">{record.name}</div>
-                            {record.description && (
-                                <div className="text-xs text-muted-foreground line-clamp-1 max-w-[200px]">
-                                    {record.description}
-                                </div>
-                            )}
                         </div>
                     </div>
                 ),
+            },
+            {
+                key: 'description',
+                dataIndex: 'description',
+                title: 'Mô tả',
+                render: (text: string) => <span className="text-muted-foreground">{text || '—'}</span>,
             },
             {
                 key: 'period',
@@ -274,6 +276,25 @@ export default function BudgetPage() {
                         {formatCurrency(amount)}
                     </span>
                 ),
+            },
+            {
+                key: 'spent_percentage',
+                title: 'Đã tiêu',
+                width: 175,
+                render: (_: any, record: any) => {
+                    const percent = Number(record.spent_percentage || 0);
+                    return (
+                        <div className="min-w-[135px]">
+                            <div className="flex justify-between text-xs mb-1">
+                                <span className="text-muted-foreground">{formatCurrency(record.spent_amount || 0)}</span>
+                                <span className={`font-semibold ${record.is_exceeded ? 'text-destructive' : 'text-foreground'}`}>
+                                    {percent.toFixed(1)}%
+                                </span>
+                            </div>
+                            <Progress percent={Math.min(Math.round(percent), 100)} status={record.is_exceeded ? 'exception' : 'normal'} strokeColor={record.is_alert ? '#faad14' : undefined} showInfo={false} size="small" />
+                        </div>
+                    );
+                },
             },
             {
                 key: 'status',
@@ -492,6 +513,16 @@ export default function BudgetPage() {
                                                 <div className="font-mono text-lg font-bold text-primary mt-0.5">
                                                     {formatCurrency(item.amount_limit || 0)}
                                                 </div>
+                                            </div>
+
+                                            <div className="mb-3">
+                                                <div className="flex justify-between text-xs mb-1">
+                                                    <span className="text-muted-foreground">Đã tiêu</span>
+                                                    <span className={`font-semibold ${item.is_exceeded ? 'text-destructive' : 'text-foreground'}`}>
+                                                        {Number(item.spent_percentage || 0).toFixed(1)}%
+                                                    </span>
+                                                </div>
+                                                <Progress percent={Math.min(Math.round(Number(item.spent_percentage || 0)), 100)} status={item.is_exceeded ? 'exception' : 'normal'} strokeColor={item.is_alert ? '#faad14' : undefined} showInfo={false} size="small" />
                                             </div>
 
                                             {/* Period & Scope */}

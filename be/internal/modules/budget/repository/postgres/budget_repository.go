@@ -161,7 +161,7 @@ func (r *budgetRepository) GetBudgetTransactions(ctx context.Context, budget *mo
 	var total int64
 	var totalSpent int64
 
-	baseQuery := r.db.WithContext(ctx).Model(&models.Transaction{})
+	baseQuery := r.db.WithContext(ctx).Model(&models.Transaction{}).Where("transactions.deleted_at IS NULL")
 
 	// Filter by owner
 	switch budget.OwnerType {
@@ -246,4 +246,40 @@ func (r *budgetRepository) GetBudgetTransactions(ctx context.Context, budget *mo
 
 	err := listQuery.Order("created_at DESC").Find(&transactions).Error
 	return transactions, total, totalSpent, err
+}
+
+func (r *budgetRepository) GetBudgetSpent(ctx context.Context, budget *models.Budget) (int64, error) {
+	query := r.db.WithContext(ctx).Model(&models.Transaction{}).
+		Where("transactions.deleted_at IS NULL").
+		Where("status = ? AND type = ?", models.TransactionStatusCompleted, models.TransactionTypeExpense).
+		Where("transaction_date >= ? AND transaction_date <= ?", budget.StartDate, budget.EndDate)
+
+	switch budget.OwnerType {
+	case models.OwnerTypeUser:
+		userID := budget.CreatedBy
+		if budget.UserID != nil {
+			userID = *budget.UserID
+		}
+		query = query.Where("owner_type = ? AND user_id = ?", models.OwnerTypeUser, userID)
+	case models.OwnerTypeGroup:
+		if budget.GroupID == nil {
+			return 0, nil
+		}
+		query = query.Where("owner_type = ? AND group_id = ?", models.OwnerTypeGroup, *budget.GroupID)
+	}
+
+	if budget.ScopeType == models.ScopeTypeCategories {
+		categoryIDs := make([]uuid.UUID, 0, len(budget.Categories))
+		for _, category := range budget.Categories {
+			categoryIDs = append(categoryIDs, category.ID)
+		}
+		if len(categoryIDs) == 0 {
+			return 0, nil
+		}
+		query = query.Where("category_id IN (?)", categoryIDs)
+	}
+
+	var totalSpent int64
+	err := query.Select("COALESCE(SUM(amount), 0)").Row().Scan(&totalSpent)
+	return totalSpent, err
 }

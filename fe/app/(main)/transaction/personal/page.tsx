@@ -162,6 +162,12 @@ export default function PersonalTransactionsPage() {
                 render: (text) => <span className="font-medium text-foreground">{text}</span>,
             },
             {
+                key: 'description',
+                dataIndex: 'description',
+                title: 'Mô tả',
+                render: (text: string) => <span className="text-muted-foreground">{text || '—'}</span>,
+            },
+            {
                 key: 'type',
                 dataIndex: 'type',
                 title: 'Loại',
