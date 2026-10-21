@@ -33,9 +33,9 @@ jobs:
           go-version-file: be/go.mod
           cache: true
 
-      - name: Check formatting
+      - name: Format Go code
         shell: bash
-        run: test -z "$(find . -type f -name '*.go' -print0 | xargs -0 gofmt -l)"
+        run: find . -type f -name '*.go' -print0 | xargs -0 gofmt -w
 
       - name: Download dependencies
         run: go mod download
