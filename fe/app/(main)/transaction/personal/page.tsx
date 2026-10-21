@@ -84,6 +84,10 @@ export default function PersonalTransactionsPage() {
     });
 
     const handleDelete = (transaction: any) => {
+        if (transaction.status === 'completed') {
+            message.warning('Giao dịch đã hoàn thành không thể xóa');
+            return;
+        }
         Modal.confirm({
             title: 'Xác nhận xóa giao dịch',
             content: `Bạn có chắc chắn muốn xóa giao dịch "${transaction.name}" (${transaction.code})?`,
@@ -113,7 +117,10 @@ export default function PersonalTransactionsPage() {
             key: 'edit',
             icon: <EditOutlined />,
             label: 'Chỉnh sửa',
+            disabled: record.status === 'completed',
+            title: record.status === 'completed' ? 'Giao dịch đã hoàn thành không thể chỉnh sửa' : undefined,
             onClick: () => {
+                if (record.status === 'completed') return;
                 setSelectedTransaction(record);
                 setModalMode('edit');
                 setIsModalVisible(true);
@@ -127,6 +134,8 @@ export default function PersonalTransactionsPage() {
             icon: <DeleteOutlined />,
             label: 'Xóa',
             danger: true,
+            disabled: record.status === 'completed',
+            title: record.status === 'completed' ? 'Giao dịch đã hoàn thành không thể xóa' : undefined,
             onClick: () => handleDelete(record),
         },
     ];
@@ -385,3 +394,4 @@ export default function PersonalTransactionsPage() {
         </div>
     );
 }
+

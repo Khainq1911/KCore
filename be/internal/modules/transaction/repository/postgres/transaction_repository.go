@@ -219,8 +219,43 @@ func (r *transactionRepository) Update(ctx context.Context, tx *models.Transacti
 }
 
 func (r *transactionRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	now := time.Now()
-	return r.db.WithContext(ctx).Model(&models.Transaction{}).
-		Where("id = ?", id).
-		Update("deleted_at", now).Error
+	return r.db.WithContext(ctx).Transaction(func(dbTx *gorm.DB) error {
+		var tx models.Transaction
+		if err := dbTx.Where("id = ? AND deleted_at IS NULL", id).First(&tx).Error; err != nil {
+			return err
+		}
+		if tx.AccountID == nil || *tx.AccountID == uuid.Nil {
+			return errors.New("account_id is required")
+		}
+
+		// Reverse the balance change that was applied when the transaction was created.
+		var reverseChange int64
+		switch tx.Type {
+		case models.TransactionTypeIncome, models.TransactionTypeRefund:
+			reverseChange = -tx.Amount
+		case models.TransactionTypeExpense, models.TransactionTypeTransfer, models.TransactionTypeGroupDeposit, models.TransactionTypeGoalDeposit, models.TransactionTypeAdjustment:
+			reverseChange = tx.Amount
+		default:
+			reverseChange = tx.Amount
+		}
+
+		if err := dbTx.Model(&models.Account{}).
+			Where("id = ?", *tx.AccountID).
+			Update("current_balance", gorm.Expr("current_balance + ?", reverseChange)).Error; err != nil {
+			return err
+		}
+
+		if tx.Type == models.TransactionTypeGroupDeposit && tx.GroupID != nil && *tx.GroupID != uuid.Nil {
+			if err := dbTx.Model(&models.Group{}).
+				Where("id = ?", *tx.GroupID).
+				Update("balance", gorm.Expr("balance - ?", tx.Amount)).Error; err != nil {
+				return err
+			}
+		}
+
+		return dbTx.Model(&models.Transaction{}).
+			Where("id = ? AND deleted_at IS NULL", id).
+			Update("deleted_at", time.Now()).Error
+	})
 }
+
