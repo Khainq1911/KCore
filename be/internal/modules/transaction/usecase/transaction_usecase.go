@@ -275,7 +275,6 @@ func (u *transactionUsecase) UpdateTransaction(ctx context.Context, id uuid.UUID
 	if err != nil {
 		return nil, err
 	}
-
 	// Permission checks
 	switch tx.OwnerType {
 	case models.OwnerTypeUser:
@@ -290,6 +289,9 @@ func (u *transactionUsecase) UpdateTransaction(ctx context.Context, id uuid.UUID
 		if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
 			return nil, errors.New("you are not an active member of this group")
 		}
+	}
+	if tx.Status == models.TransactionStatusCompleted {
+		return nil, errors.New("completed transactions cannot be updated")
 	}
 
 	// If category is changing, validate category
@@ -397,7 +399,6 @@ func (u *transactionUsecase) DeleteTransaction(ctx context.Context, id uuid.UUID
 	if err != nil {
 		return err
 	}
-
 	// Permission checks
 	switch tx.OwnerType {
 	case models.OwnerTypeUser:
@@ -412,6 +413,9 @@ func (u *transactionUsecase) DeleteTransaction(ctx context.Context, id uuid.UUID
 		if err != nil || member == nil || member.Status != models.GroupMemberStatusActive {
 			return errors.New("you are not an active member of this group")
 		}
+	}
+	if tx.Status == models.TransactionStatusCompleted {
+		return errors.New("completed transactions cannot be deleted")
 	}
 
 	removed, err := u.txRepo.DeleteDocuments(ctx, id, nil)
@@ -428,3 +432,4 @@ func (u *transactionUsecase) DeleteTransaction(ctx context.Context, id uuid.UUID
 	}
 	return nil
 }
+

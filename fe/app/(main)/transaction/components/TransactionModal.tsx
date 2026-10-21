@@ -324,6 +324,10 @@ export default function TransactionModal({
     });
 
     const handleSubmit = () => {
+        if (mode === 'edit' && (txDetailData || initialData)?.status === 'completed') {
+            message.warning('Giao dịch đã hoàn thành không thể chỉnh sửa');
+            return;
+        }
         form.validateFields().then((values) => {
             if (mode === 'create') {
                 createMutation.mutate(values);
@@ -340,7 +344,8 @@ export default function TransactionModal({
         return `Chi tiết ${entityText}`;
     };
 
-    const isView = mode === 'view';
+    const isCompleted = mode !== 'create' && (txDetailData || initialData)?.status === 'completed';
+    const isView = mode === 'view' || isCompleted;
     const isLoading = createMutation.isPending || updateMutation.isPending;
 
     return (
@@ -568,3 +573,4 @@ export default function TransactionModal({
         </Modal>
     );
 }
+
