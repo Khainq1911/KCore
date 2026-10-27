@@ -18,6 +18,34 @@ export const apiService = {
     return res.json();
   },
 
+  register: async (name: string, email: string, password: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Đăng ký thất bại');
+    }
+    return res.json();
+  },
+
+  googleLogin: async (idToken: string): Promise<any> => {
+    const res = await fetch(`${BASE_URL}/google-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_token: idToken }),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || 'Đăng nhập Google thất bại');
+    }
+    return res.json();
+  },
+
   getPermissions: async (authToken: string): Promise<any> => {
     const res = await fetch(`${BASE_URL}/users/me`, {
       headers: {

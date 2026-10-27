@@ -2,7 +2,10 @@ package usecase
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
+	"strings"
 	"time"
 
 	"personal-life/internal/models"
@@ -11,20 +14,23 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
+	"google.golang.org/api/idtoken"
 	"gorm.io/gorm"
 )
 
 type authUsecase struct {
-	userRepo      userDomain.UserRepository
-	jwtSecret     []byte
-	refreshSecret []byte
+	userRepo       userDomain.UserRepository
+	jwtSecret      []byte
+	refreshSecret  []byte
+	googleClientID string
 }
 
-func NewAuthUsecase(userRepo userDomain.UserRepository, jwtSecret, refreshSecret string) domain.AuthUsecase {
+func NewAuthUsecase(userRepo userDomain.UserRepository, jwtSecret, refreshSecret, googleClientID string) domain.AuthUsecase {
 	return &authUsecase{
-		userRepo:      userRepo,
-		jwtSecret:     []byte(jwtSecret),
-		refreshSecret: []byte(refreshSecret),
+		userRepo:       userRepo,
+		jwtSecret:      []byte(jwtSecret),
+		refreshSecret:  []byte(refreshSecret),
+		googleClientID: googleClientID,
 	}
 }
 
@@ -34,6 +40,9 @@ func (u *authUsecase) Login(ctx context.Context, req *domain.LoginRequestDTO) (*
 	if err != nil {
 		return nil, errors.New("invalid email or password")
 	}
+	if user.Status != "active" {
+		return nil, errors.New("account is inactive")
+	}
 
 	// Compare password
 	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password))
@@ -41,9 +50,86 @@ func (u *authUsecase) Login(ctx context.Context, req *domain.LoginRequestDTO) (*
 		return nil, errors.New("invalid email or password")
 	}
 
+	return u.issueTokens(user)
+}
+
+func (u *authUsecase) GoogleLogin(ctx context.Context, req *domain.GoogleLoginRequestDTO) (*domain.LoginResponseDTO, error) {
+	if strings.TrimSpace(u.googleClientID) == "" {
+		return nil, errors.New("Google authentication is not configured")
+	}
+
+	payload, err := idtoken.Validate(ctx, req.IDToken, u.googleClientID)
+	if err != nil || payload == nil {
+		return nil, errors.New("invalid Google identity token")
+	}
+	emailClaim, emailOK := payloadClaimString(payload, "email")
+	verifiedClaim, verifiedOK := payloadClaimBool(payload, "email_verified")
+	if !emailOK || !verifiedOK || !verifiedClaim || payload.Issuer != "https://accounts.google.com" {
+		return nil, errors.New("invalid Google identity token")
+	}
+
+	email := strings.ToLower(strings.TrimSpace(emailClaim))
+	user, err := u.userRepo.GetByEmail(ctx, email)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		passwordBytes := make([]byte, 32)
+		if _, err := rand.Read(passwordBytes); err != nil {
+			return nil, errors.New("failed to create account")
+		}
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(hex.EncodeToString(passwordBytes)), bcrypt.DefaultCost)
+		if err != nil {
+			return nil, errors.New("failed to create account")
+		}
+		user = &models.User{
+			Name:     payloadClaimStringOrEmpty(payload, "name"),
+			Email:    email,
+			Password: string(hashedPassword),
+			Status:   "active",
+		}
+		if user.Name == "" {
+			user.Name = email
+		}
+		if err := u.userRepo.Create(ctx, user); err != nil {
+			// A concurrent first login may have created the same email.
+			if existing, lookupErr := u.userRepo.GetByEmail(ctx, email); lookupErr == nil {
+				user = existing
+			} else {
+				return nil, err
+			}
+		}
+	} else if err != nil {
+		return nil, err
+	}
+	if err := u.assignDefaultRole(ctx, user); err != nil {
+		return nil, err
+	}
+
+	if user.Status != "active" {
+		return nil, errors.New("account is inactive")
+	}
+	return u.issueTokens(user)
+}
+
+func payloadClaimString(payload *idtoken.Payload, key string) (string, bool) {
+	value, ok := payload.Claims[key].(string)
+	return value, ok
+}
+
+func payloadClaimStringOrEmpty(payload *idtoken.Payload, key string) string {
+	value, _ := payloadClaimString(payload, key)
+	return value
+}
+
+func payloadClaimBool(payload *idtoken.Payload, key string) (bool, bool) {
+	value, ok := payload.Claims[key].(bool)
+	return value, ok
+}
+
+func (u *authUsecase) issueTokens(user *models.User) (*domain.LoginResponseDTO, error) {
 	var roles []string
 	for _, role := range user.Roles {
-		roles = append(roles, role.Code)
+		if role.Status == "active" {
+			roles = append(roles, role.Code)
+		}
 	}
 
 	// Create access token (15 minutes expiration)
@@ -86,6 +172,19 @@ func (u *authUsecase) Login(ctx context.Context, req *domain.LoginRequestDTO) (*
 	}, nil
 }
 
+func (u *authUsecase) assignDefaultRole(ctx context.Context, user *models.User) error {
+	for _, role := range user.Roles {
+		if role.Status == "active" {
+			return nil
+		}
+	}
+	role, err := u.userRepo.GetRoleByCode(ctx, "USER")
+	if err != nil {
+		return errors.New("default user role is not configured")
+	}
+	return u.userRepo.AssignRoles(ctx, user, []models.Role{*role})
+}
+
 func (u *authUsecase) Register(ctx context.Context, req *domain.RegisterRequestDTO) (*domain.RegisterResponseDTO, error) {
 	// Check if user already exists
 	_, err := u.userRepo.GetByEmail(ctx, req.Email)
@@ -112,6 +211,9 @@ func (u *authUsecase) Register(ctx context.Context, req *domain.RegisterRequestD
 
 	err = u.userRepo.Create(ctx, user)
 	if err != nil {
+		return nil, err
+	}
+	if err := u.assignDefaultRole(ctx, user); err != nil {
 		return nil, err
 	}
 

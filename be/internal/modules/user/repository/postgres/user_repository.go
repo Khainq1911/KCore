@@ -41,11 +41,19 @@ func (r *userRepository) GetWithRolesAndPermissions(ctx context.Context, id uuid
 
 func (r *userRepository) GetByEmail(ctx context.Context, email string) (*models.User, error) {
 	var user models.User
-	err := r.db.WithContext(ctx).Preload("Roles").First(&user, "email = ?", email).Error
+	err := r.db.WithContext(ctx).Preload("Roles").Where("LOWER(email) = LOWER(?)", email).First(&user).Error
 	if err != nil {
 		return nil, err
 	}
 	return &user, nil
+}
+
+func (r *userRepository) GetRoleByCode(ctx context.Context, code string) (*models.Role, error) {
+	var role models.Role
+	if err := r.db.WithContext(ctx).Where("code = ?", code).First(&role).Error; err != nil {
+		return nil, err
+	}
+	return &role, nil
 }
 
 func (r *userRepository) GetAll(ctx context.Context, queryParams *domain.GetUsersQueryDTO) ([]models.User, int64, error) {
