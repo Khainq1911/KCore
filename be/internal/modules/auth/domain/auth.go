@@ -27,6 +27,10 @@ type LoginResponseDTO struct {
 	RefreshToken string `json:"refresh_token"`
 }
 
+type GoogleLoginRequestDTO struct {
+	IDToken string `json:"id_token" binding:"required"`
+}
+
 type RefreshTokenRequestDTO struct {
 	RefreshToken string `json:"refresh_token" binding:"required"`
 }
@@ -38,6 +42,7 @@ type RefreshTokenResponseDTO struct {
 
 type AuthUsecase interface {
 	Login(ctx context.Context, req *LoginRequestDTO) (*LoginResponseDTO, error)
+	GoogleLogin(ctx context.Context, req *GoogleLoginRequestDTO) (*LoginResponseDTO, error)
 	Register(ctx context.Context, req *RegisterRequestDTO) (*RegisterResponseDTO, error)
 	RefreshToken(ctx context.Context, req *RefreshTokenRequestDTO) (*RefreshTokenResponseDTO, error)
 }

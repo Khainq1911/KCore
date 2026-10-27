@@ -218,7 +218,7 @@ func main() {
 	uRepo := userPostgres.NewUserRepository(db.DB)
 
 	// Init Auth Module (Public)
-	aUsecase := authUsecase.NewAuthUsecase(uRepo, jwtSecret, jwtRefreshSecret)
+	aUsecase := authUsecase.NewAuthUsecase(uRepo, jwtSecret, jwtRefreshSecret, os.Getenv("GOOGLE_CLIENT_ID"))
 	authHttp.NewAuthHandler(publicApiV1, aUsecase)
 
 	// Protected API group

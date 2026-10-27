@@ -68,3 +68,14 @@ migrate create -ext sql -dir migrations -seq them_bang_moi
 Set `GEMINI_API_KEY` for the backend. `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`.
 
 Send a receipt image as multipart field `receipt` to `POST /api/v1/receipts/extract` with the normal JWT authorization header. The response contains `name` and numeric `total_price`.
+
+## 5. Google Authentication
+
+Set `GOOGLE_CLIENT_ID` in `be/.env` to the Web OAuth 2.0 client ID from Google Cloud. The frontend must use the same value as `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+
+Configure these authorized JavaScript origins in Google Cloud:
+
+- `http://localhost:3000`
+- `https://khainq.id.vn`
+
+The public endpoint is `POST /api/v1/google-login` with body `{ "id_token": "<Google ID token>" }`. The backend verifies the token, links an existing user by verified email or creates a new `USER` account, then returns the normal application JWT pair.

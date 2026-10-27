@@ -7,6 +7,7 @@ import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ConfigProvider, App } from "antd";
 import { antdTheme } from "@/lib/antd-theme";
 import { CursorFollower } from "@/components/common/CursorFollower";
+import Script from "next/script";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -30,6 +31,7 @@ export default function RootLayout({
       className={`${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
         <AntdRegistry>
           <ConfigProvider theme={antdTheme}>
             <App>

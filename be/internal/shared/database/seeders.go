@@ -3,6 +3,7 @@ package database
 import (
 	"log"
 	"os"
+	"strings"
 
 	"personal-life/internal/models"
 
@@ -14,15 +15,23 @@ import (
 )
 
 func SeedData(db *gorm.DB) {
-	// Khởi tạo Role ADMIN
+	// Khởi tạo các role hệ thống.
 	adminRole := models.Role{
 		Code: "ADMIN",
 		Name: "Admin",
+	}
+	userRole := models.Role{
+		Code: "USER",
+		Name: "User",
 	}
 
 	// Kiểm tra nếu role chưa tồn tại thì tạo mới
 	if err := db.Where("code = ?", adminRole.Code).FirstOrCreate(&adminRole).Error; err != nil {
 		log.Printf("❌ Failed to seed Admin role: %v\n", err)
+		return
+	}
+	if err := db.Where("code = ?", userRole.Code).FirstOrCreate(&userRole).Error; err != nil {
+		log.Printf("❌ Failed to seed User role: %v\n", err)
 		return
 	}
 
@@ -131,9 +140,37 @@ func SeedPermissions(db *gorm.DB, enforcer *casbin.Enforcer, permissions []model
 	for _, p := range permissions {
 		enforcer.AddPolicy("ADMIN", p.Path, p.Method)
 	}
+
+	// USER receives application permissions but not access-management permissions.
+	var userRole models.Role
+	if err := db.Where("code = ?", "USER").First(&userRole).Error; err == nil {
+		userPermissions := make([]models.Permission, 0, len(permsFromDB))
+		for _, permission := range permsFromDB {
+			if isUserPermission(permission) {
+				userPermissions = append(userPermissions, permission)
+			}
+		}
+		if err := db.Model(&userRole).Association("Permissions").Replace(&userPermissions); err != nil {
+			log.Printf("❌ Failed to assign User permissions: %v\n", err)
+		}
+		enforcer.RemoveFilteredPolicy(0, "USER")
+		for _, permission := range userPermissions {
+			enforcer.AddPolicy("USER", permission.Path, permission.Method)
+		}
+	}
 	enforcer.SavePolicy()
 
-	log.Println("✅ Permissions seeded and granted to ADMIN successfully")
+	log.Println("✅ Permissions seeded and granted to ADMIN and USER successfully")
+}
+
+func isUserPermission(permission models.Permission) bool {
+	if permission.Path == "/api/v1/users/me" || permission.Path == "/api/v1/users/me/password" {
+		return true
+	}
+	return permission.Path != "/api/v1/users" &&
+		!strings.HasPrefix(permission.Path, "/api/v1/users/") &&
+		!strings.HasPrefix(permission.Path, "/api/v1/roles") &&
+		!strings.HasPrefix(permission.Path, "/api/v1/permissions")
 }
 
 func SeedGroupPermissions(db *gorm.DB, groupEnforcer *casbin.Enforcer) {

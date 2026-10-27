@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import { ArrowRightOutlined, CalendarOutlined, CheckCircleFilled, CheckOutlined,
 import { Button, Card, Col, Divider, Form, Input, Modal, Progress, Row, Space, Tag, Typography, message } from "antd";
 import { useAuth } from "@/components/provider/AuthProvider";
 import { apiService } from "@/lib/api";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 const tasks = [
   { title: "Cập nhật các khoản chi trong ngày", meta: "Xong", done: true },
@@ -39,17 +40,28 @@ export default function Home() {
       messageApi.error(error.message || "Có lỗi xảy ra trong quá trình đăng nhập");
     },
   });
+  const registerMutation = useMutation({
+    mutationFn: (values: { name: string; email: string; password: string }) => apiService.register(values.name, values.email, values.password),
+    onSuccess: () => { setAuthMode("login"); form.resetFields(); messageApi.success("Đăng ký thành công. Hãy đăng nhập để bắt đầu."); },
+    onError: (error: Error) => { messageApi.error(error.message || "Có lỗi xảy ra trong quá trình đăng ký"); },
+  });
+  const googleLoginMutation = useMutation({
+    mutationFn: (credential: string) => apiService.googleLogin(credential),
+    onSuccess: (res) => { login(res.data.token); router.push("/dashboard"); },
+    onError: (error: Error) => { messageApi.error(error.message || "Đăng nhập Google thất bại"); },
+  });
 
   useEffect(() => {
     const timer = window.setInterval(() => setActiveNews((current) => (current + 1) % news.length), 5000);
     return () => window.clearInterval(timer);
   }, []);
 
-  const openAuth = (mode: "login" | "signup") => { form.resetFields(); loginMutation.reset(); setAuthMode(mode); };
+  const openAuth = (mode: "login" | "signup") => { form.resetFields(); loginMutation.reset(); registerMutation.reset(); googleLoginMutation.reset(); setAuthMode(mode); };
   const submitAuth = (values: { email: string; password: string; name?: string }) => {
     if (authMode === "login") { loginMutation.mutate(values); return; }
-    setAuthMode(null); messageApi.success("Không gian của bạn đã sẵn sàng. Hãy đăng nhập để bắt đầu.");
+    registerMutation.mutate({ name: values.name || "", email: values.email, password: values.password });
   };
+  const handleGoogleCredential = useCallback((credential: string) => googleLoginMutation.mutate(credential), [googleLoginMutation]);
   const updatePointer = (event: React.PointerEvent<HTMLDivElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width;
@@ -109,7 +121,8 @@ export default function Home() {
 
       <Modal open={authMode !== null} onCancel={() => setAuthMode(null)} footer={null} centered destroyOnHidden className="auth-modal-new" title={null}>
         <div className="auth-modal-heading"><div className="home-brand"><span>K</span> Digital Life<i>.</i></div><div className="section-kicker">{authMode === "login" ? "CHÀO MỪNG TRỞ LẠI" : "BẮT ĐẦU HÀNH TRÌNH"}</div><Typography.Title level={2}>{authMode === "login" ? "Tiếp tục nhịp sống của bạn." : "Quản lý cuộc sống nhẹ nhàng hơn."}</Typography.Title><Typography.Paragraph>{authMode === "login" ? "Đăng nhập để tiếp tục những gì bạn đang thực hiện." : "Bắt đầu với góc nhìn rõ ràng hơn về thời gian, tài chính và công việc."}</Typography.Paragraph></div>
-        <Form form={form} layout="vertical" onFinish={submitAuth} requiredMark={false}>{authMode === "signup" && <Form.Item name="name" label="Họ và tên" rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}><Input size="large" /></Form.Item>}<Form.Item name="email" label="Địa chỉ email" rules={[{ required: true, type: "email", message: "Vui lòng nhập email hợp lệ" }]}><Input size="large" prefix={<SafetyCertificateOutlined />} /></Form.Item><Form.Item name="password" label="Mật khẩu" rules={[{ required: true, min: 6, message: "Mật khẩu tối thiểu 6 ký tự" }]}><Input.Password size="large" prefix={<LockOutlined />} /></Form.Item><Button type="primary" htmlType="submit" size="large" block shape="round" loading={loginMutation.isPending}>{authMode === "login" ? "Vào không gian của tôi" : "Tạo không gian của bạn"} <ArrowRightOutlined /></Button></Form>
+        <Form form={form} layout="vertical" onFinish={submitAuth} requiredMark={false}>{authMode === "signup" && <Form.Item name="name" label="Họ và tên" rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}><Input size="large" /></Form.Item>}<Form.Item name="email" label="Địa chỉ email" rules={[{ required: true, type: "email", message: "Vui lòng nhập email hợp lệ" }]}><Input size="large" prefix={<SafetyCertificateOutlined />} /></Form.Item><Form.Item name="password" label="Mật khẩu" rules={[{ required: true, min: 6, message: "Mật khẩu tối thiểu 6 ký tự" }]}><Input.Password size="large" prefix={<LockOutlined />} /></Form.Item><Button type="primary" htmlType="submit" size="large" block shape="round" loading={loginMutation.isPending || registerMutation.isPending}>{authMode === "login" ? "Vào không gian của tôi" : "Tạo không gian của bạn"} <ArrowRightOutlined /></Button></Form>
+        <Divider plain>hoặc</Divider><GoogleSignInButton onCredential={handleGoogleCredential} />
         <Divider plain>{authMode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}</Divider><Button type="link" block onClick={() => openAuth(authMode === "login" ? "signup" : "login")}>{authMode === "login" ? "Dùng miễn phí" : "Đăng nhập"}</Button>
       </Modal>
     </main>

@@ -20,7 +20,27 @@ func NewAuthHandler(r *gin.RouterGroup, authUsecase domain.AuthUsecase) {
 	}
 
 	r.POST("/login", handler.Login)
+	r.POST("/google-login", handler.GoogleLogin)
 	r.POST("/register", handler.Register)
+}
+
+func (h *AuthHandler) GoogleLogin(c *gin.Context) {
+	var req domain.GoogleLoginRequestDTO
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(errors.ErrBadRequest(err))
+		return
+	}
+
+	res, err := h.authUsecase.GoogleLogin(c.Request.Context(), &req)
+	if err != nil {
+		if err.Error() == "invalid Google identity token" || err.Error() == "account is inactive" {
+			c.Error(errors.New(http.StatusUnauthorized, err.Error(), err))
+			return
+		}
+		c.Error(errors.ErrInternalServerError(err))
+		return
+	}
+	response.Success(c, http.StatusOK, "Google login successful", res)
 }
 
 func (h *AuthHandler) Login(c *gin.Context) {
@@ -32,7 +52,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 	res, err := h.authUsecase.Login(c.Request.Context(), &req)
 	if err != nil {
-		if err.Error() == "invalid email or password" {
+		if err.Error() == "invalid email or password" || err.Error() == "account is inactive" {
 			c.Error(errors.New(http.StatusUnauthorized, err.Error(), err))
 			return
 		}
