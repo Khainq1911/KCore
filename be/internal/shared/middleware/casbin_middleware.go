@@ -1,9 +1,7 @@
 package middleware
 
 import (
-	"fmt"
 	"net/http"
-
 	"github.com/casbin/casbin/v3"
 	"github.com/gin-gonic/gin"
 )
@@ -37,7 +35,6 @@ func CasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Error occurred during authorization"})
 			return
 		}
-		fmt.Println(roles)
 		for _, role := range roles {
 			// Casbin subjects are case-sensitive. Match role codes exactly,
 			// including letter casing.
@@ -50,7 +47,6 @@ func CasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 			}
 
 			roleAllowed, err := enforcer.Enforce(subject, obj, act)
-			fmt.Println(roleAllowed)
 			if err != nil {
 				c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Error occurred during authorization"})
 				return
