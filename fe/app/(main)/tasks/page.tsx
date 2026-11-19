@@ -431,7 +431,7 @@ export default function TasksPage() {
                     </div>
                 </div>
 
-                <div className="flex justify-end gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:justify-end">
                     <Button onClick={handleDownloadTemplate} icon={<DownloadOutlined />}>Tải template</Button>
                     <Button onClick={() => setImportModalVisible(true)} icon={<UploadOutlined />}>Import Excel</Button>
                     <Button onClick={handleResetFilters} icon={<UndoOutlined className="w-4 h-4" />}>

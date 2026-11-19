@@ -102,7 +102,7 @@ export function Header({ collapsed, setCollapsed, mobileSidebarOpen, setMobileSi
   };
 
   return (
-    <AntHeader className="flex items-center justify-between !px-3 !md:px-6 border-b border-outline-variant/30 z-10 sticky top-0" style={{ background: '#fff', height: 56, lineHeight: '56px' }}>
+    <AntHeader className="fixed inset-x-0 top-0 z-30 flex shrink-0 items-center justify-between !px-3 !md:px-6 border-b border-outline-variant/30 md:sticky md:inset-x-auto" style={{ background: '#fff', height: 56, lineHeight: '56px' }}>
       <div className="flex items-center gap-2 md:gap-3 text-sm font-medium text-slate-500 min-w-0">
         <Button
           type="text"

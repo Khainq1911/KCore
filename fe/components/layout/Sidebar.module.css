@@ -1,0 +1,33 @@
+.sidebar {
+    min-height: 0;
+}
+
+.scrollArea {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.sidebar:hover .scrollArea {
+    scrollbar-color: rgb(100 116 139 / 38%) transparent;
+}
+
+.scrollArea::-webkit-scrollbar {
+    width: 5px;
+}
+
+.scrollArea::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollArea::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: transparent;
+}
+
+.sidebar:hover .scrollArea::-webkit-scrollbar-thumb {
+    background: rgb(100 116 139 / 38%);
+}
+
+.scrollArea::-webkit-scrollbar-button {
+    display: none;
+}

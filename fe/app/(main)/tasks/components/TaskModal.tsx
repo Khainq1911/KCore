@@ -195,8 +195,23 @@ export default function TaskModal({ visible, mode, initialData, onClose }: TaskM
             }
             open={visible}
             onCancel={onClose}
-            width={isMobile ? '95%' : 640}
+            width={isMobile ? 'calc(100vw - 24px)' : 640}
             centered
+            styles={isMobile ? {
+                container: {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    maxHeight: 'calc(100dvh - 32px)',
+                    overflow: 'hidden',
+                },
+                header: { flexShrink: 0, paddingInlineEnd: 24 },
+                body: {
+                    minHeight: 0,
+                    overflowY: 'auto',
+                    overscrollBehaviorY: 'contain',
+                },
+                footer: { flexShrink: 0, paddingTop: 8, paddingBottom: 44 },
+            } : undefined}
             destroyOnHidden
             footer={
                 isView ? (
