@@ -10,7 +10,7 @@ export function MainLayoutClient({ children }: { children: React.ReactNode }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   return (
-    <AntdLayout className="h-screen w-full font-sans bg-background overflow-hidden" hasSider>
+    <AntdLayout className="h-dvh w-full font-sans bg-background overflow-hidden" hasSider>
       <AppSidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
@@ -18,7 +18,7 @@ export function MainLayoutClient({ children }: { children: React.ReactNode }) {
         setMobileSidebarOpen={setMobileSidebarOpen}
       />
 
-      <AntdLayout className="bg-transparent flex-1 relative overflow-hidden">
+      <AntdLayout className="bg-transparent min-h-0 min-w-0 flex-1 relative overflow-hidden pt-14 md:pt-0">
         <Header
           collapsed={collapsed}
           setCollapsed={setCollapsed}
@@ -26,7 +26,7 @@ export function MainLayoutClient({ children }: { children: React.ReactNode }) {
           setMobileSidebarOpen={setMobileSidebarOpen}
         />
 
-        <AntdContent className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 lg:p-8 relative scroll-smooth bg-transparent">
+        <AntdContent className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 lg:p-8 relative scroll-smooth bg-transparent">
           <div className="relative z-10 h-full max-w-7xl mx-auto w-full min-w-0">
             {children}
           </div>

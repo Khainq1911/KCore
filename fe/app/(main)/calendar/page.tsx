@@ -140,6 +140,7 @@ export default function CalendarPage() {
                       key={date.format("YYYY-MM-DD")}
                       onClick={() => { setSelectedDate(date); if (!currentMonth) setMonth(date.startOf("month")); }}
                       block
+                      style={{ padding: 0 }}
                       className={`relative min-h-[50px] sm:min-h-[64px] rounded-lg p-1 sm:p-1.5 text-left transition-all border ${selected ? "bg-primary-fixed border-primary shadow-sm" : "bg-surface-container-lowest border-outline-variant/60 hover:bg-surface-container-low hover:border-outline-variant"} ${!currentMonth ? "opacity-40" : ""}`}
                     >
                       {dayJobs.length > 0 && (
@@ -149,7 +150,7 @@ export default function CalendarPage() {
                       )}
                       <div className="flex w-full justify-center">
                         <div
-                          className={`flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-xs ${today ? "bg-primary text-white font-bold" : selected ? "text-on-primary-fixed font-semibold" : "text-on-surface"}`}
+                          className={`flex shrink-0 aspect-square items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-xs ${today ? "bg-primary text-white font-bold" : selected ? "text-on-primary-fixed font-semibold" : "text-on-surface"}`}
                         >
                           {date.date()}
                         </div>

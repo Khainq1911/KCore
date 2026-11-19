@@ -51,8 +51,8 @@ export function GoogleSignInButton({ onCredential }: { onCredential: (credential
         type: 'standard',
         theme: 'outline',
         size: 'large',
-        shape: 'pill',
-        width: 360,
+        shape: 'rectangular',
+        width: Math.min(360, containerRef.current.clientWidth),
         text: 'continue_with',
       });
       return true;

@@ -8,6 +8,7 @@ import { navSections, MenuItem as AppMenuItem } from '../../constants/menu';
 import { LogOut, ChevronDown } from 'lucide-react';
 import { Layout, Drawer, Dropdown, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
+import styles from './Sidebar.module.css';
 
 const { Sider } = Layout;
 
@@ -101,7 +102,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
           <button
             type="button"
             onClick={() => toggleExpand(item.name)}
-            className={`hover-lift w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 group select-none active:scale-[0.98] cursor-pointer hover:!bg-[#F0FDF4] ${
+            className={`hover-lift w-full flex items-center justify-between px-3 py-2 rounded-[6px] text-[13px] transition-all duration-150 group select-none active:scale-[0.98] cursor-pointer hover:!bg-[#F0FDF4] ${
               active
                 ? '!text-[#16A34A] font-semibold'
                 : '!text-slate-900 hover:!text-[#16A34A] font-medium'
@@ -114,7 +115,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
                     active ? '!text-[#16A34A]' : '!text-slate-700 group-hover:!text-[#16A34A]'
                   }`}
                 >
-                  {createElement(Icon, { className: 'w-5 h-5' })}
+                  {createElement(Icon, { className: 'w-[18px] h-[18px]' })}
                 </span>
               )}
               <span className="truncate">{item.name}</span>
@@ -142,7 +143,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
                       setOptimisticKey(child.path);
                       if (isMobile) setMobileSidebarOpen(false);
                     }}
-                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-all duration-150 group select-none active:scale-[0.98] ${
+                    className={`flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-[11px] transition-all duration-150 group select-none active:scale-[0.98] ${
                       childActive
                         ? '!bg-[#16A34A] !text-white font-semibold shadow-xs'
                         : '!text-slate-900 hover:!text-black hover:!bg-[#F0FDF4] border border-transparent font-medium'
@@ -155,7 +156,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
                             childActive ? '!text-white' : '!text-slate-600 group-hover:!text-black'
                           }`}
                         >
-                          {createElement(ChildIcon, { className: 'w-4 h-4' })}
+                          {createElement(ChildIcon, { className: 'w-3.5 h-3.5' })}
                         </span>
                       )}
                       <span className="truncate">{child.name}</span>
@@ -181,7 +182,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
           setOptimisticKey(item.path);
           if (isMobile) setMobileSidebarOpen(false);
         }}
-        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 group select-none active:scale-[0.98] ${
+        className={`w-full flex items-center justify-between px-3 py-2 rounded-[6px] text-[13px] transition-all duration-150 group select-none active:scale-[0.98] ${
           collapsed && !isMobile ? 'justify-center px-0' : ''
         } ${
           active
@@ -196,7 +197,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
                 active ? '!text-white' : '!text-slate-700 group-hover:!text-black'
               }`}
             >
-              {createElement(Icon, { className: 'w-5 h-5' })}
+              {createElement(Icon, { className: 'w-[18px] h-[18px]' })}
             </span>
           )}
           {(!collapsed || isMobile) && <span className="truncate">{item.name}</span>}
@@ -220,7 +221,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
                 childActive ? 'font-semibold !text-[#16A34A]' : '!text-slate-900'
               }`}
             >
-              {ChildIcon && createElement(ChildIcon, { className: 'w-4 h-4 shrink-0' })}
+              {ChildIcon && createElement(ChildIcon, { className: 'w-3.5 h-3.5 shrink-0' })}
               <span className="truncate">{child.name}</span>
             </Link>
           ),
@@ -258,15 +259,15 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
   };
 
   const sidebarContent = (isMobile: boolean) => (
-    <div className="flex flex-col h-full bg-white select-none">
+    <div className={`${styles.sidebar} flex flex-col h-full bg-white select-none`}>
       {/* Brand Header */}
-      <div className="h-20 flex items-center px-5 border-b border-slate-200/70 shrink-0">
+      <div className={`h-20 flex items-center border-b border-slate-200/70 shrink-0 ${collapsed && !isMobile ? 'px-3' : 'px-5'}`}>
         <div
           className={`font-bold text-lg tracking-tight flex items-center overflow-hidden w-full text-slate-900 ${
             collapsed && !isMobile ? 'justify-center' : ''
           }`}
         >
-          <span className="flex items-center justify-center w-7 h-7 text-xs font-extrabold rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-xs mr-2.5 text-white flex-shrink-0">
+          <span className={`flex items-center justify-center w-7 h-7 text-xs font-extrabold rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-xs text-white flex-shrink-0 ${collapsed && !isMobile ? '' : 'mr-2.5'}`}>
             K
           </span>
           {(!collapsed || isMobile) && (
@@ -276,7 +277,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
       </div>
 
       {/* Nav List */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
+      <div className={`${styles.scrollArea} min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-4 space-y-4`}>
         {filteredNavSections.map((section, idx) => (
           <div key={section.title || idx} className="space-y-1">
             {section.title && (!collapsed || isMobile) && (
@@ -302,7 +303,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
               onClick={logout}
               className="flex items-center justify-center w-full h-10 !text-slate-700 hover:!bg-rose-50 hover:!text-rose-600 rounded-xl transition-colors font-medium active:scale-95 cursor-pointer"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut className="w-[18px] h-[18px]" />
             </button>
           </Tooltip>
         ) : (
@@ -310,7 +311,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
             onClick={logout}
             className="flex items-center justify-center w-full gap-2 !text-slate-700 hover:!bg-rose-50 hover:!text-rose-600 h-10 rounded-xl transition-colors font-medium active:scale-95 cursor-pointer text-sm"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="w-[18px] h-[18px]" />
             <span>Đăng xuất</span>
           </button>
         )}

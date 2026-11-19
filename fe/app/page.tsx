@@ -78,7 +78,7 @@ export default function Home() {
       {contextHolder}<div className="home-glow home-glow-one" /><div className="home-glow home-glow-two" />
       <motion.nav className="home-nav" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, ease }}>
         <a className="home-brand" href="#top"><span>K</span> Digital Life<i>.</i></a>
-        <Space size="middle"><Button type="text" onClick={() => openAuth("login")}>Đăng nhập</Button><Button type="primary" shape="round" onClick={() => openAuth("signup")}>Dùng miễn phí <ArrowRightOutlined /></Button></Space>
+        <div className="home-nav-actions"><Button className="home-nav-login" type="text" onClick={() => openAuth("login")}>Đăng nhập</Button><Button className="home-nav-signup" type="primary" onClick={() => openAuth("signup")}>Dùng miễn phí <ArrowRightOutlined /></Button></div>
       </motion.nav>
 
       <section className="home-hero" id="top">
@@ -86,7 +86,7 @@ export default function Home() {
           <Tag color="green" icon={<SafetyCertificateOutlined />}>TRỢ LÝ CUỘC SỐNG CÁ NHÂN</Tag>
           <Typography.Title>Chạm vào nhịp sống<br /><span>cân bằng hơn.</span></Typography.Title>
           <Typography.Paragraph>Quản lý tài chính, thời gian, công việc và lịch cá nhân trong một không gian đồng bộ, dễ theo dõi.</Typography.Paragraph>
-          <Space size="middle" wrap><Button type="primary" size="large" shape="round" onClick={() => openAuth("signup")}>Bắt đầu quản lý <ArrowRightOutlined /></Button><Button type="text" size="large" icon={<PlayCircleFilled />} href="#overview">Khám phá cách hoạt động</Button></Space>
+          <Space size="middle" wrap><Button type="primary" size="large" onClick={() => openAuth("signup")}>Bắt đầu quản lý <ArrowRightOutlined /></Button><Button type="text" size="large" icon={<PlayCircleFilled />} href="#overview">Khám phá cách hoạt động</Button></Space>
           <div className="trust-row"><CheckCircleFilled /> Thiết kế cho những ngày bận rộn <span>•</span> Không cần thẻ tín dụng</div>
         </motion.div>
 
@@ -119,11 +119,15 @@ export default function Home() {
       <section className="home-news"><div><div className="section-kicker">CẬP NHẬT CÔNG NGHỆ</div><Typography.Title level={2}>Đáng để bạn<br /><span>theo dõi.</span></Typography.Title></div><div className="news-slider"><AnimatePresence mode="wait"><motion.div key={activeNews} className="news-slide" initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.35 }}><div className="news-art" style={{ background: news[activeNews].color }}><span>{activeNews === 0 ? "✦" : activeNews === 1 ? "◒" : "○"}</span></div><div><div className="section-kicker">{news[activeNews].eyebrow}</div><Typography.Title level={3}>{news[activeNews].title}</Typography.Title><Button type="link" href="#top">Đọc thêm <ArrowRightOutlined /></Button></div></motion.div></AnimatePresence><div className="news-controls"><Button type="text" onClick={() => setActiveNews((activeNews + news.length - 1) % news.length)}>←</Button><span>0{activeNews + 1} / 03</span><Button type="text" onClick={() => setActiveNews((activeNews + 1) % news.length)}>→</Button></div></div></section>
       <footer className="home-footer"><a className="home-brand" href="#top"><span>K</span> Digital Life<i>.</i></a><span>Không gian rõ ràng hơn cho một ngày tốt hơn.</span></footer>
 
-      <Modal open={authMode !== null} onCancel={() => setAuthMode(null)} footer={null} centered destroyOnHidden className="auth-modal-new" title={null}>
-        <div className="auth-modal-heading"><div className="home-brand"><span>K</span> Digital Life<i>.</i></div><div className="section-kicker">{authMode === "login" ? "CHÀO MỪNG TRỞ LẠI" : "BẮT ĐẦU HÀNH TRÌNH"}</div><Typography.Title level={2}>{authMode === "login" ? "Tiếp tục nhịp sống của bạn." : "Quản lý cuộc sống nhẹ nhàng hơn."}</Typography.Title><Typography.Paragraph>{authMode === "login" ? "Đăng nhập để tiếp tục những gì bạn đang thực hiện." : "Bắt đầu với góc nhìn rõ ràng hơn về thời gian, tài chính và công việc."}</Typography.Paragraph></div>
-        <Form form={form} layout="vertical" onFinish={submitAuth} requiredMark={false}>{authMode === "signup" && <Form.Item name="name" label="Họ và tên" rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}><Input size="large" /></Form.Item>}<Form.Item name="email" label="Địa chỉ email" rules={[{ required: true, type: "email", message: "Vui lòng nhập email hợp lệ" }]}><Input size="large" prefix={<SafetyCertificateOutlined />} /></Form.Item><Form.Item name="password" label="Mật khẩu" rules={[{ required: true, min: 6, message: "Mật khẩu tối thiểu 6 ký tự" }]}><Input.Password size="large" prefix={<LockOutlined />} /></Form.Item><Button type="primary" htmlType="submit" size="large" block shape="round" loading={loginMutation.isPending || registerMutation.isPending}>{authMode === "login" ? "Vào không gian của tôi" : "Tạo không gian của bạn"} <ArrowRightOutlined /></Button></Form>
-        <Divider plain>hoặc</Divider><GoogleSignInButton onCredential={handleGoogleCredential} />
-        <Divider plain>{authMode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}</Divider><Button type="link" block onClick={() => openAuth(authMode === "login" ? "signup" : "login")}>{authMode === "login" ? "Dùng miễn phí" : "Đăng nhập"}</Button>
+      <Modal open={authMode !== null} onCancel={() => setAuthMode(null)} footer={null} centered destroyOnHidden width={440} className="auth-modal-new" title={authMode === "login" ? "Đăng nhập" : "Tạo tài khoản"}>
+        <Form form={form} layout="vertical" onFinish={submitAuth} requiredMark={false}>
+          {authMode === "signup" && <Form.Item name="name" label="Họ và tên" rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}><Input size="middle" autoComplete="name" /></Form.Item>}
+          <Form.Item name="email" label="Địa chỉ email" rules={[{ required: true, type: "email", message: "Vui lòng nhập email hợp lệ" }]}><Input size="middle" type="email" autoComplete="email" prefix={<SafetyCertificateOutlined />} /></Form.Item>
+          <Form.Item name="password" label="Mật khẩu" rules={[{ required: true, min: 6, message: "Mật khẩu tối thiểu 6 ký tự" }]}><Input.Password size="middle" autoComplete={authMode === "login" ? "current-password" : "new-password"} prefix={<LockOutlined />} /></Form.Item>
+          <Button type="primary" htmlType="submit" size="middle" block loading={loginMutation.isPending || registerMutation.isPending}>{authMode === "login" ? "Đăng nhập" : "Tạo tài khoản"} <ArrowRightOutlined /></Button>
+        </Form>
+        {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && <><Divider plain>hoặc tiếp tục với</Divider><GoogleSignInButton onCredential={handleGoogleCredential} /></>}
+        <div className="auth-modal-switch"><span>{authMode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}</span><Button type="link" onClick={() => openAuth(authMode === "login" ? "signup" : "login")}>{authMode === "login" ? "Đăng ký miễn phí" : "Đăng nhập"}</Button></div>
       </Modal>
     </main>
   );
