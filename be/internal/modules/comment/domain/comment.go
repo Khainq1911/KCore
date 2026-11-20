@@ -41,13 +41,14 @@ type ImageResponse struct {
 	FileSize   *int64    `json:"file_size,omitempty"`
 }
 type Response struct {
-	ID        uuid.UUID       `json:"id"`
-	Comment   string          `json:"comment"`
-	Star      int16           `json:"star"`
-	CreatedBy uuid.UUID       `json:"created_by"`
-	CreatedAt time.Time       `json:"created_at"`
-	UpdatedAt time.Time       `json:"updated_at"`
-	Images    []ImageResponse `json:"images"`
+	CreatedByName string          `json:"created_by_name"`
+	ID            uuid.UUID       `json:"id"`
+	Comment       string          `json:"comment"`
+	Star          int16           `json:"star"`
+	CreatedBy     uuid.UUID       `json:"created_by"`
+	CreatedAt     time.Time       `json:"created_at"`
+	UpdatedAt     time.Time       `json:"updated_at"`
+	Images        []ImageResponse `json:"images"`
 }
 type PageResponse struct {
 	Items       []Response `json:"items"`
@@ -65,15 +66,16 @@ type Repository interface {
 	Create(context.Context, *models.Comment) error
 	AttachImages(context.Context, uuid.UUID, []ImageInput) error
 	ReplaceImages(context.Context, uuid.UUID, []ImageInput) error
-	Get(context.Context, uuid.UUID, uuid.UUID) (*models.Comment, error)
-	List(context.Context, *Filter, uuid.UUID) ([]models.Comment, int64, float64, error)
+	Get(context.Context, uuid.UUID) (*models.Comment, error)
+	GetOwned(context.Context, uuid.UUID, uuid.UUID) (*models.Comment, error)
+	List(context.Context, *Filter) ([]models.Comment, int64, float64, error)
 	Update(context.Context, *models.Comment) error
 	Delete(context.Context, uuid.UUID, uuid.UUID) error
 }
 type Usecase interface {
 	Create(context.Context, *CreateRequest, uuid.UUID) (*Response, error)
-	List(context.Context, *Filter, uuid.UUID) (*PageResponse, error)
-	Get(context.Context, uuid.UUID, uuid.UUID) (*Response, error)
+	List(context.Context, *Filter) (*PageResponse, error)
+	Get(context.Context, uuid.UUID) (*Response, error)
 	Update(context.Context, uuid.UUID, *UpdateRequest, uuid.UUID) (*Response, error)
 	Delete(context.Context, uuid.UUID, uuid.UUID) error
 }

@@ -40,6 +40,8 @@ type ImageItem = {
 
 type Comment = {
   id: string;
+  created_by: string;
+  created_by_name?: string;
   comment: string;
   star: number;
   created_at: string;
@@ -47,7 +49,7 @@ type Comment = {
 };
 
 export default function CommentsPage() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { message } = App.useApp();
   const queryClient = useQueryClient();
 
@@ -65,13 +67,22 @@ export default function CommentsPage() {
 
   const query = useQuery({
     queryKey: ["comments", token],
-    queryFn: () => apiService.getComments(token!, 1, 100),
+    queryFn: async () => {
+      const limit = 100;
+      const first = await apiService.getComments(token!, 1, limit);
+      const items: Comment[] = [...first.data.items];
+      for (let page = 2; page <= Math.ceil(first.data.total / limit); page++) {
+        const next = await apiService.getComments(token!, page, limit);
+        items.push(...next.data.items);
+      }
+      return { ...first.data, items };
+    },
     enabled: !!token,
   });
 
-  const comments: Comment[] = query.data?.data?.items || [];
-  const total = Number(query.data?.data?.total || comments.length);
-  const average = Number(query.data?.data?.average_star || 0);
+  const comments: Comment[] = query.data?.items || [];
+  const total = Number(query.data?.total || comments.length);
+  const average = Number(query.data?.average_star || 0);
 
   const count = (value: string) =>
     value === "all"
@@ -262,7 +273,7 @@ export default function CommentsPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold text-foreground tracking-tight m-0">
-                  Comment của tôi
+                  Tất cả nhận xét
                 </h1>
                 <Tag className="m-0 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-muted text-muted-foreground border-border">
                   {total} bài viết
@@ -379,7 +390,7 @@ export default function CommentsPage() {
         <div className="px-6 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-card">
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-foreground text-sm m-0">
-              Danh sách nhận xét của bạn
+              Danh sách nhận xét
             </h3>
             <span className="text-xs text-muted-foreground">• Tự động cập nhật</span>
           </div>
@@ -444,6 +455,7 @@ export default function CommentsPage() {
                       </span>{" "}
                       • {dayjs(item.created_at).format("HH:mm")} (GMT+7)
                     </div>
+                    {item.created_by === user?.id && (
                     <div className="flex items-center gap-1">
                       <Tooltip title="Chỉnh sửa nhận xét">
                         <Button
@@ -472,7 +484,12 @@ export default function CommentsPage() {
                         </Popconfirm>
                       </Tooltip>
                     </div>
+                    )}
                   </div>
+                </div>
+
+                <div className="mt-3 text-sm font-semibold text-foreground">
+                  {item.created_by_name || "Người dùng"}
                 </div>
 
                 {/* Comment Body */}

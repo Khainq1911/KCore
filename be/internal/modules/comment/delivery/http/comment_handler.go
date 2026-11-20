@@ -1,9 +1,11 @@
 package http
 
 import (
+	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 	"personal-life/internal/modules/comment/domain"
 	"personal-life/internal/shared/response"
 )
@@ -27,8 +29,7 @@ func owner(c *gin.Context) (uuid.UUID, error) {
 	return uuid.Parse(v.(string))
 }
 func (h *Handler) list(c *gin.Context) {
-	o, e := owner(c)
-	if e != nil {
+	if _, e := owner(c); e != nil {
 		response.Error(c, 401, e.Error())
 		return
 	}
@@ -40,7 +41,7 @@ func (h *Handler) list(c *gin.Context) {
 	if f.Limit < 1 {
 		f.Limit = 10
 	}
-	v, e := h.uc.List(c, &f, o)
+	v, e := h.uc.List(c, &f)
 	if e != nil {
 		response.Error(c, 500, e.Error())
 		return
@@ -65,7 +66,6 @@ func (h *Handler) create(c *gin.Context) {
 	}
 	response.Success(c, 201, "Successfully created comment", v)
 }
-func (h *Handler) get(c *gin.Context) { h.withID(c, "get") }
 func (h *Handler) update(c *gin.Context) {
 	o, e := owner(c)
 	if e != nil {
@@ -101,14 +101,17 @@ func (h *Handler) delete(c *gin.Context) {
 		return
 	}
 	if e = h.uc.Delete(c, i, o); e != nil {
+		if errors.Is(e, gorm.ErrRecordNotFound) {
+			response.Error(c, 404, e.Error())
+			return
+		}
 		response.Error(c, 500, e.Error())
 		return
 	}
 	response.Success(c, 200, "Successfully deleted comment", nil)
 }
-func (h *Handler) withID(c *gin.Context, _ string) {
-	o, e := owner(c)
-	if e != nil {
+func (h *Handler) get(c *gin.Context) {
+	if _, e := owner(c); e != nil {
 		response.Error(c, 401, e.Error())
 		return
 	}
@@ -117,7 +120,7 @@ func (h *Handler) withID(c *gin.Context, _ string) {
 		response.Error(c, 400, e.Error())
 		return
 	}
-	v, e := h.uc.Get(c, i, o)
+	v, e := h.uc.Get(c, i)
 	if e != nil {
 		response.Error(c, 404, e.Error())
 		return

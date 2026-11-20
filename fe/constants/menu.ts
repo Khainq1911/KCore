@@ -174,7 +174,7 @@ export const navSections: NavSection[] = [
         permission: "document_type:view_all",
       },
       {
-        name: "Nhận xét của tôi",
+        name: "Tất cả nhận xét",
         path: "/comments",
         icon: MessageCircle,
         permission: "comment:view_all",
