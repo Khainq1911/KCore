@@ -11,7 +11,6 @@ import {
     DeleteOutlined,
     AppstoreOutlined,
     BarsOutlined,
-    BankOutlined,
 } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
@@ -23,7 +22,6 @@ import type { MenuProps } from 'antd';
 import AccountModal, { ACCOUNT_TYPES } from './components/AccountModal';
 import dayjs from 'dayjs';
 import { Wallet } from 'lucide-react';
-import Pay2SLink from './components/Pay2SLink';
 
 export default function AccountPage() {
     const { token } = useAuth();
@@ -53,7 +51,6 @@ export default function AccountPage() {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view'>('create');
     const [selectedAccount, setSelectedAccount] = useState<any>(null);
-    const [pay2sAccount, setPay2sAccount] = useState<{ id: string; account_name: string } | null>(null);
 
     // Debounce search
     useEffect(() => {
@@ -124,13 +121,6 @@ export default function AccountPage() {
     };
 
     const getActionMenu = (record: any): MenuProps['items'] => [
-        {
-            key: 'pay2s',
-            icon: <BankOutlined />,
-            label: 'Liên kết ngân hàng qua Pay2S',
-            disabled: !record.is_active,
-            onClick: () => setPay2sAccount(record),
-        },
         {
             key: 'view',
             icon: <EyeOutlined />,
@@ -485,7 +475,6 @@ export default function AccountPage() {
             </div>
 
             {/* Account Modal */}
-            <Pay2SLink account={pay2sAccount} onClose={() => setPay2sAccount(null)} />
             <AccountModal
                 visible={isModalVisible}
                 mode={modalMode}
