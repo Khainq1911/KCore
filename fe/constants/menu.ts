@@ -40,7 +40,7 @@ export const navSections: NavSection[] = [
         name: "Tổng quan",
         path: "/dashboard",
         icon: LayoutDashboard,
-        permission: "user:get_all",
+        permission: "dashboard:view",
       },
     ],
   },
@@ -75,7 +75,6 @@ export const navSections: NavSection[] = [
         name: "Tài khoản & Thẻ",
         path: "/account-hub",
         icon: CreditCard,
-        permission: "account:view_all",
         child: [
           {
             name: "Tài khoản",
@@ -101,7 +100,6 @@ export const navSections: NavSection[] = [
         name: "Tài chính nhóm",
         path: "/group-management",
         icon: Users,
-        permission: "group:view_all",
         child: [
           {
             name: "Danh sách nhóm",
@@ -113,7 +111,7 @@ export const navSections: NavSection[] = [
             name: "Lời mời tham gia",
             path: "/invitations",
             icon: Bell,
-            permission: "group:view_all",
+            permission: "group_invitation:view_my",
           },
         ],
       },
@@ -126,13 +124,13 @@ export const navSections: NavSection[] = [
         name: "Công việc",
         path: "/tasks",
         icon: Filter,
-        permission: "user:get_all",
+        permission: "job:view_all",
       },
       {
         name: "Kế hoạch",
         path: "/calendar",
         icon: CalendarDays,
-        permission: "user:get_all",
+        permission: "job:view_all",
       },
     ],
   },
@@ -148,7 +146,6 @@ export const navSections: NavSection[] = [
         name: "Quản lý truy cập",
         path: "/access-management",
         icon: ShieldCheck,
-        permission: "user:get_all",
         child: [
           {
             name: "Người dùng",
@@ -160,13 +157,13 @@ export const navSections: NavSection[] = [
             name: "Vai trò",
             path: "/role",
             icon: Lock,
-            permission: "user:get_all",
+            permission: "role:get_all",
           },
           {
             name: "Quyền",
             path: "/permission",
             icon: Lock,
-            permission: "user:get_all",
+            permission: "permission:get_all",
           },
         ],
       },
@@ -186,25 +183,23 @@ export const navSections: NavSection[] = [
         name: "Cài đặt",
         path: "/settings",
         icon: Settings,
-        permission: "user:get_all",
         child: [
           {
             name: "Tài khoản",
             path: "/settings/account",
             icon: User,
-            permission: "user:get_all",
+            permission: "user:update",
           },
           {
             name: "Thông báo",
             path: "/settings/notifications",
             icon: Bell,
-            permission: "user:get_all",
           },
           {
             name: "Bảo mật",
             path: "/settings/security",
             icon: Lock,
-            permission: "user:get_all",
+            permission: "user:change_password",
           },
         ],
       },

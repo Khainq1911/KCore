@@ -71,7 +71,6 @@ import (
 	accountDomain "personal-life/internal/modules/account/domain"
 	accountPostgres "personal-life/internal/modules/account/repository/postgres"
 	accountUsecase "personal-life/internal/modules/account/usecase"
-	"personal-life/internal/modules/pay2s"
 
 	cardHttp "personal-life/internal/modules/card/delivery/http"
 	cardDomain "personal-life/internal/modules/card/domain"
@@ -152,7 +151,6 @@ func main() {
 	allPermissions = append(allPermissions, budgetDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, institutionDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, accountDomain.ModulePermissions...)
-	allPermissions = append(allPermissions, pay2s.ModulePermissions...)
 	allPermissions = append(allPermissions, cardDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, goalDomain.ModulePermissions...)
 	allPermissions = append(allPermissions, uploadDomain.ModulePermissions...)
@@ -258,7 +256,6 @@ func main() {
 	accRepo := accountPostgres.NewAccountRepository(db.DB)
 	accUsecase := accountUsecase.NewAccountUsecase(accRepo, instRepo)
 	accountHttp.NewAccountHandler(apiV1, accUsecase)
-	pay2s.NewHandler(apiV1, pay2s.NewService(db.DB, pay2s.ConfigFromEnv()))
 
 	// Init Category Module
 	cRepo := categoryPostgres.NewCategoryRepository(db.DB)

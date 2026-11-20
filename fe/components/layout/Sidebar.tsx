@@ -102,18 +102,16 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
           <button
             type="button"
             onClick={() => toggleExpand(item.name)}
-            className={`hover-lift w-full flex items-center justify-between px-3 py-2 rounded-[6px] text-[13px] transition-all duration-150 group select-none active:scale-[0.98] cursor-pointer hover:!bg-[#F0FDF4] ${
-              active
-                ? '!text-[#16A34A] font-semibold'
-                : '!text-slate-900 hover:!text-[#16A34A] font-medium'
-            }`}
+            className={`hover-lift w-full flex items-center justify-between px-3 py-2 rounded-[6px] text-[13px] transition-all duration-150 group select-none active:scale-[0.98] cursor-pointer hover:!bg-[#F0FDF4] ${active
+              ? '!text-[#16A34A] font-semibold'
+              : '!text-slate-900 hover:!text-[#16A34A] font-medium'
+              }`}
           >
             <div className="flex items-center gap-3 min-w-0">
               {Icon && (
                 <span
-                  className={`shrink-0 transition-colors ${
-                    active ? '!text-[#16A34A]' : '!text-slate-700 group-hover:!text-[#16A34A]'
-                  }`}
+                  className={`shrink-0 transition-colors ${active ? '!text-[#16A34A]' : '!text-slate-700 group-hover:!text-[#16A34A]'
+                    }`}
                 >
                   {createElement(Icon, { className: 'w-[18px] h-[18px]' })}
                 </span>
@@ -122,9 +120,8 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
             </div>
             <div className="flex items-center gap-2">
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  isExpanded ? 'rotate-180' : ''
-                } ${active ? '!text-[#16A34A]' : '!text-slate-500 group-hover:!text-[#16A34A]'}`}
+                className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''
+                  } ${active ? '!text-[#16A34A]' : '!text-slate-500 group-hover:!text-[#16A34A]'}`}
               />
             </div>
           </button>
@@ -143,18 +140,16 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
                       setOptimisticKey(child.path);
                       if (isMobile) setMobileSidebarOpen(false);
                     }}
-                    className={`flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-[11px] transition-all duration-150 group select-none active:scale-[0.98] ${
-                      childActive
-                        ? '!bg-[#16A34A] !text-white font-semibold shadow-xs'
-                        : '!text-slate-900 hover:!text-black hover:!bg-[#F0FDF4] border border-transparent font-medium'
-                    }`}
+                    className={`flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-[11px] transition-all duration-150 group select-none active:scale-[0.98] ${childActive
+                      ? '!bg-[#16A34A] !text-white font-semibold shadow-xs'
+                      : '!text-slate-900 hover:!text-black hover:!bg-[#F0FDF4] border border-transparent font-medium'
+                      }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {ChildIcon && (
                         <span
-                          className={`shrink-0 transition-colors ${
-                            childActive ? '!text-white' : '!text-slate-600 group-hover:!text-black'
-                          }`}
+                          className={`shrink-0 transition-colors ${childActive ? '!text-white' : '!text-slate-600 group-hover:!text-black'
+                            }`}
                         >
                           {createElement(ChildIcon, { className: 'w-3.5 h-3.5' })}
                         </span>
@@ -182,20 +177,17 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
           setOptimisticKey(item.path);
           if (isMobile) setMobileSidebarOpen(false);
         }}
-        className={`w-full flex items-center justify-between px-3 py-2 rounded-[6px] text-[13px] transition-all duration-150 group select-none active:scale-[0.98] ${
-          collapsed && !isMobile ? 'justify-center px-0' : ''
-        } ${
-          active
+        className={`w-full flex items-center justify-between px-3 py-2 rounded-[6px] text-[13px] transition-all duration-150 group select-none active:scale-[0.98] ${collapsed && !isMobile ? 'justify-center px-0' : ''
+          } ${active
             ? '!bg-[#16A34A] !text-white font-semibold shadow-xs'
             : '!text-slate-900 hover:!text-black hover:!bg-[#F0FDF4] border border-transparent font-medium'
-        }`}
+          }`}
       >
         <div className={`flex items-center gap-3 min-w-0 ${collapsed && !isMobile ? 'justify-center' : ''}`}>
           {Icon && (
             <span
-              className={`shrink-0 transition-colors ${
-                active ? '!text-white' : '!text-slate-700 group-hover:!text-black'
-              }`}
+              className={`shrink-0 transition-colors ${active ? '!text-white' : '!text-slate-700 group-hover:!text-black'
+                }`}
             >
               {createElement(Icon, { className: 'w-[18px] h-[18px]' })}
             </span>
@@ -217,9 +209,8 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
             <Link
               href={child.path}
               onClick={() => setOptimisticKey(child.path)}
-              className={`flex items-center gap-2.5 min-w-[170px] py-0.5 ${
-                childActive ? 'font-semibold !text-[#16A34A]' : '!text-slate-900'
-              }`}
+              className={`flex items-center gap-2.5 min-w-[170px] py-0.5 ${childActive ? 'font-semibold !text-[#16A34A]' : '!text-slate-900'
+                }`}
             >
               {ChildIcon && createElement(ChildIcon, { className: 'w-3.5 h-3.5 shrink-0' })}
               <span className="truncate">{child.name}</span>
@@ -263,9 +254,8 @@ export function Sidebar({ collapsed, setCollapsed, mobileSidebarOpen, setMobileS
       {/* Brand Header */}
       <div className={`h-20 flex items-center border-b border-slate-200/70 shrink-0 ${collapsed && !isMobile ? 'px-3' : 'px-5'}`}>
         <div
-          className={`font-bold text-lg tracking-tight flex items-center overflow-hidden w-full text-slate-900 ${
-            collapsed && !isMobile ? 'justify-center' : ''
-          }`}
+          className={`font-bold text-lg tracking-tight flex items-center overflow-hidden w-full text-slate-900 ${collapsed && !isMobile ? 'justify-center' : ''
+            }`}
         >
           <span className={`flex items-center justify-center w-7 h-7 text-xs font-extrabold rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-xs text-white flex-shrink-0 ${collapsed && !isMobile ? '' : 'mr-2.5'}`}>
             K
