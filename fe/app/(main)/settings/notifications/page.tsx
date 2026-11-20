@@ -1,13 +1,52 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Switch } from 'antd';
+import { useAuth } from '@/components/provider/AuthProvider';
 import { Bell } from 'lucide-react';
 
 const notifSettings = [
-  { label: 'Nhắc nhở nhiệm vụ', desc: 'Thông báo khi nhiệm vụ sắp đến hạn', enabled: true },
-  { label: 'Cập nhật tài chính', desc: 'Báo cáo hàng tuần qua email', enabled: true },
-  { label: 'Sự kiện lịch', desc: 'Nhắc trước 15 phút', enabled: false },
-  { label: 'Khuyến nghị hệ thống', desc: 'Mẹo và tính năng mới', enabled: false },
+  { id: 'tasks', label: 'Nhắc nhở nhiệm vụ', desc: 'Thông báo khi nhiệm vụ sắp đến hạn', enabled: true },
+  { id: 'finance', label: 'Cập nhật tài chính', desc: 'Báo cáo hàng tuần qua email', enabled: true },
+  { id: 'calendar', label: 'Sự kiện lịch', desc: 'Nhắc trước 15 phút', enabled: false },
+  { id: 'tips', label: 'Khuyến nghị hệ thống', desc: 'Mẹo và tính năng mới', enabled: false },
 ];
 
 export default function NotificationsSettingsPage() {
+  const { user } = useAuth();
+  return <NotificationPreferences key={user?.id} userId={user?.id} />;
+}
+
+function NotificationPreferences({ userId }: { userId?: string }) {
+  const storageKey = userId ? `notification-preferences:${userId}` : null;
+  const [preferences, setPreferences] = useState<Record<string, boolean>>({});
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+      setPreferences(Object.fromEntries(
+        notifSettings.filter(({ id }) => typeof saved?.[id] === 'boolean')
+          .map(({ id }) => [id, saved[id]])
+      ));
+    } catch {
+      setPreferences({});
+    }
+    setReady(true);
+  }, [storageKey]);
+
+  function toggle(id: string, checked: boolean) {
+    const next = { ...preferences, [id]: checked };
+    setPreferences(next);
+    if (storageKey) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        // Keep the selection for this session when storage is unavailable.
+      }
+    }
+  }
   return (
     <div className="space-y-6">
       <div>
@@ -26,17 +65,12 @@ export default function NotificationsSettingsPage() {
                 <div className="text-sm font-medium text-on-surface">{s.label}</div>
                 <div className="text-xs text-on-surface-variant mt-0.5">{s.desc}</div>
               </div>
-              <button
-                className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${
-                  s.enabled ? 'bg-primary-container' : 'bg-surface-container-high'
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-200 ${
-                    s.enabled ? 'translate-x-5' : 'translate-x-0.5'
-                  }`}
-                />
-              </button>
+              <Switch
+                aria-label={s.label}
+                checked={preferences[s.id] ?? s.enabled}
+                disabled={!ready}
+                onChange={(checked) => toggle(s.id, checked)}
+              />
             </li>
           ))}
         </ul>

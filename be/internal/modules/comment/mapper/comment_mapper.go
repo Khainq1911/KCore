@@ -9,7 +9,7 @@ func Response(c *models.Comment) *domain.Response {
 	if c == nil {
 		return nil
 	}
-	r := &domain.Response{ID: c.ID, Comment: c.Comment, Star: c.Star, CreatedBy: c.CreatedBy, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt, Images: []domain.ImageResponse{}}
+	r := &domain.Response{CreatedByName: c.User.Name, ID: c.ID, Comment: c.Comment, Star: c.Star, CreatedBy: c.CreatedBy, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt, Images: []domain.ImageResponse{}}
 	for _, d := range c.Documents {
 		r.Images = append(r.Images, domain.ImageResponse{ID: d.ID, Name: d.Name, Link: d.Link, ObjectName: d.ObjectName, FileSize: d.FileSize})
 	}

@@ -19,25 +19,25 @@ func (u *usecase) Create(c context.Context, x *domain.CreateRequest, owner uuid.
 	if e := u.repo.AttachImages(c, v.ID, x.Images); e != nil {
 		return nil, e
 	}
-	v, _ = u.repo.Get(c, v.ID, owner)
+	v, _ = u.repo.Get(c, v.ID)
 	return mapper.Response(v), nil
 }
-func (u *usecase) List(c context.Context, f *domain.Filter, owner uuid.UUID) (*domain.PageResponse, error) {
+func (u *usecase) List(c context.Context, f *domain.Filter) (*domain.PageResponse, error) {
 	if f == nil {
 		f = &domain.Filter{Page: 1, Limit: 10}
 	}
 	if f.Page < 1 {
 		f.Page = 1
 	}
-	v, n, a, e := u.repo.List(c, f, owner)
+	v, n, a, e := u.repo.List(c, f)
 	return &domain.PageResponse{Items: mapper.List(v), Total: n, Page: f.Page, Limit: f.Limit, AverageStar: a}, e
 }
-func (u *usecase) Get(c context.Context, id, owner uuid.UUID) (*domain.Response, error) {
-	v, e := u.repo.Get(c, id, owner)
+func (u *usecase) Get(c context.Context, id uuid.UUID) (*domain.Response, error) {
+	v, e := u.repo.Get(c, id)
 	return mapper.Response(v), e
 }
 func (u *usecase) Update(c context.Context, id uuid.UUID, x *domain.UpdateRequest, owner uuid.UUID) (*domain.Response, error) {
-	v, e := u.repo.Get(c, id, owner)
+	v, e := u.repo.GetOwned(c, id, owner)
 	if e != nil {
 		return nil, e
 	}
@@ -52,7 +52,7 @@ func (u *usecase) Update(c context.Context, id uuid.UUID, x *domain.UpdateReques
 		e = u.repo.ReplaceImages(c, id, x.Images)
 	}
 	if e == nil {
-		v, _ = u.repo.Get(c, id, owner)
+		v, _ = u.repo.GetOwned(c, id, owner)
 	}
 	return mapper.Response(v), e
 }

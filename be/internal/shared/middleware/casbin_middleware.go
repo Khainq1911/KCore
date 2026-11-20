@@ -26,6 +26,10 @@ func CasbinMiddleware(enforcer *casbin.Enforcer) gin.HandlerFunc {
 
 		// The action (HTTP method)
 		act := c.Request.Method
+		// Comment detail reads use the collection view permission.
+		if act == http.MethodGet && c.FullPath() == "/api/v1/comments/:id" {
+			obj = "/api/v1/comments"
+		}
 
 		// A user may have multiple roles. Access is granted when any active role
 		// has a matching policy.
