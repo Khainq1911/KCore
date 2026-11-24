@@ -1,4 +1,5 @@
 "use client";
+import ListTable from '@/components/common/ListTable';
 
 import { useState } from "react";
 import {
@@ -17,7 +18,6 @@ import {
   Input,
   Modal,
   Select,
-  Table,
   Tag,
 } from "antd";
 import type { MenuProps } from "antd";
@@ -190,7 +190,7 @@ export default function DocumentTypesPage() {
         </div>
       </SearchFilterCard>
       <div className="w-full p-4 bg-card rounded shadow-sm border border-border">
-        <Table
+        <ListTable
           columns={columns}
           dataSource={filtered}
           rowKey="id"

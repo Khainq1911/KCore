@@ -210,7 +210,7 @@ export default function TaskModal({ visible, mode, initialData, onClose }: TaskM
                     overflowY: 'auto',
                     overscrollBehaviorY: 'contain',
                 },
-                footer: { flexShrink: 0, paddingTop: 8, paddingBottom: 44 },
+                footer: { flexShrink: 0, paddingTop: 8, paddingBottom: 0 },
             } : undefined}
             destroyOnHidden
             footer={

@@ -1,7 +1,8 @@
 "use client";
+import ListTable from '@/components/common/ListTable';
 
 import React, { useState } from 'react';
-import { Table, Button, Input, Select, Tag, Tooltip, App, Modal, Switch, Dropdown, Progress } from 'antd';
+import { Button, Input, Select, Tag, Tooltip, App, Modal, Switch, Dropdown, Progress } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import {
@@ -471,13 +472,8 @@ export default function GroupBudgetsPage() {
 
             {/* Table */}
             <div className="bg-card p-4 rounded-xl shadow-sm border border-border">
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="font-semibold text-foreground text-base m-0">Danh sách dữ liệu</h2>
-                    <span className="text-xs text-muted-foreground">
-                        Tổng cộng: <strong className="text-foreground">{totalCount}</strong> ngân sách
-                    </span>
-                </div>
-                <Table
+                <ListTable
+                    headerExtra={<span className="text-xs text-muted-foreground">Tổng cộng: <strong className="text-foreground">{totalCount}</strong> ngân sách</span>}
                     columns={columns}
                     dataSource={rawList}
                     rowKey="id"

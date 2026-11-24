@@ -1,9 +1,11 @@
 "use client";
+import RecordCard from '@/components/common/RecordCard';
+import ListTable from '@/components/common/ListTable';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { SearchOutlined, PlusOutlined, UndoOutlined, MoreOutlined, EditOutlined, EyeOutlined, DeleteOutlined } from '@ant-design/icons';
+import { WalletOutlined, SearchOutlined, PlusOutlined, UndoOutlined, MoreOutlined, EditOutlined, EyeOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App } from 'antd';
+import { Button, Input, Switch, Dropdown, Modal, Select, Tag, App } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import TransactionModal from '../components/TransactionModal';
@@ -363,9 +365,25 @@ export default function PersonalTransactionsPage() {
             </SearchFilterCard>
 
             {/* Transaction Table */}
-            <div className="w-full p-4 bg-card rounded shadow-sm border border-border max-h-[60vh]">
-                <h2 className="font-semibold mb-4 text-foreground">Danh sách dữ liệu</h2>
-                <Table
+            <div className="w-full p-4 bg-card rounded shadow-sm border border-border">
+                <ListTable
+                    renderCard={(item) => {
+                        const typeLabels: Record<string, string> = { income: 'Thu nhập', expense: 'Chi tiêu', transfer: 'Chuyển khoản', refund: 'Hoàn tiền', group_deposit: 'Nạp quỹ nhóm', goal_deposit: 'Nạp mục tiêu', adjustment: 'Điều chỉnh' };
+                        const statuses: Record<string, { label: string; color: string }> = {
+                            completed: { label: 'Hoàn thành', color: 'success' },
+                            pending: { label: 'Chờ xử lý', color: 'warning' },
+                            cancelled: { label: 'Đã hủy', color: 'error' },
+                            reversed: { label: 'Hoàn tác', color: 'default' },
+                        };
+                        const status = statuses[item.status];
+                        return <RecordCard icon={<WalletOutlined />} title={item.name}
+                            tone={item.type === 'expense' ? 'expense' : item.type === 'income' ? 'income' : 'neutral'}
+                            subtitle={[typeLabels[item.type] || item.type, item.category?.name].filter(Boolean).join(' · ')}
+                            value={(item.type === 'income' ? '+' : item.type === 'expense' ? '−' : '') + formatCurrency(item.amount)}
+                            status={<Tag color={status?.color}>{status?.label || item.status}</Tag>}
+                            code={item.code} date={item.created_at ? dayjs(item.created_at).format('DD/MM/YYYY') : '—'}
+                            actions={<Dropdown menu={{ items: getActionMenu(item) }} trigger={['click']} placement="bottomRight"><Button type="text" size="small" aria-label="Thao tác giao dịch" icon={<MoreOutlined />} /></Dropdown>} />;
+                    }}
                     columns={columns}
                     dataSource={items}
                     loading={isLoading || isFetching}

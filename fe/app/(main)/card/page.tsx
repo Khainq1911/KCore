@@ -1,4 +1,6 @@
 "use client";
+import RecordCard from '@/components/common/RecordCard';
+import ListViewSwitch, { useListView } from '@/components/common/ListViewSwitch';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -9,14 +11,12 @@ import {
     EditOutlined,
     EyeOutlined,
     DeleteOutlined,
-    AppstoreOutlined,
-    BarsOutlined,
 } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 import SearchFilterCard from '@/components/common/SearchFilterCard';
-import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App, Segmented, Card, Empty, Pagination } from 'antd';
+import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App, Card, Empty, Pagination } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import CardModal, { CARD_TYPES, CARD_NETWORKS } from './components/CardModal';
@@ -42,7 +42,7 @@ export default function CardPage() {
     const [debouncedStatus, setDebouncedStatus] = useState('');
 
     // View mode: 'table' | 'grid'
-    const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
+    const [viewMode, setViewMode] = useListView();
 
     // Pagination states
     const [page, setPage] = useState(1);
@@ -398,16 +398,9 @@ export default function CardPage() {
 
             {/* Card Table / Grid */}
             <div className="w-full p-4 bg-card rounded shadow-sm border border-border">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 className="font-semibold text-foreground m-0">Danh sách dữ liệu</h2>
-                    <Segmented
-                        value={viewMode}
-                        onChange={(val) => setViewMode(val as 'table' | 'grid')}
-                        options={[
-                            { value: 'table', icon: <BarsOutlined /> },
-                            { value: 'grid', icon: <AppstoreOutlined /> },
-                        ]}
-                    />
+                    <ListViewSwitch value={viewMode} onChange={setViewMode} />
                 </div>
 
                 {viewMode === 'table' ? (
@@ -436,7 +429,7 @@ export default function CardPage() {
                 ) : (
                     <div className="space-y-4">
                         {isLoading || isFetching ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-3">
                                 {[1, 2, 3, 4].map((i) => (
                                     <Card key={i} loading className="rounded-xl border-border" />
                                 ))}
@@ -446,63 +439,14 @@ export default function CardPage() {
                                 <Empty description="Không tìm thấy thẻ thanh toán nào." />
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-3">
                                 {items.map((item: any) => (
-                                    <Card
-                                        key={item.id}
-                                        className="rounded-xl border-border shadow-sm hover:shadow-md transition-all duration-200 bg-card overflow-hidden flex flex-col justify-between"
-                                        styles={{ body: { padding: '16px' } }}
-                                    >
-                                        <div>
-                                            <div className="flex items-start justify-between gap-2 mb-2">
-                                                <div>
-                                                    <h3 className="font-semibold text-foreground text-sm m-0 line-clamp-1">
-                                                        {item.card_name}
-                                                    </h3>
-                                                    <span className="font-mono text-xs font-bold text-foreground">
-                                                        •••• {item.last_4_digits || '0000'}
-                                                    </span>
-                                                </div>
-                                                <Dropdown menu={{ items: getActionMenu(item) }} trigger={['click']} placement="bottomRight">
-                                                    <Button type="text" size="small" icon={<MoreOutlined />} className="text-muted-foreground" />
-                                                </Dropdown>
-                                            </div>
-
-                                            <div className="flex items-center gap-1.5 my-2">
-                                                <Tag color="geekblue" className="uppercase font-semibold text-[10px]">
-                                                    {item.card_network}
-                                                </Tag>
-                                                <Tag color={item.card_type === 'credit' ? 'gold' : 'cyan'} className="uppercase text-[10px]">
-                                                    {item.card_type}
-                                                </Tag>
-                                            </div>
-
-                                            {item.card_type === 'credit' && (
-                                                <div className="my-2 p-2 bg-surface-container-low rounded-lg border border-border/60">
-                                                    <div className="text-[10px] text-muted-foreground uppercase">Hạn mức</div>
-                                                    <div className="font-mono text-sm font-bold text-primary">
-                                                        {formatCurrency(item.credit_limit || 0)}
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            <div className="text-xs text-muted-foreground space-y-0.5">
-                                                <div>TK: {item.account?.account_name || '—'}</div>
-                                                <div>Hạn: {item.expiry_month && item.expiry_year ? `${item.expiry_month}/${item.expiry_year}` : '—'}</div>
-                                            </div>
-                                        </div>
-
-                                        <div className="pt-2.5 mt-3 border-t border-border/60 flex items-center justify-between text-xs">
-                                            <span className="text-muted-foreground truncate max-w-[150px]">
-                                                {item.account?.institution?.short_name || 'Ngân hàng'}
-                                            </span>
-                                            {item.is_active ? (
-                                                <Tag color="success" className="!m-0 text-[10px]">Hoạt động</Tag>
-                                            ) : (
-                                                <Tag color="default" className="!m-0 text-[10px]">Khóa</Tag>
-                                            )}
-                                        </div>
-                                    </Card>
+                                    <RecordCard key={item.id} title={item.card_name}
+  subtitle={[item.card_network, item.card_type, item.account?.account_name].filter(Boolean).join(' · ')}
+  value={item.card_type === 'credit' ? formatCurrency(item.credit_limit || 0) : undefined} status={<Tag color={item.is_active ? 'success' : 'default'}>{item.is_active ? 'Hoạt động' : 'Khóa'}</Tag>}
+  code={'•••• ' + (item.last_4_digits || '0000')}
+  date={item.expiry_month && item.expiry_year ? item.expiry_month + '/' + item.expiry_year : '—'}
+  actions={<Dropdown menu={{ items: getActionMenu(item) }} trigger={['click']} placement="bottomRight"><Button type="text" size="small" aria-label="Thao tác" icon={<MoreOutlined />} /></Dropdown>} />
                                 ))}
                             </div>
                         )}

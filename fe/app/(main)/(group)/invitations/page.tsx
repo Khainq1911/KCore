@@ -1,7 +1,8 @@
 "use client";
+import ListTable from '@/components/common/ListTable';
 
 import React, { useState } from 'react';
-import { Table, Button, Tag, App, Typography, Card, Space, Input, Select } from 'antd';
+import { Button, Tag, App, Typography, Card, Space, Input, Select } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined, InboxOutlined, UndoOutlined, SearchOutlined } from '@ant-design/icons';
 import { useAuth } from '@/components/provider/AuthProvider';
 import SearchFilterCard from '@/components/common/SearchFilterCard';
@@ -181,9 +182,8 @@ export default function MyInvitationsPage() {
             </SearchFilterCard>
 
             {/* Table */}
-            <div className="w-full p-4 bg-card rounded shadow-sm border border-border max-h-[60vh]">
-                <h2 className="font-semibold mb-4 text-foreground">Danh sách dữ liệu</h2>
-                <Table
+            <div className="w-full p-4 bg-card rounded shadow-sm border border-border">
+                <ListTable
                     dataSource={invitationsData?.items || invitationsData?.data?.items || (Array.isArray(invitationsData?.data) ? invitationsData.data : invitationsData?.data?.data || (Array.isArray(invitationsData) ? invitationsData : []))}
                     columns={columns}
                     rowKey="id"

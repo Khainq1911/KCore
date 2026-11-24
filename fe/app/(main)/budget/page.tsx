@@ -1,4 +1,6 @@
 "use client";
+import RecordCard from '@/components/common/RecordCard';
+import ListViewSwitch, { useListView } from '@/components/common/ListViewSwitch';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -10,8 +12,6 @@ import {
     EyeOutlined,
     DeleteOutlined,
     WalletOutlined,
-    AppstoreOutlined,
-    BarsOutlined,
 } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -25,7 +25,6 @@ import {
     Tag,
     Tooltip,
     App,
-    Segmented,
     Card,
     Empty,
     Pagination,
@@ -58,7 +57,7 @@ export default function BudgetPage() {
     const [debouncedStatus, setDebouncedStatus] = useState('');
 
     // View mode: 'table' | 'grid'
-    const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
+    const [viewMode, setViewMode] = useListView();
 
     // Pagination states
     const [page, setPage] = useState(1);
@@ -429,16 +428,9 @@ export default function BudgetPage() {
 
             {/* Budget Table / Grid Container */}
             <div className="w-full p-4 bg-card rounded shadow-sm border border-border">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 className="font-semibold text-foreground m-0">Danh sách dữ liệu</h2>
-                    <Segmented
-                        value={viewMode}
-                        onChange={(val) => setViewMode(val as 'table' | 'grid')}
-                        options={[
-                            { value: 'table', icon: <BarsOutlined /> },
-                            { value: 'grid', icon: <AppstoreOutlined /> },
-                        ]}
-                    />
+                    <ListViewSwitch value={viewMode} onChange={setViewMode} />
                 </div>
 
                 {viewMode === 'table' ? (
@@ -467,7 +459,7 @@ export default function BudgetPage() {
                 ) : (
                     <div className="space-y-4">
                         {isLoading || isFetching ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-3">
                                 {[1, 2, 3, 4].map((i) => (
                                     <Card key={i} loading className="rounded-xl border-border" />
                                 ))}
@@ -477,90 +469,14 @@ export default function BudgetPage() {
                                 <Empty description="Không tìm thấy ngân sách nào." />
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-3">
                                 {items.map((item: any) => (
-                                    <Card
-                                        key={item.id}
-                                        className="rounded-xl border-border shadow-sm hover:shadow-md transition-all duration-200 bg-card overflow-hidden flex flex-col justify-between"
-                                        styles={{ body: { padding: '16px' } }}
-                                    >
-                                        <div>
-                                            {/* Header */}
-                                            <div className="flex items-start justify-between gap-2 mb-2">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-lg flex-shrink-0">
-                                                        {item.icon || '🐷'}
-                                                    </span>
-                                                    <div>
-                                                        <h3 className="font-semibold text-foreground text-sm m-0 line-clamp-1">
-                                                            {item.name}
-                                                        </h3>
-                                                        <span className="font-mono text-[11px] text-muted-foreground">
-                                                            {item.code}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <Dropdown menu={{ items: getActionMenu(item) }} trigger={['click']} placement="bottomRight">
-                                                    <Button type="text" size="small" icon={<MoreOutlined />} className="text-muted-foreground" />
-                                                </Dropdown>
-                                            </div>
-
-                                            {/* Amount Limit */}
-                                            <div className="my-3 p-2.5 bg-surface-container-low rounded-lg border border-border/60">
-                                                <div className="text-[11px] text-muted-foreground font-medium uppercase">
-                                                    Hạn mức ngân sách
-                                                </div>
-                                                <div className="font-mono text-lg font-bold text-primary mt-0.5">
-                                                    {formatCurrency(item.amount_limit || 0)}
-                                                </div>
-                                            </div>
-
-                                            <div className="mb-3">
-                                                <div className="flex justify-between text-xs mb-1">
-                                                    <span className="text-muted-foreground">Đã tiêu</span>
-                                                    <span className={`font-semibold ${item.is_exceeded ? 'text-destructive' : 'text-foreground'}`}>
-                                                        {Number(item.spent_percentage || 0).toFixed(1)}%
-                                                    </span>
-                                                </div>
-                                                <Progress percent={Math.min(Math.round(Number(item.spent_percentage || 0)), 100)} status={item.is_exceeded ? 'exception' : 'normal'} strokeColor={item.is_alert ? '#faad14' : undefined} showInfo={false} size="small" />
-                                            </div>
-
-                                            {/* Period & Scope */}
-                                            <div className="space-y-1.5 text-xs text-muted-foreground">
-                                                <div className="flex items-center justify-between">
-                                                    <span>Chu kỳ:</span>
-                                                    <span>{getPeriodLabel(item.period_type)}</span>
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <span>Phạm vi:</span>
-                                                    <span className="font-medium text-foreground">
-                                                        {item.scope_type === 'all' ? 'Toàn bộ chi tiêu' : `${item.categories?.length || 0} danh mục`}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Footer */}
-                                        <div className="pt-2.5 mt-3 border-t border-border/60 flex items-center justify-between text-xs">
-                                            <Button
-                                                type="link"
-                                                size="small"
-                                                icon={<WalletOutlined />}
-                                                onClick={() => {
-                                                    setSelectedBudgetForTransactions(item);
-                                                    setIsTransactionsModalVisible(true);
-                                                }}
-                                                className="!p-0 text-primary"
-                                            >
-                                                Xem giao dịch
-                                            </Button>
-                                            {item.status === 'active' ? (
-                                                <Tag color="success" className="!m-0 text-[10px]">Hoạt động</Tag>
-                                            ) : (
-                                                <Tag color="default" className="!m-0 text-[10px]">Khóa</Tag>
-                                            )}
-                                        </div>
-                                    </Card>
+                                    <RecordCard key={item.id} icon={item.icon || <PiggyBank size={22} />} title={item.name}
+  subtitle={getPeriodLabel(item.period_type) + ' · ' + (item.scope_type === 'all' ? 'Toàn bộ chi tiêu' : (item.categories?.length || 0) + ' danh mục')}
+  value={formatCurrency(item.amount_limit || 0)} status={<Tag color={item.status === 'active' ? 'success' : 'default'}>{item.status === 'active' ? 'Hoạt động' : 'Khóa'}</Tag>} code={item.code} date={item.created_at ? dayjs(item.created_at).format('DD/MM/YYYY') : '—'}
+  actions={<Dropdown menu={{ items: getActionMenu(item) }} trigger={['click']} placement="bottomRight"><Button type="text" size="small" aria-label="Thao tác" icon={<MoreOutlined />} /></Dropdown>}>
+  <Progress percent={Math.min(Math.round(Number(item.spent_percentage || 0)), 100)} status={item.is_exceeded ? 'exception' : 'normal'} strokeColor={item.is_alert ? '#faad14' : undefined} size="small" />
+ </RecordCard>
                                 ))}
                             </div>
                         )}
