@@ -1,13 +1,15 @@
 "use client";
+import RecordCard from '@/components/common/RecordCard';
+import ListViewSwitch, { useListView } from '@/components/common/ListViewSwitch';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { SearchOutlined, PlusOutlined, UndoOutlined, MoreOutlined, EditOutlined, EyeOutlined, DeleteOutlined, AppstoreOutlined, UnorderedListOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, UndoOutlined, MoreOutlined, EditOutlined, EyeOutlined, DeleteOutlined, } from '@ant-design/icons';
 import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 import SearchFilterCard from '@/components/common/SearchFilterCard';
-import { Button, Input, Table, Switch, Dropdown, Modal, Select, App, Segmented, Pagination, Card } from 'antd';
+import { Button, Input, Table, Switch, Dropdown, Modal, Select, App, Pagination, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import GroupModal from './components/GroupModal';
@@ -21,7 +23,7 @@ export default function GroupPage() {
     const router = useRouter();
 
     // View state
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useListView();
 
     // Search states
     const [searchName, setSearchName] = useState('');
@@ -267,17 +269,10 @@ export default function GroupPage() {
             </SearchFilterCard>
 
             {/* List Data */}
-            <div className="w-full p-4 bg-card rounded shadow-sm border border-border max-h-[60vh]">
-                <div className="flex justify-between items-center mb-4">
+            <div className="w-full p-4 bg-card rounded shadow-sm border border-border">
+                <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
                     <h2 className="font-semibold text-foreground">Danh sách dữ liệu</h2>
-                    <Segmented
-                        options={[
-                            { label: 'Dạng thẻ', value: 'card', icon: <AppstoreOutlined /> },
-                            { label: 'Dạng danh sách', value: 'table', icon: <UnorderedListOutlined /> },
-                        ]}
-                        value={viewMode}
-                        onChange={(value) => setViewMode(value as 'table' | 'card')}
-                    />
+                    <ListViewSwitch value={viewMode} onChange={setViewMode} />
                 </div>
 
                 {isLoading ? (
@@ -305,89 +300,17 @@ export default function GroupPage() {
                         }}
                     />
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-3">
                         {items.map((group: any) => {
-                            const firstLetter = group.name ? group.name.charAt(0).toUpperCase() : '?';
-                            const displayRole = group.role ? group.role.toUpperCase() : 'MEMBER';
-                            const roleBg = group.role === 'owner' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700';
 
                             return (
-                                <Card 
-                                    key={group.id} 
-                                    size="small"
-                                    className="shadow-sm hover:shadow-md transition-all h-full cursor-pointer"
-                                    styles={{ body: { height: '100%' } }}
-                                    onClick={() => router.push(`/group/${group.id}`)}
-                                >
-                                    <div className="flex flex-col h-full relative">
-                                        <div className="absolute -top-1 -right-1 z-10" onClick={(e) => e.stopPropagation()}>
-                                            <Dropdown menu={{ items: getActionMenu(group) }} trigger={['click']} placement="bottomRight">
-                                                <Button type="text" icon={<MoreOutlined />} size="small" />
-                                            </Dropdown>
-                                        </div>
-                                        <div className="flex justify-between items-start mb-3">
-                                            <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center text-xl font-semibold text-gray-800">
-                                                {firstLetter}
-                                            </div>
-                                            <div className="flex flex-col items-end gap-1 mr-6">
-                                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wider ${roleBg}`}>
-                                                    {displayRole}
-                                                </span>
-                                                <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${group.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
-                                                    <div className={`w-1.5 h-1.5 rounded-full ${group.status === 'active' ? 'bg-green-600' : 'bg-gray-400'}`} />
-                                                    {group.status === 'active' ? 'Active' : 'Inactive'}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="flex-1 mb-2">
-                                            <h3 className="font-semibold text-foreground text-base mb-1 line-clamp-1" title={group.name}>{group.name}</h3>
-                                            <p className="text-xs text-muted-foreground line-clamp-2">
-                                                {group.description || <span className="italic">Không có mô tả</span>}
-                                            </p>
-                                        </div>
-
-                                        {/* Fund balance & quick deposit */}
-                                        <div className="bg-surface-container-low p-2 rounded-lg border border-outline-variant/30 mb-3 flex items-center justify-between">
-                                            <div>
-                                                <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
-                                                    Quỹ nhóm
-                                                </div>
-                                                <div className="font-mono text-xs font-bold text-primary">
-                                                    {formatCurrency(Number(group.balance) || 0)}
-                                                </div>
-                                            </div>
-                                            <Button
-                                                size="small"
-                                                icon={<ArrowDownLeft className="w-3.5 h-3.5" />}
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setDepositGroupData(group);
-                                                    setIsDepositModalVisible(true);
-                                                }}
-                                                className="!bg-primary-container !text-on-primary-container text-xs rounded border-none active:scale-95 font-medium"
-                                            >
-                                                Nạp quỹ
-                                            </Button>
-                                        </div>
-
-                                        <div className="mt-auto flex items-center justify-between border-t border-border pt-2.5">
-                                            <div className="flex -space-x-1.5">
-                                                {/* Dummy avatars for visual match */}
-                                                <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-medium border border-white">A</div>
-                                                <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-medium border border-white">B</div>
-                                                <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-medium border border-white">C</div>
-                                                {group.total_members > 3 && (
-                                                    <div className="w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center text-[9px] font-medium border border-white text-gray-500">
-                                                        +{group.total_members - 3}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <span className="text-[11px] font-mono font-medium text-gray-600">
-                                                {group.total_members || 0} Members
-                                            </span>
-                                        </div>
-                                    </div>
-                                </Card>
+                                <RecordCard key={group.id} icon={group.name?.charAt(0).toUpperCase() || '?'}
+                                    title={<button className="text-left" onClick={() => router.push('/group/' + group.id)}>{group.name}</button>}
+                                    subtitle={(group.role || 'member').toUpperCase() + ' · ' + (group.total_members || 0) + ' thành viên'}
+                                    value={formatCurrency(Number(group.balance) || 0)}
+                                    status={<Tag color={group.status === 'active' ? 'success' : 'default'}>{group.status === 'active' ? 'Hoạt động' : 'Khóa'}</Tag>}
+                                    code={group.code} date={group.created_at ? dayjs(group.created_at).format('DD/MM/YYYY') : '—'}
+                                    actions={<Dropdown menu={{ items: getActionMenu(group) }} trigger={['click']} placement="bottomRight"><Button type="text" size="small" aria-label="Thao tác nhóm" icon={<MoreOutlined />} /></Dropdown>} />
                             );
                         })}
                         {/* Pagination for Card View */}
@@ -401,6 +324,7 @@ export default function GroupPage() {
                                     setLimit(size);
                                 }}
                                 showSizeChanger
+                                pageSizeOptions={['10', '20', '50', '100']}
                                 showTotal={(total, range) => `Hiển thị ${range[0]}-${range[1]} / tổng số ${total} bản ghi`}
                             />
                         </div>

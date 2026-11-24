@@ -3243,3 +3243,39 @@ nav {
 }
 @media (max-width: 800px) { .home-nav, .home-hero, .home-overview, .home-news, .home-footer { width: min(100% - 32px, 600px); }.home-nav { height: 72px; }.home-nav .home-nav-signup { display: none; }.home-nav .home-nav-login { color: #fff; background: #16a34a; box-shadow: 0 2px 0 rgb(5 145 40 / .1); }.home-nav .home-nav-login:hover { color: #fff; background: #15803d; }.home-nav .home-nav-login:active { color: #fff; background: #166534; }.home-hero { grid-template-columns: 1fr; padding: 65px 0 80px; }.hero-copy-new h1 { font-size: 52px; }.home-dashboard-preview { min-height: 385px; margin-top: 20px; }.preview-orbit { width: 360px; height: 360px; }.floating-balance { left: -4px; }.floating-focus { right: -4px; }.home-news { grid-template-columns: 1fr; gap: 12px; padding-top: 30px; }.home-footer { align-items: flex-start; flex-direction: column; gap: 12px; } }
 @media (max-width: 480px) { .home-nav .home-nav-login { padding-inline: 13px; font-size: 12px; }.home-hero { padding-top: 42px; }.hero-copy-new h1 { font-size: 45px; }.hero-copy-new .ant-space { width: 100%; }.hero-copy-new .ant-space-item { max-width: 100%; }.hero-copy-new .ant-btn-lg { font-size: 13px; }.home-dashboard-preview { min-height: 335px; }.preview-main-card .ant-card-body { padding: 17px; }.preview-main-card h3 { margin: 18px 0 14px; font-size: 21px; }.metric-box { min-height: 84px; padding: 10px; }.metric-box strong { font-size: 11px; }.metric-box small { font-size: 8px; }.floating-preview-card { transform: scale(.78); }.floating-balance { top: 0; left: -34px; }.floating-focus { right: -34px; bottom: 3px; }.news-slide { align-items: flex-start; flex-direction: column; gap: 16px; }.news-art { min-width: 100%; height: 100px; }.news-slide h3 { font-size: 20px; } }
+/* Two-row horizontal summary cards shared by the main lists. */
+.record-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+    background: var(--surface-container-lowest);
+    color: var(--on-surface);
+}
+.record-card-main, .record-card-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.record-card-main { justify-content: space-between; align-items: flex-start; }
+.record-card-identity { flex: 1; }
+.record-card-icon { display: flex; flex: 0 0 42px; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; background: var(--primary-fixed); color: var(--primary); font-size: 23px; overflow: hidden; }
+.record-card-heading { min-width: 0; }
+.record-card-title { font-size: 15px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.record-card-subtitle { margin-top: 2px; color: var(--on-surface-variant); font-size: 12px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.record-card-summary { flex: 0 1 auto; max-width: 48%; min-width: 0; text-align: right; }
+.record-card-value { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; color: var(--primary); }
+.record-card-status { margin-top: 3px; }
+.record-card-status .ant-tag { margin-inline-end: 0; border: 0; border-radius: 6px; padding-inline: 7px; font-size: 11px; line-height: 22px; }
+.record-card-footer { display: flex; align-items: center; gap: 12px; min-width: 0; margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--outline-variant); font-size: 12px; }
+.record-card-code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.record-card-date { flex-shrink: 0; border-left: 1px solid var(--outline-variant); padding-left: 12px; font-variant-numeric: tabular-nums; }
+.record-card-actions { display: flex; align-items: center; flex-shrink: 0; margin-right: -5px; }
+.record-card--expense .record-card-icon { color: #f5222d; background: #fff1f0; }
+.record-card--expense .record-card-value { color: #f5222d; }
+.record-card--income .record-card-icon { color: #16a34a; background: #f0fdf4; }
+.record-card-progress { margin-top: 6px; color: var(--on-surface-variant); font-size: 11px; }
+@media (max-width: 380px) {
+    .record-card { padding: 10px; }
+    .record-card-main, .record-card-identity { gap: 8px; }
+    .record-card-icon { flex-basis: 34px; width: 34px; height: 34px; font-size: 20px; }
+    .record-card-value { font-size: 14px; }
+    .record-card-footer { gap: 8px; }
+    .record-card-date { padding-left: 8px; }
+}

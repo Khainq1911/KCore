@@ -1,4 +1,5 @@
 "use client";
+import ListViewSwitch, { useListView } from '@/components/common/ListViewSwitch';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -9,8 +10,6 @@ import {
     EditOutlined,
     EyeOutlined,
     DeleteOutlined,
-    AppstoreOutlined,
-    BarsOutlined,
     CheckOutlined,
     DownloadOutlined,
     UploadOutlined,
@@ -24,7 +23,6 @@ import {
     Modal,
     Select,
     App,
-    Segmented,
     Empty,
     Pagination,
     Tooltip,
@@ -69,8 +67,8 @@ export default function TasksPage() {
     const [priorityFilter, setPriorityFilter] = useState<string>('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
 
-    // View mode: 'table' | 'grid'
-    const [viewMode, setViewMode] = useState<'table' | 'grid'>('grid');
+    // Card view keeps the existing Kanban board.
+    const [viewMode, setViewMode] = useListView();
 
     // Pagination
     const [page, setPage] = useState(1);
@@ -449,16 +447,9 @@ export default function TasksPage() {
             
             {/* Task Table / Grid Container */}
             <div className="w-full rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
-                <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="mb-4 flex items-center justify-between gap-3">
                     <h2 className="font-semibold text-foreground m-0">Danh sách công việc</h2>
-                    <Segmented
-                        value={viewMode}
-                        onChange={(val) => setViewMode(val as 'table' | 'grid')}
-                        options={[
-                            { value: 'table', icon: <BarsOutlined /> },
-                            { value: 'grid', icon: <AppstoreOutlined /> },
-                        ]}
-                    />
+                    <ListViewSwitch value={viewMode} onChange={setViewMode} />
                 </div>
 
                 {viewMode === 'table' ? (

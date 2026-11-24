@@ -1,7 +1,8 @@
 "use client";
+import ListTable from '@/components/common/ListTable';
 
 import React, { useState, useMemo } from 'react';
-import { Table, Button, Input, Select, Tag, Tooltip, App, Modal } from 'antd';
+import { Button, Input, Select, Tag, Tooltip, App, Modal } from 'antd';
 import { PlusOutlined, SearchOutlined, EditOutlined, DeleteOutlined, TeamOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -244,7 +245,7 @@ export default function GroupCategoriesPage() {
             {/* Table Card */}
             <div className="bg-card p-4 rounded-xl shadow-sm border border-border">
                 <div className="overflow-x-auto">
-                    <Table
+                    <ListTable
                         columns={columns}
                         dataSource={categoriesList}
                         rowKey="id"

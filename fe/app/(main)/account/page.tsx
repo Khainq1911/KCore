@@ -1,4 +1,6 @@
 "use client";
+import RecordCard from '@/components/common/RecordCard';
+import ListViewSwitch, { useListView } from '@/components/common/ListViewSwitch';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -9,14 +11,12 @@ import {
     EditOutlined,
     EyeOutlined,
     DeleteOutlined,
-    AppstoreOutlined,
-    BarsOutlined,
 } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 import SearchFilterCard from '@/components/common/SearchFilterCard';
-import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App, Avatar, Segmented, Card, Empty, Pagination,Image } from 'antd';
+import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App, Avatar, Card, Empty, Pagination,Image } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import AccountModal, { ACCOUNT_TYPES } from './components/AccountModal';
@@ -41,7 +41,7 @@ export default function AccountPage() {
     const [debouncedStatus, setDebouncedStatus] = useState('');
 
     // View mode: 'table' | 'grid'
-    const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
+    const [viewMode, setViewMode] = useListView();
 
     // Pagination states
     const [page, setPage] = useState(1);
@@ -341,16 +341,9 @@ export default function AccountPage() {
 
             {/* Account Table / Grid */}
             <div className="w-full p-4 bg-card rounded shadow-sm border border-border">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 className="font-semibold text-foreground m-0">Danh sách dữ liệu</h2>
-                    <Segmented
-                        value={viewMode}
-                        onChange={(val) => setViewMode(val as 'table' | 'grid')}
-                        options={[
-                            { value: 'table', icon: <BarsOutlined /> },
-                            { value: 'grid', icon: <AppstoreOutlined /> },
-                        ]}
-                    />
+                    <ListViewSwitch value={viewMode} onChange={setViewMode} />
                 </div>
 
                 {viewMode === 'table' ? (
@@ -379,7 +372,7 @@ export default function AccountPage() {
                 ) : (
                     <div className="space-y-4">
                         {isLoading || isFetching ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-3">
                                 {[1, 2, 3, 4].map((i) => (
                                     <Card key={i} loading className="rounded-xl border-border" />
                                 ))}
@@ -389,67 +382,15 @@ export default function AccountPage() {
                                 <Empty description="Không tìm thấy tài khoản nào." />
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-3">
                                 {items.map((item: any) => (
-                                    <Card
-                                        key={item.id}
-                                        className="rounded-xl border-border shadow-sm hover:shadow-md transition-all duration-200 bg-card overflow-hidden flex flex-col justify-between"
-                                        styles={{ body: { padding: '16px' } }}
-                                    >
-                                        <div>
-                                            <div className="flex items-start justify-between gap-2 mb-2">
-                                                <div className="flex items-center gap-2">
-                                                    <div className='h-8'>
-                                                        <Image
-                                                            preview={false}
-                                                            src={item.institution?.logo_url}
-                                                            alt={item.name}
-                                                            className="!h-8 !w-8 object-contain rounded-full border border-border/70 bg-surface-container p-1 flex items-center justify-center"
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <h3 className="font-semibold text-foreground text-sm m-0 line-clamp-1">
-                                                            {item.account_name}
-                                                        </h3>
-                                                        <span className="font-mono text-[11px] text-muted-foreground">
-                                                            {item.account_number_mask || 'Tài khoản chính'}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <Dropdown menu={{ items: getActionMenu(item) }} trigger={['click']} placement="bottomRight">
-                                                    <Button type="text" size="small" icon={<MoreOutlined />} className="text-muted-foreground" />
-                                                </Dropdown>
-                                            </div>
-
-                                            {/* Balance */}
-                                            <div className="my-3 p-2.5 bg-surface-container-low rounded-lg border border-border/60">
-                                                <div className="text-[11px] text-muted-foreground font-medium uppercase">
-                                                    Số dư khả dụng
-                                                </div>
-                                                <div className="font-mono text-lg font-bold text-primary mt-0.5">
-                                                    {formatCurrency(item.current_balance || 0)}
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-center justify-between text-xs text-muted-foreground">
-                                                <span>Loại:</span>
-                                                <Tag color="blue" className="!m-0 text-[10px]">
-                                                    {getAccountTypeLabel(item.account_type)}
-                                                </Tag>
-                                            </div>
-                                        </div>
-
-                                        <div className="pt-2.5 mt-3 border-t border-border/60 flex items-center justify-between text-xs">
-                                            <span className="text-muted-foreground truncate max-w-[150px]">
-                                                {item.institution?.short_name || item.institution?.name || 'Độc lập'}
-                                            </span>
-                                            {item.is_active ? (
-                                                <Tag color="success" className="!m-0 text-[10px]">Hoạt động</Tag>
-                                            ) : (
-                                                <Tag color="default" className="!m-0 text-[10px]">Khóa</Tag>
-                                            )}
-                                        </div>
-                                    </Card>
+                                    <RecordCard key={item.id}
+  icon={item.institution?.logo_url ? <Image preview={false} src={item.institution.logo_url} alt="" width={28} height={28} /> : <Wallet size={22} />}
+  title={item.account_name}
+  subtitle={getAccountTypeLabel(item.account_type) + ' · ' + (item.institution?.short_name || item.institution?.name || 'Độc lập')}
+  value={formatCurrency(item.current_balance || 0)} status={<Tag color={item.is_active ? 'success' : 'default'}>{item.is_active ? 'Hoạt động' : 'Khóa'}</Tag>}
+  code={item.account_number_mask || item.code || 'Tài khoản chính'} date={item.created_at ? dayjs(item.created_at).format('DD/MM/YYYY') : '—'}
+  actions={<Dropdown menu={{ items: getActionMenu(item) }} trigger={['click']} placement="bottomRight"><Button type="text" size="small" aria-label="Thao tác" icon={<MoreOutlined />} /></Dropdown>} />
                                 ))}
                             </div>
                         )}

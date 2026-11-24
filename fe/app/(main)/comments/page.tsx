@@ -1,4 +1,6 @@
 "use client";
+import ListViewSwitch, { useListView } from '@/components/common/ListViewSwitch';
+import type { ColumnsType } from 'antd/es/table';
 
 import { useMemo, useState } from "react";
 import {
@@ -22,6 +24,7 @@ import {
   Select,
   Tag,
   Tooltip,
+  Table,
   Upload,
 } from "antd";
 import type { UploadFile } from "antd/es/upload/interface";
@@ -50,6 +53,7 @@ type Comment = {
 
 export default function CommentsPage() {
   const { token, user } = useAuth();
+  const [viewMode, setViewMode] = useListView();
   const { message } = App.useApp();
   const queryClient = useQueryClient();
 
@@ -200,6 +204,49 @@ export default function CommentsPage() {
     }
     setOpen(true);
   };
+
+  const renderActions = (item: Comment) => item.created_by === user?.id ? (
+    <div className="flex items-center gap-1">
+      <Tooltip title="Chỉnh sửa nhận xét">
+        <Button type="text" size="small" aria-label="Chỉnh sửa nhận xét"
+          icon={<EditOutlined />} onClick={() => showModal(item)} />
+      </Tooltip>
+      <Popconfirm title="Xác nhận xóa nhận xét"
+        description="Bạn có chắc chắn muốn xóa bài nhận xét này không?"
+        okText="Xóa" cancelText="Hủy" okButtonProps={{ danger: true }}
+        onConfirm={() => remove.mutate(item.id)}>
+        <Tooltip title="Xóa nhận xét">
+          <Button type="text" size="small" danger aria-label="Xóa nhận xét" icon={<DeleteOutlined />} />
+        </Tooltip>
+      </Popconfirm>
+    </div>
+  ) : null;
+
+  const renderImages = (item: Comment) => item.images?.length > 0 ? (
+    <div className="flex flex-wrap items-center gap-3 pt-3">
+      <AntImage.PreviewGroup>
+        <div className="flex flex-wrap gap-2">
+          {item.images.map((img) => (
+            <div key={img.id} className="overflow-hidden rounded-lg border border-border w-16 h-16 bg-muted shrink-0">
+              <AntImage src={img.link} alt={img.name} width={64} height={64}
+                className="object-cover w-full h-full rounded-lg" />
+            </div>
+          ))}
+        </div>
+      </AntImage.PreviewGroup>
+      <span className="text-xs text-muted-foreground font-medium">{item.images.length} ảnh đính kèm</span>
+    </div>
+  ) : null;
+
+  const columns: ColumnsType<Comment> = [
+    { title: 'Người nhận xét', dataIndex: 'created_by_name', render: (name) => name || 'Người dùng' },
+    { title: 'Đánh giá', dataIndex: 'star', render: (value) => <Rate disabled allowHalf value={value} /> },
+    { title: 'Trạng thái', key: 'status', render: () => <Tag color="success">Đã duyệt</Tag> },
+    { title: 'Nội dung', dataIndex: 'comment', render: (value) => <div className="min-w-48 max-w-lg whitespace-pre-wrap break-words">{value}</div> },
+    { title: 'Hình ảnh', key: 'images', render: (_, item) => renderImages(item) },
+    { title: 'Ngày tạo', dataIndex: 'created_at', render: (value) => dayjs(value).format('DD/MM/YYYY HH:mm') },
+    { title: 'Thao tác', key: 'actions', render: (_, item) => renderActions(item) },
+  ];
 
   const satisfactionRate = average > 0 ? Math.round((average / 5) * 100) : 0;
 
@@ -395,7 +442,8 @@ export default function CommentsPage() {
             <span className="text-xs text-muted-foreground">• Tự động cập nhật</span>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <ListViewSwitch value={viewMode} onChange={setViewMode} />
             <span>Sắp xếp:</span>
             <Select
               size="small"
@@ -412,8 +460,17 @@ export default function CommentsPage() {
           </div>
         </div>
 
+        {viewMode === 'table' ? <div className="overflow-x-auto p-4"><Table<Comment>
+          columns={columns}
+          dataSource={paginatedComments}
+          rowKey="id"
+          loading={query.isLoading || query.isFetching}
+          pagination={false}
+          scroll={{ x: 'max-content' }}
+          locale={{ emptyText: 'Chưa có nhận xét nào phù hợp với bộ lọc hiện tại.' }}
+        /></div> : <>
         {/* Comment Cards Container */}
-        <div className="p-6 flex flex-col gap-5 bg-muted/30">
+        <div className="p-3 flex flex-col gap-3 bg-muted/30">
           {query.isLoading ? (
             <div className="py-12 text-center text-sm text-muted-foreground">
               Đang tải danh sách nhận xét...
@@ -428,10 +485,10 @@ export default function CommentsPage() {
                 key={item.id}
                 bordered
                 className="rounded-xl border-border bg-card shadow-xs hover:border-primary/40 transition-all duration-200"
-                styles={{ body: { padding: "20px" } }}
+                styles={{ body: { padding: "12px" } }}
               >
                 {/* Comment Card Header */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
                   <div className="flex items-center gap-3">
                     <Rate
                       disabled
@@ -455,36 +512,7 @@ export default function CommentsPage() {
                       </span>{" "}
                       • {dayjs(item.created_at).format("HH:mm")} (GMT+7)
                     </div>
-                    {item.created_by === user?.id && (
-                    <div className="flex items-center gap-1">
-                      <Tooltip title="Chỉnh sửa nhận xét">
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<EditOutlined className="text-sm" />}
-                          onClick={() => showModal(item)}
-                          className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg flex items-center justify-center"
-                        />
-                      </Tooltip>
-                      <Tooltip title="Xóa nhận xét">
-                        <Popconfirm
-                          title="Xác nhận xóa nhận xét"
-                          description="Bạn có chắc chắn muốn xóa bài nhận xét này không?"
-                          okText="Xóa"
-                          cancelText="Hủy"
-                          okButtonProps={{ danger: true }}
-                          onConfirm={() => remove.mutate(item.id)}
-                        >
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<DeleteOutlined className="text-sm" />}
-                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg flex items-center justify-center"
-                          />
-                        </Popconfirm>
-                      </Tooltip>
-                    </div>
-                    )}
+                    {renderActions(item)}
                   </div>
                 </div>
 
@@ -493,40 +521,18 @@ export default function CommentsPage() {
                 </div>
 
                 {/* Comment Body */}
-                <p className="text-sm text-foreground leading-relaxed font-normal mt-3 mb-0 whitespace-pre-wrap">
+                <p className="text-sm text-foreground leading-relaxed font-normal mt-2 mb-0 whitespace-pre-wrap">
                   {item.comment}
                 </p>
 
                 {/* Attached Images */}
-                {item.images && item.images.length > 0 && (
-                  <div className="flex items-center gap-3 pt-3">
-                    <AntImage.PreviewGroup>
-                      <div className="flex flex-wrap gap-2">
-                        {item.images.map((img) => (
-                          <div
-                            key={img.id}
-                            className="relative group overflow-hidden rounded-lg border border-border w-16 h-16 bg-muted shrink-0 flex items-center justify-center cursor-pointer"
-                          >
-                            <AntImage
-                              src={img.link}
-                              alt={img.name}
-                              width={64}
-                              height={64}
-                              className="object-cover w-full h-full rounded-lg"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </AntImage.PreviewGroup>
-                    <span className="text-xs text-muted-foreground font-medium">
-                      {item.images.length} ảnh đính kèm
-                    </span>
-                  </div>
-                )}
+                {renderImages(item)}
               </Card>
             ))
           )}
         </div>
+
+        </>}
 
         {/* Ant Design Pagination Footer */}
         <div className="px-6 py-4 bg-muted/20 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">

@@ -1,4 +1,5 @@
 "use client";
+import ListTable from '@/components/common/ListTable';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { SearchOutlined, PlusOutlined, UndoOutlined, MoreOutlined, EditOutlined, EyeOutlined, DeleteOutlined } from '@ant-design/icons';
@@ -6,7 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 import SearchFilterCard from '@/components/common/SearchFilterCard';
-import { Button, Input, Table, Switch, Dropdown, Modal, Select, Tag, App } from 'antd';
+import { Button, Input, Switch, Dropdown, Modal, Select, Tag, App } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { MenuProps } from 'antd';
 import CategoryModal from './components/CategoryModal';
@@ -233,9 +234,8 @@ export default function CategoryPage() {
             </SearchFilterCard>
 
             {/* Category Table */}
-            <div className="w-full p-4 bg-card rounded shadow-sm border border-border max-h-[60vh]">
-                <h2 className="font-semibold mb-4 text-foreground">Danh sách dữ liệu</h2>
-                <Table
+            <div className="w-full p-4 bg-card rounded shadow-sm border border-border">
+                <ListTable
                     columns={columns}
                     dataSource={items}
                     loading={isLoading || isFetching}
