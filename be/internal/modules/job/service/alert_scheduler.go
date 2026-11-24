@@ -4,35 +4,49 @@ import (
 	"context"
 	"log"
 	"time"
+	_ "time/tzdata"
 
 	jobDomain "personal-life/internal/modules/job/domain"
 	"personal-life/internal/shared/mail"
 )
 
-const (
-	alertInterval = 30 * time.Minute
-	alertWindow   = 15 * time.Minute
-)
+const alertInterval = 10 * time.Minute
+
+var alertLocation = func() *time.Location {
+	location, err := time.LoadLocation("Asia/Ho_Chi_Minh")
+	if err != nil {
+		panic(err)
+	}
+	return location
+}()
+
+type emailSender interface {
+	Send(context.Context, mail.Email) error
+}
 
 type AlertScheduler struct {
 	repo        jobDomain.Repository
-	mailService *mail.Service
+	mailService emailSender
 }
 
 func NewAlertScheduler(repo jobDomain.Repository, mailService *mail.Service) *AlertScheduler {
+	if mailService == nil {
+		return &AlertScheduler{repo: repo}
+	}
 	return &AlertScheduler{repo: repo, mailService: mailService}
 }
 
-// Start runs the job alert check every 30 seconds until ctx is cancelled.
+// Start checks immediately and every 10 minutes until ctx is cancelled.
 func (s *AlertScheduler) Start(ctx context.Context) {
 	if s.mailService == nil {
 		log.Println("[job-alert] scheduler disabled: email service is not configured")
 		return
 	}
 
-	log.Println("[job-alert] scheduler started; checking every 30 seconds")
+	log.Println("[job-alert] scheduler started; checking every 10 minutes")
 	ticker := time.NewTicker(alertInterval)
 	defer ticker.Stop()
+	s.RunOnce(ctx, time.Now())
 
 	for {
 		select {
@@ -50,7 +64,7 @@ func (s *AlertScheduler) RunOnce(ctx context.Context, now time.Time) {
 		return
 	}
 
-	jobs, err := s.repo.GetDueAlerts(ctx, now, now.Add(alertWindow))
+	jobs, err := s.repo.GetDueAlerts(ctx, now)
 	if err != nil {
 		log.Printf("[job-alert] failed to load due jobs: %v", err)
 		return
@@ -65,16 +79,16 @@ func (s *AlertScheduler) RunOnce(ctx context.Context, now time.Time) {
 
 		err := s.mailService.Send(ctx, mail.Email{
 			To:       []string{job.Creator.Email},
-			Subject:  "Job ending soon: " + job.Name,
-			Template: "job_ending_soon.html",
+			Subject:  "Job starting soon: " + job.Name,
+			Template: "job_starting_soon.html",
 			Data: map[string]any{
 				"UserName":    job.Creator.Name,
 				"JobName":     job.Name,
 				"JobCode":     job.Code,
-				"EndTime":     job.EndTime.Format("2006-01-02 15:04"),
+				"StartTime":   job.StartTime.In(alertLocation).Format("2006-01-02 15:04 (UTC-07:00)"),
 				"Priority":    job.Priority,
 				"Status":      job.Status,
-				"MinutesLeft": max(0, int(job.EndTime.Sub(now).Minutes())),
+				"MinutesLeft": max(0, int(job.StartTime.Sub(now).Minutes())),
 			},
 		})
 		if err != nil {

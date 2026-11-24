@@ -18,14 +18,14 @@ func (r *jobRepository) Create(ctx context.Context, j *models.Job) error {
 	return r.db.WithContext(ctx).Create(j).Error
 }
 
-func (r *jobRepository) GetDueAlerts(ctx context.Context, now, until time.Time) ([]models.Job, error) {
+func (r *jobRepository) GetDueAlerts(ctx context.Context, now time.Time) ([]models.Job, error) {
 	var jobs []models.Job
 	err := r.db.WithContext(ctx).
 		Preload("Creator").
 		Where("alert_enable = ? AND alert_sent_at IS NULL", true).
 		Where("status IN ?", []models.JobStatus{models.JobStatusPending, models.JobStatusInProgress}).
-		Where("end_time > ? AND end_time <= ?", now, until).
-		Order("end_time ASC").Find(&jobs).Error
+		Where("start_time > ? AND start_time - COALESCE(alert_before_minutes, 15) * INTERVAL '1 minute' <= ?", now, now).
+		Order("start_time ASC").Find(&jobs).Error
 	return jobs, err
 }
 
