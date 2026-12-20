@@ -13,10 +13,9 @@ import {
   CheckCircleOutlined,
   KeyOutlined,
   LockOutlined,
-  SafetyCertificateOutlined,
   SaveOutlined,
-  SecurityScanOutlined,
 } from '@ant-design/icons';
+import { MFASettings } from '@/components/auth/MFASettings';
 import { apiService } from '@/lib/api';
 import { useAuth } from '@/components/provider/AuthProvider';
 
@@ -211,35 +210,7 @@ export default function SecuritySettingsPage() {
         </div>
       </Card>
 
-      {/* 2FA Card Section */}
-      <Card
-        bordered
-        className="rounded-2xl border-border bg-card shadow-sm"
-        styles={{ body: { padding: '24px sm:32px' } }}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground text-xl">
-              <SecurityScanOutlined />
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-foreground">
-                Xác thực 2 bước (2FA)
-              </div>
-              <div className="mt-0.5 text-xs text-muted-foreground">
-                Tăng cường bảo mật với mã xác thực tạm thời qua Google Authenticator.
-              </div>
-            </div>
-          </div>
-
-          <Button
-            disabled
-            className="rounded-xl border-border bg-muted text-muted-foreground opacity-70 h-9"
-          >
-            Sắp ra mắt
-          </Button>
-        </div>
-      </Card>
+      <MFASettings token={token} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Settings, User, Bell, Lock, Palette, Globe } from 'lucide-react';
+import { Settings, User, Lock, Palette, Globe } from 'lucide-react';
 
 const settingSections = [
   {
@@ -6,12 +6,6 @@ const settingSections = [
     label: 'Tài khoản',
     description: 'Thông tin cá nhân, ảnh đại diện',
     href: '/settings/account',
-  },
-  {
-    icon: Bell,
-    label: 'Thông báo',
-    description: 'Cấu hình push notification & email',
-    href: '/settings/notifications',
   },
   {
     icon: Lock,

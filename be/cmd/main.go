@@ -13,12 +13,15 @@ import (
 	"personal-life/internal/models"
 	"personal-life/internal/shared/database"
 
+	"github.com/redis/go-redis/v9"
 	authHttp "personal-life/internal/modules/auth/delivery/http"
 	authDomain "personal-life/internal/modules/auth/domain"
+	authPostgres "personal-life/internal/modules/auth/repository/postgres"
 	authUsecase "personal-life/internal/modules/auth/usecase"
 	permissionDomain "personal-life/internal/modules/permission/domain"
 	roleDomain "personal-life/internal/modules/role/domain"
 	userDomain "personal-life/internal/modules/user/domain"
+	"personal-life/internal/shared/loginlimit"
 
 	permissionHttp "personal-life/internal/modules/permission/delivery/http"
 	permissionPostgres "personal-life/internal/modules/permission/repository/postgres"
@@ -218,8 +221,31 @@ func main() {
 	uRepo := userPostgres.NewUserRepository(db.DB)
 
 	// Init Auth Module (Public)
-	aUsecase := authUsecase.NewAuthUsecase(uRepo, jwtSecret, jwtRefreshSecret, os.Getenv("GOOGLE_CLIENT_ID"))
+	redisURL := os.Getenv("REDIS_URL")
+	if redisURL == "" {
+		redisURL = "redis://localhost:6379/0"
+	}
+	redisOptions, err := redis.ParseURL(redisURL)
+	if err != nil {
+		log.Fatal("Invalid REDIS_URL")
+	}
+	redisOptions.DialTimeout = 2 * time.Second
+	redisOptions.ReadTimeout = 2 * time.Second
+	redisOptions.WriteTimeout = 2 * time.Second
+	redisOptions.MaxRetries = -1
+	redisClient := redis.NewClient(redisOptions)
+	defer redisClient.Close()
+	aUsecase, err := authUsecase.NewSecureAuthUsecase(uRepo, jwtSecret, jwtRefreshSecret, os.Getenv("GOOGLE_CLIENT_ID"), authUsecase.SecurityConfig{
+		Repository: authPostgres.NewSecurityRepository(db.DB), Limiter: loginlimit.New(redisClient), EncryptionKey: os.Getenv("MFA_ENCRYPTION_KEY"),
+		DummyPasswordHash: os.Getenv("DUMMY_BCRYPT_HASH"),
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
 	authHttp.NewAuthHandler(publicApiV1, aUsecase)
+	selfService := r.Group("/api/v1")
+	selfService.Use(middleware.JWTMiddleware(jwtSecret, uRepo))
+	authHttp.NewMFASelfServiceHandler(selfService, aUsecase)
 
 	// Protected API group
 	apiV1 := r.Group("/api/v1")

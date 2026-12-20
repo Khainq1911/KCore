@@ -8,6 +8,8 @@ import { ArrowRightOutlined, CalendarOutlined, CheckCircleFilled, CheckOutlined,
 import { Button, Card, Col, Divider, Form, Input, Modal, Progress, Row, Space, Tag, Typography, message } from "antd";
 import { useAuth } from "@/components/provider/AuthProvider";
 import { apiService } from "@/lib/api";
+import { AuthResult } from '@/lib/auth-api';
+import { MFALoginModal } from '@/components/auth/MFALoginModal';
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 const tasks = [
@@ -33,9 +35,16 @@ export default function Home() {
   const router = useRouter();
   const pointerX = useSpring(useMotionValue(0), { stiffness: 110, damping: 20, mass: 0.55 });
   const pointerY = useSpring(useMotionValue(0), { stiffness: 110, damping: 20, mass: 0.55 });
+  const [mfaChallenge, setMfaChallenge] = useState<{ token: string; expiresIn: number } | null>(null);
+  const completeAuth = (data: AuthResult) => {
+    loginMutation.reset(); googleLoginMutation.reset();
+    form.resetFields();
+    if (data.mfa_required) { setMfaChallenge({ token: data.challenge_token, expiresIn: data.expires_in }); setAuthMode(null); return; }
+    setMfaChallenge(null); login(data.token); router.push('/dashboard');
+  };
   const loginMutation = useMutation({
     mutationFn: (values: { email: string; password: string }) => apiService.login(values.email, values.password),
-    onSuccess: (res) => { login(res.data.token); router.push("/dashboard"); },
+    onSuccess: (res) => completeAuth(res.data),
     onError: (error: Error) => {
       messageApi.error(error.message || "Có lỗi xảy ra trong quá trình đăng nhập");
     },
@@ -47,7 +56,7 @@ export default function Home() {
   });
   const googleLoginMutation = useMutation({
     mutationFn: (credential: string) => apiService.googleLogin(credential),
-    onSuccess: (res) => { login(res.data.token); router.push("/dashboard"); },
+    onSuccess: (res) => completeAuth(res.data),
     onError: (error: Error) => { messageApi.error(error.message || "Đăng nhập Google thất bại"); },
   });
 
@@ -119,7 +128,8 @@ export default function Home() {
       <section className="home-news"><div><div className="section-kicker">CẬP NHẬT CÔNG NGHỆ</div><Typography.Title level={2}>Đáng để bạn<br /><span>theo dõi.</span></Typography.Title></div><div className="news-slider"><AnimatePresence mode="wait"><motion.div key={activeNews} className="news-slide" initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.35 }}><div className="news-art" style={{ background: news[activeNews].color }}><span>{activeNews === 0 ? "✦" : activeNews === 1 ? "◒" : "○"}</span></div><div><div className="section-kicker">{news[activeNews].eyebrow}</div><Typography.Title level={3}>{news[activeNews].title}</Typography.Title><Button type="link" href="#top">Đọc thêm <ArrowRightOutlined /></Button></div></motion.div></AnimatePresence><div className="news-controls"><Button type="text" onClick={() => setActiveNews((activeNews + news.length - 1) % news.length)}>←</Button><span>0{activeNews + 1} / 03</span><Button type="text" onClick={() => setActiveNews((activeNews + 1) % news.length)}>→</Button></div></div></section>
       <footer className="home-footer"><a className="home-brand" href="#top"><span>K</span> Digital Life<i>.</i></a><span>Không gian rõ ràng hơn cho một ngày tốt hơn.</span></footer>
 
-      <Modal open={authMode !== null} onCancel={() => setAuthMode(null)} footer={null} centered destroyOnHidden width={440} className="auth-modal-new" title={authMode === "login" ? "Đăng nhập" : "Tạo tài khoản"}>
+      {mfaChallenge && <MFALoginModal key={mfaChallenge.token} challenge={mfaChallenge} onCancel={() => setMfaChallenge(null)} onSuccess={completeAuth} />}
+      <Modal open={authMode !== null} onCancel={() => { form.resetFields(); setAuthMode(null); }} closable={!loginMutation.isPending && !googleLoginMutation.isPending} maskClosable={!loginMutation.isPending && !googleLoginMutation.isPending} keyboard={!loginMutation.isPending && !googleLoginMutation.isPending} footer={null} centered destroyOnHidden width={440} className="auth-modal-new" title={authMode === "login" ? "Đăng nhập" : "Tạo tài khoản"}>
         <Form form={form} layout="vertical" onFinish={submitAuth} requiredMark={false}>
           {authMode === "signup" && <Form.Item name="name" label="Họ và tên" rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}><Input size="middle" autoComplete="name" /></Form.Item>}
           <Form.Item name="email" label="Địa chỉ email" rules={[{ required: true, type: "email", message: "Vui lòng nhập email hợp lệ" }]}><Input size="middle" type="email" autoComplete="email" prefix={<SafetyCertificateOutlined />} /></Form.Item>

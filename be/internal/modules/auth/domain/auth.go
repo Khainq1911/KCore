@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"github.com/google/uuid"
 )
 
 type RegisterRequestDTO struct {
@@ -23,8 +24,11 @@ type LoginRequestDTO struct {
 }
 
 type LoginResponseDTO struct {
-	Token        string `json:"token"`
-	RefreshToken string `json:"refresh_token"`
+	Token          string `json:"token,omitempty"`
+	RefreshToken   string `json:"refresh_token,omitempty"`
+	MFARequired    bool   `json:"mfa_required,omitempty"`
+	ChallengeToken string `json:"challenge_token,omitempty"`
+	ExpiresIn      int    `json:"expires_in,omitempty"`
 }
 
 type GoogleLoginRequestDTO struct {
@@ -41,6 +45,10 @@ type RefreshTokenResponseDTO struct {
 }
 
 type AuthUsecase interface {
+	VerifyMFA(context.Context, *MFAVerifyRequest) (*LoginResponseDTO, error)
+	MFAStatus(context.Context, uuid.UUID) (*MFAStatus, error)
+	SetupMFA(context.Context, uuid.UUID) (*MFASetup, error)
+	ManageMFA(context.Context, uuid.UUID, string, MFAProof) ([]string, error)
 	Login(ctx context.Context, req *LoginRequestDTO) (*LoginResponseDTO, error)
 	GoogleLogin(ctx context.Context, req *GoogleLoginRequestDTO) (*LoginResponseDTO, error)
 	Register(ctx context.Context, req *RegisterRequestDTO) (*RegisterResponseDTO, error)
