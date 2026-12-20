@@ -90,7 +90,10 @@ func (r *userRepository) GetAll(ctx context.Context, queryParams *domain.GetUser
 }
 
 func (r *userRepository) Update(ctx context.Context, user *models.User) error {
-	return r.db.WithContext(ctx).Save(user).Error
+	// Security state is owned by the auth transactions. A profile/password update
+	// may hold an older user snapshot and must not overwrite a newly enabled MFA
+	// setting or reset a concurrent verification lock.
+	return r.db.WithContext(ctx).Omit("MFAEnabled", "MFAFailedAttempts", "MFALockedUntil").Save(user).Error
 }
 
 func (r *userRepository) Delete(ctx context.Context, id uuid.UUID) error {

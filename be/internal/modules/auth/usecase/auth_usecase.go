@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"crypto/cipher"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -10,6 +11,7 @@ import (
 
 	"personal-life/internal/models"
 	"personal-life/internal/modules/auth/domain"
+	authRepo "personal-life/internal/modules/auth/repository/postgres"
 	userDomain "personal-life/internal/modules/user/domain"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -19,13 +21,17 @@ import (
 )
 
 type authUsecase struct {
-	userRepo       userDomain.UserRepository
-	jwtSecret      []byte
-	refreshSecret  []byte
-	googleClientID string
+	security          *authRepo.SecurityRepository
+	limiter           domain.LoginLimiter
+	aead              cipher.AEAD
+	dummyPasswordHash []byte
+	userRepo          userDomain.UserRepository
+	jwtSecret         []byte
+	refreshSecret     []byte
+	googleClientID    string
 }
 
-func NewAuthUsecase(userRepo userDomain.UserRepository, jwtSecret, refreshSecret, googleClientID string) domain.AuthUsecase {
+func newAuthUsecase(userRepo userDomain.UserRepository, jwtSecret, refreshSecret, googleClientID string) *authUsecase {
 	return &authUsecase{
 		userRepo:       userRepo,
 		jwtSecret:      []byte(jwtSecret),
@@ -35,10 +41,22 @@ func NewAuthUsecase(userRepo userDomain.UserRepository, jwtSecret, refreshSecret
 }
 
 func (u *authUsecase) Login(ctx context.Context, req *domain.LoginRequestDTO) (*domain.LoginResponseDTO, error) {
+	account := strings.ToLower(strings.TrimSpace(req.Email))
+	if err := u.limiter.Check(ctx, account); err != nil {
+		return nil, err
+	}
 	// Find user by email
-	user, err := u.userRepo.GetByEmail(ctx, req.Email)
+	user, err := u.userRepo.GetByEmail(ctx, account)
 	if err != nil {
-		return nil, errors.New("invalid email or password")
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, err
+		}
+		// Match the bcrypt work for an existing account without exposing existence.
+		_ = bcrypt.CompareHashAndPassword(u.dummyPasswordHash, []byte(req.Password))
+		if err := u.limiter.Finish(ctx, account, false); err != nil {
+			return nil, err
+		}
+		return nil, domain.Unauthorized()
 	}
 	if user.Status != "active" {
 		return nil, errors.New("account is inactive")
@@ -47,10 +65,15 @@ func (u *authUsecase) Login(ctx context.Context, req *domain.LoginRequestDTO) (*
 	// Compare password
 	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password))
 	if err != nil {
-		return nil, errors.New("invalid email or password")
+		if err := u.limiter.Finish(ctx, account, false); err != nil {
+			return nil, err
+		}
+		return nil, domain.Unauthorized()
 	}
-
-	return u.issueTokens(user)
+	if err := u.limiter.Finish(ctx, account, true); err != nil {
+		return nil, err
+	}
+	return u.completeLogin(ctx, user)
 }
 
 func (u *authUsecase) GoogleLogin(ctx context.Context, req *domain.GoogleLoginRequestDTO) (*domain.LoginResponseDTO, error) {
@@ -106,7 +129,7 @@ func (u *authUsecase) GoogleLogin(ctx context.Context, req *domain.GoogleLoginRe
 	if user.Status != "active" {
 		return nil, errors.New("account is inactive")
 	}
-	return u.issueTokens(user)
+	return u.completeLogin(ctx, user)
 }
 
 func payloadClaimString(payload *idtoken.Payload, key string) (string, bool) {
@@ -139,7 +162,7 @@ func (u *authUsecase) issueTokens(user *models.User) (*domain.LoginResponseDTO, 
 		Name:   user.Name,
 		Roles:  roles,
 		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Hour)),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
 	}

@@ -1,22 +1,8 @@
+import { authRequest, AuthResult } from './auth-api';
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const apiService = {
-  login: async (email: string, password: string):Promise<any> => {
-    const res = await fetch(`${BASE_URL}/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email, password }),
-    });
-
-    if (!res.ok) {
-      const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.message || errorData.error || 'Đăng nhập thất bại');
-    }
-
-    return res.json();
-  },
+  login: (email: string, password: string) => authRequest<AuthResult>('/login', { email, password }),
 
   register: async (name: string, email: string, password: string): Promise<any> => {
     const res = await fetch(`${BASE_URL}/register`, {
@@ -32,19 +18,7 @@ export const apiService = {
     return res.json();
   },
 
-  googleLogin: async (idToken: string): Promise<any> => {
-    const res = await fetch(`${BASE_URL}/google-login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id_token: idToken }),
-    });
-
-    if (!res.ok) {
-      const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.message || errorData.error || 'Đăng nhập Google thất bại');
-    }
-    return res.json();
-  },
+  googleLogin: (idToken: string) => authRequest<AuthResult>('/google-login', { id_token: idToken }),
 
   getPermissions: async (authToken: string): Promise<any> => {
     const res = await fetch(`${BASE_URL}/users/me`, {

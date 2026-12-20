@@ -191,11 +191,6 @@ export const navSections: NavSection[] = [
             permission: "user:update",
           },
           {
-            name: "Thông báo",
-            path: "/settings/notifications",
-            icon: Bell,
-          },
-          {
             name: "Bảo mật",
             path: "/settings/security",
             icon: Lock,
